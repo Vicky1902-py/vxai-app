@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Services\Articles\AiArticles;
 use App\Services\Articles\AndroidArticles;
 use App\Services\Articles\ComputerArticles;
+use App\Services\Articles\ResponsivePortfolioArticle;
 use App\Services\Articles\StudentTutorialArticle;
 use App\Services\Articles\TechnologyArticles;
 use App\Services\Articles\WebArticles;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Schema;
 class ArticleContentService
 {
     // Naikkan versi ini setiap kali konten artikel bawaan diperbarui
-    public const VERSION = '2026_12_01_adsense_quality_v1';
+    public const VERSION = '2026_12_01_responsive_portfolio_article_v1';
 
     /**
      * Daftar artikel tipis (<500 kata / terbit serentak) & berisiko kebijakan AdSense
@@ -58,6 +59,7 @@ class ArticleContentService
     public static function getDefaultArticles(): array
     {
         return array_merge(
+            ResponsivePortfolioArticle::getArticles(),
             self::getBaseArticles(),
             StudentTutorialArticle::getArticles(),
             AiArticles::getArticles(),
