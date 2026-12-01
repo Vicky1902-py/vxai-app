@@ -14,10 +14,16 @@
         <priority>0.9</priority>
     </url>
     <url>
-        <loc>{{ route('public.tutorials') }}</loc>
+        <loc>{{ route('public.learning') }}</loc>
         <lastmod>{{ $now }}</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>{{ route('public.author') }}</loc>
+        <lastmod>{{ $now }}</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
     </url>
     <url>
         <loc>{{ route('public.news') }}</loc>

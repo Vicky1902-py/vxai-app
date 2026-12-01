@@ -98,9 +98,14 @@
         {!! $settings['custom_meta_tags'] !!}
     @endif
 
-    <!-- Google AdSense Script (Otomatis Aktif jika Dikonfigurasi di Admin) -->
-    @if(isset($settings['adsense_status']) && $settings['adsense_status'] === 'true' && !empty($settings['adsense_client_id']))
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $settings['adsense_client_id'] }}"
+    <!-- Google AdSense Verification & Script -->
+    @php
+        $adsenseClient = !empty($settings['adsense_client_id']) ? trim($settings['adsense_client_id']) : 'ca-pub-3916810451792947';
+        $adsenseActive = (!isset($settings['adsense_status']) || $settings['adsense_status'] !== 'false') && !empty($adsenseClient);
+    @endphp
+    @if($adsenseActive)
+        <meta name="google-adsense-account" content="{{ $adsenseClient }}">
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $adsenseClient }}"
              crossorigin="anonymous"></script>
     @endif
 

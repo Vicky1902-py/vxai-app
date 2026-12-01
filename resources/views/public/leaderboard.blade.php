@@ -2,6 +2,10 @@
 
 @section('title', 'Papan Peringkat Siswa (Leaderboard) - ' . ($settings['app_name'] ?? 'VxAI Coding Lab'))
 @section('meta_description', 'Papan peringkat talenta koding siswa SMK dan pembelajar vokasi teraktif di platform VxAI Coding Lab berdasarkan akumulasi skor XP dan Level.')
+@section('extra_meta')
+    <meta name="robots" content="noindex, follow">
+@endsection
+@section('disable_adsense', '1')
 
 @section('content')
 <div class="min-h-screen bg-slate-900 text-slate-100 py-12 px-4 sm:px-6 lg:px-8">

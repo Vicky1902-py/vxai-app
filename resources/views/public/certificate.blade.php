@@ -3,6 +3,11 @@
 @section('title', 'Sertifikat Kelulusan Koding - ' . $studentName . ' - ' . ($settings['app_name'] ?? 'VxAI Coding Lab'))
 @section('meta_description', 'Sertifikat resmi kelulusan 10 level tantangan pemrograman web dan penguasaan fondasi digital VxAI Coding Lab.')
 
+@section('extra_meta')
+    <meta name="robots" content="noindex, nofollow">
+@endsection
+@section('disable_adsense', '1')
+
 @push('styles')
 <style>
     @media print {

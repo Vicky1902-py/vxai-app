@@ -5,11 +5,25 @@ Disallow: /login
 Disallow: /guru
 Disallow: /siswa
 Disallow: /migrate-db
+Disallow: /modelc
+Disallow: /public/modelc
+Disallow: /4d
+Disallow: /public/4d
+Disallow: /sertifikat
 
 User-agent: Mediapartners-Google
 Allow: /
+Disallow: /modelc
+Disallow: /public/modelc
+Disallow: /4d
+Disallow: /public/4d
 
 User-agent: Googlebot
 Allow: /
+Disallow: /modelc
+Disallow: /public/modelc
+Disallow: /4d
+Disallow: /public/4d
+Disallow: /sertifikat
 
 Sitemap: https://vxai.online/sitemap.xml

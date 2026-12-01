@@ -60,10 +60,17 @@
         {!! $settings['custom_meta_tags'] !!}
     @endif
 
-    <!-- Google AdSense Script (Otomatis Aktif jika Dikonfigurasi di Admin) -->
-    @if(isset($settings['adsense_status']) && $settings['adsense_status'] === 'true' && !empty($settings['adsense_client_id']))
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $settings['adsense_client_id'] }}"
-             crossorigin="anonymous"></script>
+    <!-- Google AdSense Verification & Script (Otomatis Aktif untuk Halaman Editorial) -->
+    @php
+        $adsenseClient = !empty($settings['adsense_client_id']) ? trim($settings['adsense_client_id']) : 'ca-pub-3916810451792947';
+        $adsenseActive = (!isset($settings['adsense_status']) || $settings['adsense_status'] !== 'false') && !empty($adsenseClient);
+    @endphp
+    @if($adsenseActive)
+        <meta name="google-adsense-account" content="{{ $adsenseClient }}">
+        @if(!View::hasSection('disable_adsense'))
+            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $adsenseClient }}"
+                 crossorigin="anonymous"></script>
+        @endif
     @endif
 
     <!-- JSON-LD Structured Data Schema.org (Google SEO & E-E-A-T) -->
@@ -284,7 +291,6 @@
                         <li><a href="{{ route('public.certificate') }}" class="hover:text-blue-400 transition flex items-center gap-1.5"><span>📜</span> Sertifikat 10 Level</a></li>
                         <li><a href="{{ route('public.author') }}" class="hover:text-blue-400 transition flex items-center gap-1.5"><span>👨‍🏫</span> Profil Penulis (E-E-A-T)</a></li>
                         <li><a href="{{ route('public.news') }}" class="hover:text-blue-400 transition flex items-center gap-1.5"><span>📰</span> Warta & Tips Teknologi</a></li>
-                        <li><a href="{{ url('/public/modelc') }}" class="hover:text-blue-400 transition flex items-center gap-1.5"><span>🏛️</span> Layanan Pengusulan Model C ASN</a></li>
                     </ul>
                 </div>
 

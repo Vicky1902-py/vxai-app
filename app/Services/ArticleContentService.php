@@ -15,7 +15,42 @@ use Illuminate\Support\Facades\Schema;
 class ArticleContentService
 {
     // Naikkan versi ini setiap kali konten artikel bawaan diperbarui
-    public const VERSION = '2026_11_04_tutorial_ltx2_thumbnail_v2';
+    public const VERSION = '2026_12_01_adsense_quality_v1';
+
+    /**
+     * Daftar artikel tipis (<500 kata / terbit serentak) & berisiko kebijakan AdSense
+     * yang dipindahkan sementara ke status 'draft' agar tidak menurunkan skor kualitas domain.
+     * Admin tetap dapat mengedit, memperpanjang (>1000 kata), dan menerbitkannya kembali kapan saja.
+     */
+    public static function getAdsenseDraftSlugs(): array
+    {
+        return [
+            // Berisiko kebijakan (frasa "bebas sensor" / bypass Colab)
+            'panduan-lengkap-menjalankan-comfyui-image-to-video-di-google-colab-100-gratis-bebas-sensor',
+            // Artikel sangat singkat (<500 kata) & terbit massal pada tanggal yang sama
+            'membangun-talenta-digital-vokasi-flobamorata-ntt',
+            'alarm-dari-para-ahli-perlombaan-inovasi-ai-tanpa-pengawasan-ketat-berisiko-mengancam-umat-manusia',
+            'keamanan-aplikasi-android-izin-runtime-enkripsi-proteksi-apk',
+            'webassembly-wasm-performa-kode-c-rust-python-di-browser',
+            'javascript-asynchronous-dasar-callbacks-promises-async-await',
+            'mastering-css-modern-perbandingan-flexbox-css-grid-studi-kasus',
+            'arsitektur-cloud-computing-microservices-platform-digital-skalabel',
+            'membangun-aplikasi-hybrid-android-webview-pwa-ringan-cepat',
+            'optimalisasi-kinerja-efisiensi-baterai-smartphone-android-background-process',
+            'panduan-arsitektur-database-sql-vs-nosql-vektor-2026',
+            'navigasi-declarative-arsitektur-multi-modul-android-2026',
+            'panduan-pengembangan-aplikasi-android-modern-kotlin-jetpack-compose-mvvm',
+            'anatomi-keamanan-web-modern-mencegah-sqli-xss-csrf',
+            'membangun-agen-ai-otonom-function-calling-rag-produksi',
+            'server-driven-ui-edge-rendering-web-modern-seo',
+            'optimasi-baseline-profiles-r8-kompilasi-aot-android',
+            'edge-computing-ai-iot-analisis-realtime-tanpa-cloud',
+            'dasar-jaringan-komputer-troubleshooting-osi-dns-tcp-subnetting',
+            'revolusi-komputasi-kuantum-chip-neuromorphic-2026',
+            'arsitektur-zero-trust-kriptografi-pasca-kuantum-pqc',
+            'manajemen-termal-cooling-system-pc-modern-air-vs-liquid',
+        ];
+    }
 
     /**
      * Dapatkan semua artikel default komprehensif untuk kepatuhan penuh Google AdSense E-E-A-T
@@ -852,7 +887,18 @@ semantik industri, dan lebih cepat dimuat di browser."</code></pre>
             // Hapus artikel lama yang ada dalam daftar legacy
             DB::table('articles')->whereIn('slug', $legacySlugs)->delete();
 
+            $draftSlugs = self::getAdsenseDraftSlugs();
+
+            // Penjadwalan tanggal terbit alami agar tidak menumpuk di satu tanggal (anti sinyal scaled content)
+            $staggeredDates = [
+                'tren-reasoning-models-2026-chain-of-thought-software-engineering' => '2026-10-02 09:15:00',
+                'optimasi-kinerja-laptop-komputer-programmer-ram-ssd-linux' => '2026-10-04 14:20:00',
+                'memahami-arsitektur-hardware-komputer-modern-cpu-gpu-tpu-npu' => '2026-10-06 10:30:00',
+                'panduan-lengkap-merakit-pc-koding-ai-komponen-spesifikasi' => '2026-10-10 16:45:00',
+            ];
+
             foreach ($defaultArticles as $item) {
+                $targetStatus = in_array($item['slug'], $draftSlugs, true) ? 'draft' : ($item['status'] ?? 'published');
                 $existing = DB::table('articles')->where('slug', $item['slug'])->first();
 
                 if ($existing) {
@@ -863,10 +909,14 @@ semantik industri, dan lebih cepat dimuat di browser."</code></pre>
                         'content' => $item['content'],
                         'thumbnail_url' => $item['thumbnail_url'],
                         'author_name' => $item['author_name'],
-                        'status' => $item['status'],
-                        'is_featured' => $item['is_featured'],
+                        'status' => $targetStatus,
+                        'is_featured' => $targetStatus === 'published' ? $item['is_featured'] : false,
                         'updated_at' => now(),
                     ];
+
+                    if (isset($staggeredDates[$item['slug']])) {
+                        $updateData['published_at'] = $staggeredDates[$item['slug']];
+                    }
 
                     // Reset views jika masih memegang nilai dummy bawaan lama agar murni real-time
                     if (in_array((int)$existing->views_count, [420, 580, 610, 380, 495, 510])) {
@@ -877,9 +927,25 @@ semantik industri, dan lebih cepat dimuat di browser."</code></pre>
                 } else {
                     // Insert baru dengan views_count = 0
                     $item['views_count'] = 0;
+                    $item['status'] = $targetStatus;
+                    if ($targetStatus !== 'published') {
+                        $item['is_featured'] = false;
+                    }
+                    if (isset($staggeredDates[$item['slug']])) {
+                        $item['published_at'] = $staggeredDates[$item['slug']];
+                    }
                     DB::table('articles')->insert($item);
                 }
             }
+
+            // Pastikan artikel manual di DB yang masuk daftar tipis/berisiko kebijakan juga dipindah ke draft (tidak dihapus)
+            DB::table('articles')
+                ->whereIn('slug', $draftSlugs)
+                ->update([
+                    'status' => 'draft',
+                    'is_featured' => false,
+                    'updated_at' => now(),
+                ]);
 
             // Simpan versi terkini ke global_settings
             if (Schema::hasTable('global_settings')) {

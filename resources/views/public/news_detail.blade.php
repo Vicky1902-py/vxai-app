@@ -29,24 +29,29 @@
     {
       "@context": "https://schema.org",
       "@type": "TechArticle",
-      "headline": {{ json_encode($article->title) }},
-      "image": [{{ json_encode($article->safe_thumbnail) }}],
+      "headline": {!! json_encode($article->title, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!},
+      "image": [{!! json_encode($article->safe_thumbnail, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}],
       "datePublished": "{{ ($article->published_at ?? $article->created_at)->toIso8601String() }}",
       "dateModified": "{{ $article->updated_at->toIso8601String() }}",
       "author": {
         "@type": "Person",
-        "name": {{ json_encode($article->author_name ?? 'Vicky Koroh') }},
-        "jobTitle": "Lead Developer & Technology Researcher"
+        "name": {!! json_encode($article->author_name ?? 'Vicky Koroh', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!},
+        "jobTitle": "Lead Developer & Technology Researcher",
+        "url": {!! json_encode($article->author_url, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
       },
       "publisher": {
         "@type": "Organization",
-        "name": "VxAI Lab",
+        "name": {!! json_encode($settings['app_name'] ?? 'VxAI Coding Lab', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!},
         "logo": {
           "@type": "ImageObject",
-          "url": "{{ asset('favicon.ico') }}"
+          "url": {!! json_encode(!empty($settings['app_logo']) ? asset($settings['app_logo']) : asset('favicon.ico'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
         }
       },
-      "description": {{ json_encode($ogDesc) }}
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": {!! json_encode($canonicalUrl, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+      },
+      "description": {!! json_encode($ogDesc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
     }
     </script>
 @endsection
@@ -217,7 +222,7 @@
 
     <!-- Konten Artikel Lengkap -->
     <main class="article-body bg-white p-6 sm:p-10 rounded-3xl border border-slate-200/90 shadow-sm">
-        {!! $article->content !!}
+        {!! $article->formatted_content !!}
     </main>
 
     <!-- Kotak Penulis & E-E-A-T Credibility Box (Standar Google AdSense) -->

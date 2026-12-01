@@ -275,7 +275,9 @@ class PublicController extends Controller
     public function adsTxt()
     {
         $settings = $this->getSettings();
-        $content = $settings['ads_txt_content'] ?? "# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0";
+        $content = !empty($settings['ads_txt_content'])
+            ? $settings['ads_txt_content']
+            : "google.com, pub-3916810451792947, DIRECT, f08c47fec0942fa0";
         
         return response($content, 200)
             ->header('Content-Type', 'text/plain; charset=utf-8');
@@ -300,9 +302,21 @@ class PublicController extends Controller
     public function robotsTxt()
     {
         $settings = $this->getSettings();
-        $defaultRobots = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /login\nDisallow: /guru\nDisallow: /siswa\nDisallow: /migrate-db\n\nUser-agent: Mediapartners-Google\nAllow: /\n\nSitemap: " . url('/sitemap.xml');
+        $defaultRobots = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /login\nDisallow: /guru\nDisallow: /siswa\nDisallow: /migrate-db\nDisallow: /modelc\nDisallow: /public/modelc\nDisallow: /4d\nDisallow: /public/4d\nDisallow: /sertifikat\n\nUser-agent: Mediapartners-Google\nAllow: /\nDisallow: /modelc\nDisallow: /public/modelc\nDisallow: /4d\nDisallow: /public/4d\n\nSitemap: " . url('/sitemap.xml');
 
         $content = !empty($settings['robots_txt_content']) ? $settings['robots_txt_content'] : $defaultRobots;
+
+        // Pastikan direktori non-editorial (modelc, 4d, sertifikat) selalu terblokir dari indeksasi
+        foreach (['/modelc', '/public/modelc', '/4d', '/public/4d', '/sertifikat'] as $blockedPath) {
+            if (!str_contains($content, "Disallow: {$blockedPath}")) {
+                $content = preg_replace(
+                    '/(User-agent:\s*\*\s*\R)/i',
+                    "$1Disallow: {$blockedPath}\n",
+                    $content,
+                    1
+                );
+            }
+        }
 
         if (!str_contains($content, 'Sitemap:')) {
             $content = rtrim($content) . "\n\nSitemap: " . url('/sitemap.xml');

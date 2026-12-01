@@ -76,6 +76,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Pengusulan Model C - Guru ASN</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -91,10 +92,6 @@ try {
             100% { background-position: 0% 50%; }
         }
     </style>
-    
-    <!-- Google AdSense Script -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3916810451792947"
-         crossorigin="anonymous"></script>
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-8T8L9ENK2Z"></script>
@@ -108,23 +105,7 @@ try {
 </head>
 <body class="bg-animate flex items-center justify-center min-h-screen p-4">
     
-    <div class="w-full max-w-6xl flex items-center justify-center gap-6 my-auto">
-        
-        <!-- Iklan Samping Kiri (Desktop Skyscraper) -->
-        <aside class="hidden lg:flex flex-col items-center justify-center w-[160px] xl:w-[180px] shrink-0">
-            <div class="w-full bg-white/70 backdrop-blur-sm rounded-xl p-2 border border-blue-200/50 shadow-md text-center min-h-[500px] xl:min-h-[600px] flex flex-col justify-center items-center overflow-hidden">
-                <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider mb-2">Iklan</span>
-                <ins class="adsbygoogle"
-                     style="display:block;width:100%;height:100%;min-height:480px"
-                     data-ad-client="ca-pub-3916810451792947"
-                     data-ad-slot="1234567890"
-                     data-ad-format="vertical"
-                     data-full-width-responsive="true"></ins>
-                <script>
-                     (adsbygoogle = window.adsbygoogle || []).push({});
-                </script>
-            </div>
-        </aside>
+    <div class="w-full max-w-2xl flex items-center justify-center my-auto">
 
         <!-- Card Utama (Tampilan Asli & Rapi) -->
         <main class="max-w-lg w-full bg-white/95 backdrop-blur-md rounded-xl shadow-2xl p-8 text-center border-t-4 border-blue-600 shrink-0">
@@ -173,22 +154,6 @@ try {
                 &copy; 2026 <a href="https://vxai.online" class="hover:text-blue-600 underline">vxai.online</a>. Sistem Layanan Guru ASN.
             </p>
         </main>
-
-        <!-- Iklan Samping Kanan (Desktop Skyscraper) -->
-        <aside class="hidden lg:flex flex-col items-center justify-center w-[160px] xl:w-[180px] shrink-0">
-            <div class="w-full bg-white/70 backdrop-blur-sm rounded-xl p-2 border border-blue-200/50 shadow-md text-center min-h-[500px] xl:min-h-[600px] flex flex-col justify-center items-center overflow-hidden">
-                <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider mb-2">Iklan</span>
-                <ins class="adsbygoogle"
-                     style="display:block;width:100%;height:100%;min-height:480px"
-                     data-ad-client="ca-pub-3916810451792947"
-                     data-ad-slot="1234567890"
-                     data-ad-format="vertical"
-                     data-full-width-responsive="true"></ins>
-                <script>
-                     (adsbygoogle = window.adsbygoogle || []).push({});
-                </script>
-            </div>
-        </aside>
 
     </div>
 

@@ -149,4 +149,37 @@ class Article extends Model
     {
         return route('public.author', ['slug' => \Illuminate\Support\Str::slug($this->author_name ?? 'vicky-koroh')]);
     }
+
+    // Pembersih otomatis sintaks Markdown mentah (**tebal**, *miring*, `kode`) yang bocor ke HTML artikel
+    public function getFormattedContentAttribute(): string
+    {
+        $html = (string) ($this->content ?? '');
+        if ($html === '') {
+            return '';
+        }
+
+        // Lindungi blok <pre>, <code>, <script>, <style>, dan semua tag HTML agar atribut/kode tidak berubah
+        $parts = preg_split(
+            '/(<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>|<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<[^>]+>)/i',
+            $html,
+            -1,
+            PREG_SPLIT_DELIM_CAPTURE
+        );
+
+        if ($parts === false) {
+            return $html;
+        }
+
+        foreach ($parts as $idx => $segment) {
+            // Indeks genap adalah teks di luar tag HTML dan di luar blok kode
+            if ($idx % 2 === 0 && $segment !== '') {
+                $segment = preg_replace('/\*\*([^\*\r\n]+?)\*\*/', '<strong>$1</strong>', $segment);
+                $segment = preg_replace('/(?<!\*)\*([^\*\r\n]+?)\*(?!\*)/', '<em>$1</em>', $segment);
+                $segment = preg_replace('/`([^`\r\n]+?)`/', '<code>$1</code>', $segment);
+                $parts[$idx] = $segment;
+            }
+        }
+
+        return implode('', $parts);
+    }
 }

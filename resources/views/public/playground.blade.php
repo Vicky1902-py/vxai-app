@@ -36,10 +36,12 @@
         {!! $settings['custom_meta_tags'] !!}
     @endif
 
-    <!-- Google AdSense Script (Otomatis Aktif jika Dikonfigurasi) -->
-    @if(isset($settings['adsense_status']) && $settings['adsense_status'] === 'true' && !empty($settings['adsense_client_id']))
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $settings['adsense_client_id'] }}"
-             crossorigin="anonymous"></script>
+    <!-- Google AdSense Verification Meta (Tanpa skrip iklan pada layar editor alat interaktif) -->
+    @php
+        $adsenseClient = !empty($settings['adsense_client_id']) ? trim($settings['adsense_client_id']) : 'ca-pub-3916810451792947';
+    @endphp
+    @if(!empty($adsenseClient))
+        <meta name="google-adsense-account" content="{{ $adsenseClient }}">
     @endif
 
     <style>
