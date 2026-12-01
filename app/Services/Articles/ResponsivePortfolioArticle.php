@@ -17,7 +17,8 @@ class ResponsivePortfolioArticle
                 'slug' => 'panduan-membuat-website-portofolio-responsif-dark-mode-html-css-grid-javascript',
                 'category' => 'coding',
                 'summary' => 'Tutorial praktik langsung membangun website portofolio responsif modern tanpa framework: menggunakan HTML5 semantik, CSS Grid auto-fit bebas media query berlebih, tipografi cair clamp(), arsitektur Dark Mode anti-kedip (anti-FOUC) dengan localStorage & prefers-color-scheme, fitur filter proyek JavaScript, tabel debugging bug nyata di lapangan, serta uji coba langsung di VxAI Live Playground.',
-                'content' => '<p>Saat membimbing siswa SMK jurusan Rekayasa Perangkat Lunak (RPL) dan pemula pemrograman web membuat proyek pertama mereka, ada dua masalah klasik yang hampir selalu muncul di layar uji coba: <strong>tata letak halaman pecah dan memunculkan geser horizontal (<em>horizontal overflow</em>) ketika dibuka di smartphone</strong>, serta <strong>layar berkedip putih menyilaukan (<em>Flash of Unstyled Content / FOUC</em>)</strong> sesaat sebelum tema gelap (<em>Dark Mode</em>) aktif setelah halaman dimuat ulang.</p>
+                'content' => <<<'HTML'
+<p>Saat membimbing siswa SMK jurusan Rekayasa Perangkat Lunak (RPL) dan pemula pemrograman web membuat proyek pertama mereka, ada dua masalah klasik yang hampir selalu muncul di layar uji coba: <strong>tata letak halaman pecah dan memunculkan geser horizontal (<em>horizontal overflow</em>) ketika dibuka di smartphone</strong>, serta <strong>layar berkedip putih menyilaukan (<em>Flash of Unstyled Content / FOUC</em>)</strong> sesaat sebelum tema gelap (<em>Dark Mode</em>) aktif setelah halaman dimuat ulang.</p>
 
 <p>Banyak tutorial lama menyelesaikan masalah responsivitas dengan menumpuk belasan aturan <code>@media (max-width: ...)</code> untuk setiap ukuran layar ponsel, tablet, dan monitor. Pendekatan tersebut tidak hanya membuat file CSS cepat membengkak dan sulit dirawat, tetapi juga rapuh saat dibuka di perangkat dengan rasio layar baru. Di era pengembangan web modern tahun 2026, browser telah mendukung tata letak intrinsik (<em>intrinsic web design</em>) yang jauh lebih ringkas, akurat, dan ramah performa.</p>
 
@@ -715,7 +716,8 @@ body {
 <p>Sangat bisa. Karena seluruh proyek ini merupakan situs statis murni (hanya <code>index.html</code>, <code>style.css</code>, dan <code>script.js</code> tanpa backend database), Anda dapat langsung mengunggahnya secara gratis ke <strong>GitHub Pages</strong>, <strong>Cloudflare Pages</strong>, atau <strong>Netlify</strong> dalam hitungan menit.</p>
 
 <h3>Langkah belajar apa yang disarankan setelah menyelesaikan proyek portofolio ini?</h3>
-<p>Setelah memahami CSS Grid, Flexbox, dan manipulasi DOM dasar di proyek ini, langkah berikutnya yang sangat direkomendasikan adalah mempelajari <a href="https://vxai.online/berita/belajar-html5-semantik-standar-industri-seo">standar HTML5 Semantik untuk SEO</a> serta menyelesaikan seluruh 10 tingkatan latihan praktik di <a href="https://vxai.online/belajar">Pusat Pembelajaran Coding VxAI</a> agar keterampilan logika JavaScript Anda semakin matang.</p>',
+<p>Setelah memahami CSS Grid, Flexbox, dan manipulasi DOM dasar di proyek ini, langkah berikutnya yang sangat direkomendasikan adalah mempelajari <a href="https://vxai.online/berita/belajar-html5-semantik-standar-industri-seo">standar HTML5 Semantik untuk SEO</a> serta menyelesaikan seluruh 10 tingkatan latihan praktik di <a href="https://vxai.online/belajar">Pusat Pembelajaran Coding VxAI</a> agar keterampilan logika JavaScript Anda semakin matang.</p>
+HTML,
                 'thumbnail_url' => '/images/articles/portfolio-responsif-dark-mode-cover.jpg',
                 'author_id' => 1,
                 'author_name' => 'Vicky Koroh',
