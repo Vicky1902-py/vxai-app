@@ -177,10 +177,13 @@ class Article extends Model
                 $segment = preg_replace('/(?<!\*)\*([^\*\r\n]+?)\*(?!\*)/', '<em>$1</em>', $segment);
                 $segment = preg_replace('/`([^`\r\n]+?)`/', '<code>$1</code>', $segment);
 
-                // Ubah ekspresi LaTeX inline ($...$) menjadi simbol/HTML bersih agar tidak tampil mentah
-                $segment = preg_replace_callback('/(?<!\\\\)\$([^$\r\n]{1,60}?)\$/', function ($m) {
+                // Ubah ekspresi LaTeX inline ($...$) menjadi simbol/HTML bersih tanpa mengganggu teks harga ($50 ... $100)
+                $segment = preg_replace_callback('/(?<!\\\\)\$([^\s$](?:[^$\r\n]{0,58}?[^\s$])?)\$/', function ($m) {
                     $inner = trim($m[1]);
-                    if ($inner === '' || (preg_match('/^\d+(?:[.,]\d+)?\s*(?:ribu|juta|miliar|usd|dollar)?$/i', $inner) && !in_array($inner, ['0', '1'], true))) {
+                    if ($inner === '' || preg_match('/^\d+(?:[.,]\d+)?\s+[a-z]/i', $inner)) {
+                        return $m[0];
+                    }
+                    if (preg_match('/^\d+(?:[.,]\d+)?$/', $inner) && !in_array($inner, ['0', '1'], true)) {
                         return $m[0];
                     }
 
