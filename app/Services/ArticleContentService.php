@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Article;
 use App\Services\Articles\AiArticles;
 use App\Services\Articles\AndroidArticles;
+use App\Services\Articles\CodingMasteryArticles;
 use App\Services\Articles\ComputerArticles;
 use App\Services\Articles\ResponsivePortfolioArticle;
 use App\Services\Articles\StudentTutorialArticle;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Schema;
 class ArticleContentService
 {
     // Naikkan versi ini setiap kali konten artikel bawaan diperbarui
-    public const VERSION = '2026_12_03_adsense_fixes_v2';
+    public const VERSION = '2026_12_03_coding_mastery_two_articles_v3';
 
     /**
      * Daftar artikel tipis (<500 kata / terbit serentak) & berisiko kebijakan AdSense
@@ -59,6 +60,7 @@ class ArticleContentService
     public static function getDefaultArticles(): array
     {
         return array_merge(
+            CodingMasteryArticles::getArticles(),
             ResponsivePortfolioArticle::getArticles(),
             self::getBaseArticles(),
             StudentTutorialArticle::getArticles(),
