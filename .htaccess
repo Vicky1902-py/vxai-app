@@ -5,6 +5,15 @@
 
     RewriteEngine On
 
+    # 0. Paksa HTTPS dan non-www kanonikal khusus domain produksi vxai.online (Hindari duplikasi 4 URL)
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?vxai\.online$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^(.*)$ https://vxai.online/$1 [R=301,L]
+
+    RewriteCond %{HTTP_HOST} ^www\.vxai\.online$ [NC]
+    RewriteRule ^(.*)$ https://vxai.online/$1 [R=301,L]
+
     # 1. Hapus /public dari URL jika terketik langsung (Redirect), KECUALI untuk /public/modelc
     RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /public/
     RewriteCond %{REQUEST_URI} !^/public/modelc [NC]

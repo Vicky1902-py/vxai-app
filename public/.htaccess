@@ -12,6 +12,15 @@
 
     RewriteEngine On
 
+    # Paksa HTTPS dan non-www kanonikal khusus domain produksi vxai.online
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?vxai\.online$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^(.*)$ https://vxai.online/$1 [R=301,L]
+
+    RewriteCond %{HTTP_HOST} ^www\.vxai\.online$ [NC]
+    RewriteRule ^(.*)$ https://vxai.online/$1 [R=301,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

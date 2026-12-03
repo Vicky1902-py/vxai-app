@@ -227,7 +227,7 @@ class AiArticles
 
 <p>Dalam panduan praktis ini, kita akan membedah alur lengkap implementasi LTX-2 dari nol menggunakan <strong>Google Colab</strong> bertenaga akselerator <strong>NVIDIA A100 (40 GB VRAM)</strong>. Anda akan mempelajari setup hardware, pemecahan masalah bug instalasi yang kerap membingungkan, hingga trik rahasia menghasilkan video aksi ultra-tajam tanpa blur.</p>
 
-<img src="https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=1200&q=80" alt="Kamera sinematik modern dan pencahayaan studio film pembuatan video AI" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
+<img src="/images/articles/ltx2-cinema-studio-ai.jpg" alt="Studio produksi video AI dengan alur node waveform LTX-2 dan lensa kamera sinematik" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
 
 <h2>1. Apa Itu LTX-2 dan Mengapa Menjadi Standar Baru AI Video?</h2>
 <p>Sebelum kehadiran LTX-2, para kreator konten dan developer dihadapkan pada model video generasi pertama (seperti LTX-Video v1 atau AnimateDiff) yang sering mengalami kendala <em>motion smear</em> (gambar pudar saat bergerak cepat), distorsi anatomi wajah, dan ketiadaan suara. LTX-2 dibangun di atas arsitektur <strong>Asymmetric Dual-Stream Diffusion Transformer (DiT)</strong> yang merevolusi cara kerja difusi video:</p>

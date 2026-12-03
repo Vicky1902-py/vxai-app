@@ -32,6 +32,23 @@ Artisan::command('vxai:adsense-optimize', function () {
             );
         }
 
+        // Perbaiki app_favicon jika mengarah ke file tidak ada (seperti default_favicon.ico -> 404)
+        $currentFavicon = DB::table('global_settings')
+            ->where('setting_key', 'app_favicon')
+            ->value('setting_value');
+        $cleanFav = ltrim((string) $currentFavicon, '/');
+        if ($cleanFav === '' || !file_exists(public_path($cleanFav))) {
+            DB::table('global_settings')->updateOrInsert(
+                ['setting_key' => 'app_favicon'],
+                [
+                    'setting_value' => 'favicon.ico',
+                    'updated_at' => now(),
+                    'created_at' => now(),
+                ]
+            );
+            $this->info('✓ Favicon default diperbaiki menjadi favicon.ico (bebas 404).');
+        }
+
         // Bersihkan slot AdSense dummy ('1234567890') agar tidak pernah memicu pelanggaran slot kosong
         DB::table('global_settings')
             ->whereIn('setting_key', [
@@ -54,10 +71,144 @@ Artisan::command('vxai:adsense-optimize', function () {
     ArticleContentService::syncDefaultArticles(true);
 
     if (Schema::hasTable('articles')) {
+        $extractedCount = 0;
+        $uploadDir = public_path('uploads/articles');
+        if (!file_exists($uploadDir)) {
+            @mkdir($uploadDir, 0755, true);
+        }
+
+        // Ekstrak gambar Base64 inline berukuran raksasa dari artikel DB ke file .jpg terkompresi
+        $base64Articles = DB::table('articles')
+            ->where('content', 'like', '%data:image/%')
+            ->get(['id', 'slug', 'content']);
+
+        foreach ($base64Articles as $art) {
+            $changed = false;
+            $updatedContent = preg_replace_callback(
+                '/data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+\/=\s]+)/i',
+                function ($matches) use ($art, $uploadDir, &$changed, &$extractedCount) {
+                    $ext = strtolower($matches[1]);
+                    $raw = base64_decode(preg_replace('/\s+/', '', $matches[2]), true);
+                    if ($raw === false || strlen($raw) < 100) {
+                        return $matches[0];
+                    }
+
+                    $baseName = 'extracted_' . substr(md5($art->slug . '_' . $matches[2]), 0, 16);
+                    if (extension_loaded('gd')) {
+                        $src = @imagecreatefromstring($raw);
+                        if ($src) {
+                            $w = imagesx($src);
+                            $h = imagesy($src);
+                            $maxW = 1200;
+                            if ($w > $maxW) {
+                                $newW = $maxW;
+                                $newH = (int) round($h * ($maxW / $w));
+                                $dst = imagecreatetruecolor($newW, $newH);
+                                $white = imagecolorallocate($dst, 255, 255, 255);
+                                imagefill($dst, 0, 0, $white);
+                                imagecopyresampled($dst, $src, 0, 0, 0, 0, $newW, $newH, $w, $h);
+                                $destPath = $uploadDir . '/' . $baseName . '.jpg';
+                                imagejpeg($dst, $destPath, 82);
+                                imagedestroy($dst);
+                            } else {
+                                $dst = imagecreatetruecolor($w, $h);
+                                $white = imagecolorallocate($dst, 255, 255, 255);
+                                imagefill($dst, 0, 0, $white);
+                                imagecopy($dst, $src, 0, 0, 0, 0, $w, $h);
+                                $destPath = $uploadDir . '/' . $baseName . '.jpg';
+                                imagejpeg($dst, $destPath, 82);
+                                imagedestroy($dst);
+                            }
+                            imagedestroy($src);
+                            $changed = true;
+                            $extractedCount++;
+                            return '/uploads/articles/' . $baseName . '.jpg';
+                        }
+                    }
+
+                    $safeExt = $ext === 'jpeg' ? 'jpg' : $ext;
+                    $destPath = $uploadDir . '/' . $baseName . '.' . $safeExt;
+                    if (@file_put_contents($destPath, $raw) !== false) {
+                        $changed = true;
+                        $extractedCount++;
+                        return '/uploads/articles/' . $baseName . '.' . $safeExt;
+                    }
+
+                    return $matches[0];
+                },
+                $art->content
+            );
+
+            if ($changed && is_string($updatedContent)) {
+                DB::table('articles')->where('id', $art->id)->update([
+                    'content' => $updatedContent,
+                    'updated_at' => now(),
+                ]);
+            }
+        }
+
+        if ($extractedCount > 0) {
+            $this->info("✓ Berhasil mengekstrak {$extractedCount} gambar Base64 raksasa menjadi file .jpg ringan.");
+        }
+
+        // Perbaiki struktur heading H2 semantik pada artikel manual yang masih memakai <p><strong>...</strong></p>
+        $quantum = DB::table('articles')
+            ->where('slug', 'cara-kerja-komputer-kuantum-yang-perlu-anda-ketahui-5-mitos-dan-fakta')
+            ->first(['id', 'content']);
+        if ($quantum && !str_contains($quantum->content, '<h2')) {
+            $qContent = preg_replace(
+                '/<p[^>]*>\s*<strong>(\d+\.\s*[^<]{5,180})<\/strong>\s*<\/p>/i',
+                '<h2>$1</h2>',
+                $quantum->content
+            );
+            if ($qContent !== $quantum->content) {
+                DB::table('articles')->where('id', $quantum->id)->update([
+                    'content' => $qContent,
+                    'updated_at' => now(),
+                ]);
+                $this->info('✓ Struktur heading <h2> pada artikel Komputer Kuantum dirapikan.');
+            }
+        }
+
+        $python = DB::table('articles')
+            ->where('slug', '5-fakta-fitur-unik-python-yang-mengubah-cara-kita-mengode-panduan-untuk-pemula')
+            ->first(['id', 'content']);
+        if ($python && !str_contains($python->content, '<h2')) {
+            $pyHeadings = [
+                'Bukan Sekadar Bahasa Pemula: Python Menggerakkan Raksasa Teknologi Dunia',
+                'Fitur Unik Python: Indeks Negatif dan Perkalian String yang Mengejutkan',
+                'Tanpa Kurung Kurawal: Indentasi Sebagai Penentu Blok Kode',
+                'Jebakan Type Conversion: Mengapa Fungsi input() Selalu Menghasilkan String',
+                'Imutabilitas: Mengapa String dan Tuple Didesain Tidak Bisa Diubah',
+                'Kesimpulan: Langkah Pertama Anda di Dunia Python',
+            ];
+            $pContent = $python->content;
+            foreach ($pyHeadings as $hd) {
+                $quoted = preg_quote($hd, '/');
+                $pContent = preg_replace(
+                    '/<p[^>]*>\s*(?:<strong>)?' . $quoted . '(?:<\/strong>)?\s*<\/p>/i',
+                    '<h2>' . $hd . '</h2>',
+                    $pContent
+                );
+            }
+            $pContent = preg_replace(
+                '/<p[^>]*>\s*(\d+\.\s*[^<]{4,140}(?:<em>[^<]+<\/em>[^<]*)?)<\/p>/i',
+                '<h3>$1</h3>',
+                $pContent
+            );
+            if ($pContent !== $python->content) {
+                DB::table('articles')->where('id', $python->id)->update([
+                    'content' => $pContent,
+                    'updated_at' => now(),
+                ]);
+                $this->info('✓ Struktur heading <h2> & <h3> pada artikel Fitur Unik Python dirapikan.');
+            }
+        }
+
         $published = DB::table('articles')->where('status', 'published')->count();
         $draft = DB::table('articles')->where('status', 'draft')->count();
         $this->info("✓ Kurasi artikel selesai: {$published} artikel unggulan tayang publik, {$draft} artikel tipis/berisiko diamankan di draft.");
     }
 
     $this->info('Selesai! Situs siap untuk pemindaian ulang Google Search Console & AdSense.');
-})->purpose('Aktifkan verifikasi AdSense, bersihkan slot dummy, perbarui robots.txt, dan kurasi artikel berkualitas');
+})->purpose('Aktifkan verifikasi AdSense, bersihkan slot dummy, favicon, Base64 gambar, robots.txt, dan kurasi artikel berkualitas');

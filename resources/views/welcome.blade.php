@@ -6,10 +6,13 @@
     <title>{{ $settings['app_name'] ?? 'VxAI Coding Lab' }} - Platform Belajar Koding, AI & Inovasi Teknologi</title>
     <meta name="description" content="Platform pembelajaran interaktif koding HTML, CSS, JavaScript dan Kecerdasan Artifisial langsung dari browser untuk talenta digital masa depan.">
 
-    <!-- Favicon -->
-    @if(!empty($settings['app_favicon']))
-        <link rel="icon" href="{{ asset($settings['app_favicon']) }}">
-    @endif
+    <!-- Favicon & Canonical URL Safe Resolution -->
+    @php
+        $faviconRel = !empty($settings['app_favicon']) ? ltrim($settings['app_favicon'], '/') : '';
+        $faviconHref = ($faviconRel !== '' && file_exists(public_path($faviconRel))) ? asset($faviconRel) : asset('favicon.ico');
+        $canonicalHome = preg_replace('#^https?://(?:www\.)?vxai\.online#i', 'https://vxai.online', url()->current());
+    @endphp
+    <link rel="icon" href="{{ $faviconHref }}">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,13 +20,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- URL Kanonikal SEO -->
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ $canonicalHome }}">
 
     <!-- Open Graph Protocol (WhatsApp, Facebook, LinkedIn, Telegram) -->
     <meta property="og:locale" content="id_ID">
     <meta property="og:site_name" content="{{ $settings['app_name'] ?? 'VxAI Coding Lab' }}">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ $canonicalHome }}">
     <meta property="og:title" content="{{ $settings['app_name'] ?? 'VxAI Coding Lab' }} - Platform Belajar Koding, AI & Inovasi Teknologi">
     <meta property="og:description" content="Platform pembelajaran interaktif koding HTML, CSS, JavaScript dan Kecerdasan Artifisial langsung dari browser untuk talenta digital masa depan.">
     @php
@@ -39,7 +42,7 @@
 
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="{{ url()->current() }}">
+    <meta name="twitter:url" content="{{ $canonicalHome }}">
     <meta name="twitter:title" content="{{ $settings['app_name'] ?? 'VxAI Coding Lab' }} - Platform Belajar Koding, AI & Inovasi Teknologi">
     <meta name="twitter:description" content="Platform pembelajaran interaktif koding HTML, CSS, JavaScript dan Kecerdasan Artifisial langsung dari browser untuk talenta digital masa depan.">
     <meta name="twitter:image" content="{{ $homeOgImage }}">
@@ -482,53 +485,53 @@
                         </div>
                     </div>
 
-                    <!-- Card 3: Cloud & Cyber Security -->
+                    <!-- Card 3: Kedaulatan Data & Keamanan AI -->
                     <div class="bg-slate-800/80 rounded-2xl overflow-hidden border border-slate-700/80 hover:border-blue-400/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between">
                         <div>
                             <div class="relative h-48 overflow-hidden bg-slate-900">
                                 <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80" 
-                                     alt="Cloud Infrastructure & Cyber Security" 
+                                     alt="Kedaulatan Data Pendidikan & Privasi AI" 
                                      class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                                <div class="absolute top-3 left-3 bg-amber-950/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold text-amber-300 border border-amber-700/60 flex items-center gap-1 shadow-sm">
-                                    <span>🟡 Modul Teori Tersedia</span>
+                                <div class="absolute top-3 left-3 bg-emerald-950/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold text-emerald-300 border border-emerald-700/60 flex items-center gap-1 shadow-sm">
+                                    <span>🟢 Artikel Terbit Tersedia</span>
                                 </div>
                             </div>
                             <div class="p-5">
-                                <h3 class="font-bold text-base text-white mb-2 group-hover:text-blue-300 transition">Infrastruktur Cloud & Keamanan Siber</h3>
+                                <h3 class="font-bold text-base text-white mb-2 group-hover:text-blue-300 transition">Keamanan Data Pendidikan & Privasi AI</h3>
                                 <p class="text-xs text-slate-300 leading-relaxed">
-                                    Menyelami arsitektur Zero Trust, enkripsi data pasca-kuantum, komputasi awan, dan proteksi dari kerentanan siber.
+                                    Menyelami kedaulatan data sekolah, kepatuhan UU PDP, perlindungan privasi peserta didik, dan keamanan aplikasi berbasis AI.
                                 </p>
                             </div>
                         </div>
                         <div class="p-5 pt-0">
-                            <a href="{{ route('public.news.detail', 'arsitektur-zero-trust-kriptografi-pasca-kuantum-pqc') }}" class="w-full py-2.5 px-3 rounded-xl bg-slate-700/60 hover:bg-blue-600 text-[11px] font-bold text-blue-300 hover:text-white transition flex items-center justify-between border border-slate-600/50">
-                                <span>Baca Panduan Zero Trust</span>
+                            <a href="{{ route('public.news.detail', 'kedaulatan-data-pendidikan-ai-privasi-siswa-uu-pdp') }}" class="w-full py-2.5 px-3 rounded-xl bg-slate-700/60 hover:bg-blue-600 text-[11px] font-bold text-blue-300 hover:text-white transition flex items-center justify-between border border-slate-600/50">
+                                <span>Baca Panduan Privasi Data</span>
                                 <span>➔</span>
                             </a>
                         </div>
                     </div>
 
-                    <!-- Card 4: Mobile & Hardware Innovation -->
+                    <!-- Card 4: Hardware & Komputasi AI Modern -->
                     <div class="bg-slate-800/80 rounded-2xl overflow-hidden border border-slate-700/80 hover:border-indigo-400/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between">
                         <div>
                             <div class="relative h-48 overflow-hidden bg-slate-900">
                                 <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80" 
-                                     alt="Ekosistem Mobile & Komputasi Cerdas" 
+                                     alt="Arsitektur Hardware & Komputasi Cerdas" 
                                      class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                                <div class="absolute top-3 left-3 bg-amber-950/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold text-amber-300 border border-amber-700/60 flex items-center gap-1 shadow-sm">
-                                    <span>🟡 Modul Teori Tersedia</span>
+                                <div class="absolute top-3 left-3 bg-emerald-950/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold text-emerald-300 border border-emerald-700/60 flex items-center gap-1 shadow-sm">
+                                    <span>🟢 Artikel Terbit Tersedia</span>
                                 </div>
                             </div>
                             <div class="p-5">
-                                <h3 class="font-bold text-base text-white mb-2 group-hover:text-indigo-300 transition">Ekosistem Mobile & Komputasi Cerdas</h3>
+                                <h3 class="font-bold text-base text-white mb-2 group-hover:text-indigo-300 transition">Arsitektur Hardware & Komputasi Cerdas</h3>
                                 <p class="text-xs text-slate-300 leading-relaxed">
-                                    Pengembangan aplikasi Android modern, arsitektur multi-modul, Baseline Profiles AOT, dan revolusi komputasi kuantum hardware.
+                                    Memahami peran CPU, GPU, TPU, NPU, serta arsitektur komputer modern untuk eksekusi koding dan algoritma AI.
                                 </p>
                             </div>
                         </div>
                         <div class="p-5 pt-0">
-                            <a href="{{ route('public.news.detail', 'navigasi-declarative-arsitektur-multi-modul-android-2026') }}" class="w-full py-2.5 px-3 rounded-xl bg-slate-700/60 hover:bg-indigo-600 text-[11px] font-bold text-indigo-300 hover:text-white transition flex items-center justify-between border border-slate-600/50">
-                                <span>Baca Panduan Android</span>
+                            <a href="{{ route('public.news.detail', 'memahami-arsitektur-hardware-komputer-modern-cpu-gpu-tpu-npu') }}" class="w-full py-2.5 px-3 rounded-xl bg-slate-700/60 hover:bg-indigo-600 text-[11px] font-bold text-indigo-300 hover:text-white transition flex items-center justify-between border border-slate-600/50">
+                                <span>Baca Panduan Hardware AI</span>
                                 <span>➔</span>
                             </a>
                         </div>

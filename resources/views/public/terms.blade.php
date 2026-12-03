@@ -35,7 +35,7 @@
 
         <h2 class="text-xl font-bold text-gray-900 pt-4">4. Batasan Tanggung Jawab</h2>
         <p>
-            Layanan ini disediakan "sebagaimana adanya" (*as is*) tanpa jaminan apa pun. Kami tidak bertanggung jawab atas kehilangan data kode atau gangguan layanan yang terjadi akibat faktor eksternal atau kesalahan teknis yang berada di luar kendali wajar kami.
+            Layanan ini disediakan "sebagaimana adanya" (<em>as is</em>) tanpa jaminan apa pun. Kami tidak bertanggung jawab atas kehilangan data kode atau gangguan layanan yang terjadi akibat faktor eksternal atau kesalahan teknis yang berada di luar kendali wajar kami.
         </p>
 
         <h2 class="text-xl font-bold text-gray-900 pt-4">5. Perubahan Ketentuan</h2>

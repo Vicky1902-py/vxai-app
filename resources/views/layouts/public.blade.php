@@ -6,10 +6,13 @@
     <title>@yield('title', ($settings['app_name'] ?? 'VxAI Coding Lab') . ' - Platform Belajar Koding & AI')</title>
     <meta name="description" content="@yield('meta_description', 'Platform belajar koding, HTML, CSS, JavaScript gratis dan interaktif untuk talenta digital masa depan.')">
     
-    <!-- Favicon -->
-    @if(!empty($settings['app_favicon']))
-        <link rel="icon" href="{{ asset($settings['app_favicon']) }}">
-    @endif
+    <!-- Favicon & Canonical URL Safe Resolution -->
+    @php
+        $faviconRel = !empty($settings['app_favicon']) ? ltrim($settings['app_favicon'], '/') : '';
+        $faviconHref = ($faviconRel !== '' && file_exists(public_path($faviconRel))) ? asset($faviconRel) : asset('favicon.ico');
+        $canonicalFallback = preg_replace('#^https?://(?:www\.)?vxai\.online#i', 'https://vxai.online', url()->current());
+    @endphp
+    <link rel="icon" href="{{ $faviconHref }}">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -18,13 +21,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- URL Kanonikal SEO -->
-    <link rel="canonical" href="@yield('canonical_url', url()->current())">
+    <link rel="canonical" href="@yield('canonical_url', $canonicalFallback)">
 
     <!-- Open Graph Protocol (WhatsApp, Facebook, LinkedIn, Telegram) -->
     <meta property="og:locale" content="id_ID">
     <meta property="og:site_name" content="{{ $settings['app_name'] ?? 'VxAI Coding Lab' }}">
     <meta property="og:type" content="@yield('og_type', 'website')">
-    <meta property="og:url" content="@yield('canonical_url', url()->current())">
+    <meta property="og:url" content="@yield('canonical_url', $canonicalFallback)">
     <meta property="og:title" content="@yield('og_title', ($settings['app_name'] ?? 'VxAI Coding Lab') . ' - Platform Belajar Koding & AI')">
     <meta property="og:description" content="@yield('meta_description', 'Platform belajar koding, HTML, CSS, JavaScript gratis dan interaktif untuk talenta digital masa depan.')">
     @php
@@ -40,7 +43,7 @@
 
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="@yield('twitter_card', 'summary_large_image')">
-    <meta name="twitter:url" content="@yield('canonical_url', url()->current())">
+    <meta name="twitter:url" content="@yield('canonical_url', $canonicalFallback)">
     <meta name="twitter:title" content="@yield('og_title', ($settings['app_name'] ?? 'VxAI Coding Lab') . ' - Platform Belajar Koding & AI')">
     <meta name="twitter:description" content="@yield('meta_description', 'Platform belajar koding, HTML, CSS, JavaScript gratis dan interaktif untuk talenta digital masa depan.')">
     <meta name="twitter:image" content="@yield('og_image', $defaultOgImage)">

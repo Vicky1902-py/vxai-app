@@ -7,9 +7,12 @@
     <meta name="description" content="Editor HTML, CSS, dan JavaScript interaktif dengan pratinjau langsung. Terbuka gratis untuk publik dan pelajar.">
     
     <!-- Favicon -->
-    @if(!empty($settings['app_favicon']))
-        <link rel="icon" href="{{ asset($settings['app_favicon']) }}">
-    @endif
+    @php
+        $faviconRel = !empty($settings['app_favicon']) ? ltrim($settings['app_favicon'], '/') : '';
+        $faviconHref = ($faviconRel !== '' && file_exists(public_path($faviconRel))) ? asset($faviconRel) : asset('favicon.ico');
+        $canonicalPlayground = preg_replace('#^https?://(?:www\.)?vxai\.online#i', 'https://vxai.online', url()->current());
+    @endphp
+    <link rel="icon" href="{{ $faviconHref }}">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +24,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css">
     
     <!-- URL Kanonikal SEO -->
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ $canonicalPlayground }}">
 
     <!-- Google Search Console & Webmaster Verification -->
     @if(!empty($settings['google_site_verification']))

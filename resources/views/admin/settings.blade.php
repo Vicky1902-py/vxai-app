@@ -292,11 +292,13 @@
                     <!-- Favicon -->
                     <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Favicon Browser</label>
-                        @if(!empty($settings['app_favicon']))
-                            <div class="mb-3 p-3 bg-white border border-slate-200 rounded-xl inline-block shadow-sm">
-                                <img src="{{ asset($settings['app_favicon']) }}" alt="Favicon" class="h-8 w-8 object-contain">
-                            </div>
-                        @endif
+                        @php
+                            $faviconRel = !empty($settings['app_favicon']) ? ltrim($settings['app_favicon'], '/') : '';
+                            $faviconPreview = ($faviconRel !== '' && file_exists(public_path($faviconRel))) ? asset($faviconRel) : asset('favicon.ico');
+                        @endphp
+                        <div class="mb-3 p-3 bg-white border border-slate-200 rounded-xl inline-block shadow-sm">
+                            <img src="{{ $faviconPreview }}" alt="Favicon" class="h-8 w-8 object-contain">
+                        </div>
                         <input type="file" name="app_favicon" accept="image/png, image/x-icon, image/ico" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700">
                         <p class="text-[11px] text-slate-400 mt-2">Rekomendasi resolusi 32x32 atau 64x64 pixel.</p>
                     </div>

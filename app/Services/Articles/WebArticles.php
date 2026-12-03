@@ -239,7 +239,7 @@ class WebArticles
                 'content' => '<p>Di era teknologi kecerdasan buatan saat ini, banyak siswa SMK jurusan Rekayasa Perangkat Lunak (RPL/PPLG) beranggapan bahwa membangun aplikasi AI membutuhkan keahlian matematika doktor atau modal server berharga puluhan juta rupiah. Anggapan ini keliru! Salah satu teknologi AI paling dicari oleh industri saat ini—<strong>Retrieval-Augmented Generation (RAG)</strong>—dapat dibangun oleh pengembang pemula menggunakan JavaScript dan Python dasar.</p>
 <p>Dalam panduan edukatif ini, kita akan membongkar cara kerja arsitektur sistem seperti <em>Google NotebookLM</em> dan mempraktikkannya untuk membuat <strong>Asisten Belajar Mandiri Berbasis Dokumen Modul Ajar SMK</strong>.</p>
 
-<img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=80" alt="Siswa sedang menulis kode pemrograman di laptop dengan layar monitor ganda" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
+<img src="/images/articles/rag-asisten-belajar-cover.jpg" alt="Diagram arsitektur asisten belajar RAG yang menghubungkan dokumen modul ajar dengan pencarian vektor AI dan editor kode" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
 
 <h2>1. Apa Itu RAG dan Mengapa Menjadi Standar Emas?</h2>
 <p>Secara sederhana, RAG adalah teknik memberikan "buku catatan terbuka" kepada model AI sebelum ia menjawab pertanyaan:</p>
@@ -338,7 +338,7 @@ ${studentQuestion}`;</pre>
 <h2>6. Kesimpulan & Langkah Pengembangan Lanjutan</h2>
 <p>Dengan memahami arsitektur RAG di atas, para siswa kejuruan tidak lagi sekadar menjadi konsumen pasif teknologi kecerdasan buatan, melainkan kreator inovasi yang mampu membangun solusi nyata untuk kebutuhan sekolah masing-masing.</p>
 <p>Langkah berikutnya yang dapat dieksplorasi adalah menerapkan penyimpanan vektor lokal menggunakan <em>IndexedDB</em> di browser atau <em>SQLite-vec</em> di server sekolah sehingga asisten ajar dapat beroperasi secara cepat, hemat kuota internet, dan aman bagi privasi data seluruh civitas akademika.</p>',
-                'thumbnail_url' => 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=80',
+                'thumbnail_url' => '/images/articles/rag-asisten-belajar-cover.jpg',
                 'author_id' => 1,
                 'author_name' => 'Vicky Koroh',
                 'views_count' => 0,

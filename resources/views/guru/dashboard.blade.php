@@ -6,9 +6,11 @@
     <title>Portal Guru - {{ $settings['app_name'] ?? 'VxAI Coding Lab' }}</title>
     
     <!-- Favicon -->
-    @if(!empty($settings['app_favicon']))
-        <link rel="icon" href="{{ asset($settings['app_favicon']) }}">
-    @endif
+    @php
+        $faviconRel = !empty($settings['app_favicon']) ? ltrim($settings['app_favicon'], '/') : '';
+        $faviconHref = ($faviconRel !== '' && file_exists(public_path($faviconRel))) ? asset($faviconRel) : asset('favicon.ico');
+    @endphp
+    <link rel="icon" href="{{ $faviconHref }}">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">

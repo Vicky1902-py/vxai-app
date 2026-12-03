@@ -106,12 +106,12 @@ class Article extends Model
         }
 
         return match ($this->category) {
-            'web', 'coding' => 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=80',
-            'ai' => 'https://images.unsplash.com/photo-1677442136019-21780efad99a?auto=format&fit=crop&w=1000&q=80',
+            'web', 'coding' => asset('images/articles/portfolio-responsif-dark-mode-cover.jpg'),
+            'ai' => asset('images/articles/rag-asisten-belajar-cover.jpg'),
             'teknologi' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80',
             'komputer' => 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1000&q=80',
             'android' => 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=1000&q=80',
-            default => 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1000&q=80',
+            default => asset('images/articles/portfolio-responsif-dark-mode-cover.jpg'),
         };
     }
 
@@ -150,7 +150,7 @@ class Article extends Model
         return route('public.author', ['slug' => \Illuminate\Support\Str::slug($this->author_name ?? 'vicky-koroh')]);
     }
 
-    // Pembersih otomatis sintaks Markdown mentah (**tebal**, *miring*, `kode`) yang bocor ke HTML artikel
+    // Pembersih otomatis sintaks Markdown mentah & LaTeX inline yang belum ter-render di HTML artikel
     public function getFormattedContentAttribute(): string
     {
         $html = (string) ($this->content ?? '');
@@ -176,6 +176,28 @@ class Article extends Model
                 $segment = preg_replace('/\*\*([^\*\r\n]+?)\*\*/', '<strong>$1</strong>', $segment);
                 $segment = preg_replace('/(?<!\*)\*([^\*\r\n]+?)\*(?!\*)/', '<em>$1</em>', $segment);
                 $segment = preg_replace('/`([^`\r\n]+?)`/', '<code>$1</code>', $segment);
+
+                // Ubah ekspresi LaTeX inline ($...$) menjadi simbol/HTML bersih agar tidak tampil mentah
+                $segment = preg_replace_callback('/(?<!\\\\)\$([^$\r\n]{1,60}?)\$/', function ($m) {
+                    $inner = trim($m[1]);
+                    if ($inner === '' || (preg_match('/^\d+(?:[.,]\d+)?\s*(?:ribu|juta|miliar|usd|dollar)?$/i', $inner) && !in_array($inner, ['0', '1'], true))) {
+                        return $m[0];
+                    }
+
+                    $expr = $inner;
+                    $expr = preg_replace('/\\\\text\{([^}]+)\}/', '$1', $expr);
+                    $expr = preg_replace('/\\\\frac\{([^}]+)\}\{([^}]+)\}/', '($1/$2)', $expr);
+                    $expr = preg_replace('/\\\\sqrt\{([^}]+)\}/', '&radic;$1', $expr);
+                    $expr = str_replace(
+                        ['\\rightarrow', '\\to', '\\approx', '\\theta', '\\pi', '\\langle', '\\rangle', '^\circ', '\\%'],
+                        ['&rarr;', '&rarr;', '&approx;', '&theta;', '&pi;', '&#10216;', '&#10217;', '&deg;', '%'],
+                        $expr
+                    );
+                    $expr = preg_replace('/\^2\b/', '&sup2;', $expr);
+
+                    return '<span class="font-mono text-[0.95em] px-1 rounded bg-slate-100 text-slate-800">' . $expr . '</span>';
+                }, $segment);
+
                 $parts[$idx] = $segment;
             }
         }
