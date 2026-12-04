@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Schema;
 class ArticleContentService
 {
     // Naikkan versi ini setiap kali konten artikel bawaan diperbarui
-    public const VERSION = '2026_12_04_cbt_offline_share_article_v4';
+    public const VERSION = '2026_12_04_cbt_offline_share_article_v5';
 
     /**
      * Daftar artikel tipis (<500 kata / terbit serentak) & berisiko kebijakan AdSense

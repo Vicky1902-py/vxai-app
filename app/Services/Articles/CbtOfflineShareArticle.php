@@ -32,8 +32,34 @@ class CbtOfflineShareArticle
     </ul>
 </div>
 
+<div id="download-cbt-offline" style="background:linear-gradient(135deg,#0f2b48 0%,#1e3a8a 100%);color:#f8fafc;border-radius:18px;padding:24px 26px;margin:28px 0;border-left:6px solid #f59e0b;box-shadow:0 14px 32px rgba(15,23,42,0.16);">
+    <div style="font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#fbbf24;margin-bottom:6px;">Pusat Unduhan Resmi &bull; Created by Vicky Koroh</div>
+    <h3 style="margin:0 0 10px 0;color:#ffffff;font-size:1.28rem;">Unduh Paket CBT Offline Portabel &amp; Buku Panduan PDF</h3>
+    <p style="margin:0 0 16px 0;color:#e2e8f0;font-size:0.95rem;line-height:1.6;">
+        Unduh seluruh bundel aplikasi siap pakai (sudah termasuk PHP 8.2.33, SQLite, KaTeX &amp; Chart.js lokal, serta peluncur <code>.bat</code>). Untuk keamanan distribusi arsip terkompresi, berkas ZIP dilindungi password resmi.
+    </p>
+    <div style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.35);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:0.92rem;color:#f8fafc;">
+        <div><strong>Nama File:</strong> <code>CBT_SHARE_OFFLINE.zip</code> &bull; <strong>Ukuran:</strong> 71,7 MB &bull; <strong>Format:</strong> ZIP Terenkripsi</div>
+        <div style="margin-top:6px;"><strong>Password Ekstrak ZIP:</strong> <code style="background:#fef3c7;color:#92400e;font-weight:800;padding:3px 10px;border-radius:6px;font-size:1rem;">vickykoroh</code></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+        <a href="https://drive.google.com/uc?export=download&id=1T2__2er8SYW_FedGOmM_aJSZcdTXEzFq" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:#10b981;color:#ffffff;font-weight:800;font-size:0.95rem;padding:12px 20px;border-radius:12px;text-decoration:none;box-shadow:0 6px 16px rgba(16,185,129,0.35);">
+            &#11015;&#65039; Download CBT_SHARE_OFFLINE.zip (71,7 MB)
+        </a>
+        <a href="/downloads/PANDUAN_CBT_OFFLINE_VICKY_KOROH.pdf" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:#0ea5e9;color:#ffffff;font-weight:700;font-size:0.92rem;padding:12px 18px;border-radius:12px;text-decoration:none;">
+            &#128196; Download Panduan PDF Resmi (303 KB)
+        </a>
+        <a href="https://drive.google.com/file/d/1T2__2er8SYW_FedGOmM_aJSZcdTXEzFq/view?usp=sharing" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);color:#f8fafc;border:1px solid rgba(255,255,255,0.3);font-weight:600;font-size:0.88rem;padding:11px 16px;border-radius:12px;text-decoration:none;">
+            Lihat Halaman Google Drive &rarr;
+        </a>
+    </div>
+    <p style="margin:12px 0 0 0;font-size:0.8rem;color:#cbd5e1;">
+        Catatan: Karena ukuran file di atas 25 MB, Google Drive akan menampilkan halaman konfirmasi keamanan terlebih dahulu — klik tombol <strong>Download anyway / Tetap download</strong> untuk memulai pengunduhan.
+    </p>
+</div>
+
 <h2>1. Struktur Isi Paket &amp; Arsitektur Kerja 100% Offline</h2>
-<p>Ketika Anda menerima berkas distribusi <code>CBT_SHARE_OFFLINE.zip</code> dan mengekstraknya (misalnya ke <code>D:\CBT_SHARE_OFFLINE\</code>), seluruh sistem sudah tertata rapi agar siapa pun dapat langsung menjalankannya tanpa pengetahuan konfigurasi server yang rumit.</p>
+<p>Ketika Anda mengunduh berkas distribusi <code>CBT_SHARE_OFFLINE.zip</code> dan mengekstraknya menggunakan password <code>vickykoroh</code> (misalnya ke <code>D:\CBT_SHARE_OFFLINE\</code>), seluruh sistem sudah tertata rapi agar siapa pun dapat langsung menjalankannya tanpa pengetahuan konfigurasi server yang rumit.</p>
 
 <figure style="margin:28px 0;">
     <img src="/images/articles/diagram-arsitektur-cbt-offline-share.jpg" alt="Diagram arsitektur penggunaan Aplikasi CBT Offline Portabel dari ekstrak ZIP, klik MULAI_CBT.bat, impor soal KaTeX lokal, ujian via Wi-Fi LAN, hingga cetak dokumen A4" style="width:100%;border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 10px 25px rgba(15,23,42,0.08);">
@@ -57,7 +83,7 @@ class CbtOfflineShareArticle
 
 <h3>Langkah 1 — Ekstrak &amp; Jalankan Server Utama</h3>
 <ol>
-    <li>Ekstrak seluruh isi file ZIP ke lokasi yang mudah diingat pada komputer server, contohnya <code>D:\CBT_SHARE_OFFLINE\</code>. Pastikan folder <code>php\</code> dan <code>app\</code> berada di satu direktori yang sama.</li>
+    <li>Ekstrak seluruh isi file <code>CBT_SHARE_OFFLINE.zip</code> menggunakan password <strong><code>vickykoroh</code></strong> ke lokasi yang mudah diingat pada komputer server, contohnya <code>D:\CBT_SHARE_OFFLINE\</code>. Pastikan folder <code>php\</code> dan <code>app\</code> berada di satu direktori yang sama.</li>
     <li>Klik ganda berkas <strong><code>MULAI_CBT.bat</code></strong>.</li>
     <li>Dalam 2 detik, jendela terminal berwarna biru-hitam akan menampilkan alamat akses lokal (<code>http://localhost:8000/</code>), alamat IP LAN server, serta daftar akun demo, lalu membuka halaman login aplikasi di browser secara otomatis.</li>
     <li><strong>Penting:</strong> Biarkan jendela <code>MULAI_CBT.bat</code> tetap terbuka selama sesi ujian berlangsung. Jika ingin mematikan server setelah ujian selesai, klik jendela tersebut lalu tekan <code>Ctrl + C</code>.</li>
@@ -202,6 +228,9 @@ class CbtOfflineShareArticle
 
 <h2>7. Pertanyaan yang Sering Diajukan (FAQ)</h2>
 
+<h3>Apa password untuk mengekstrak berkas CBT_SHARE_OFFLINE.zip?</h3>
+<p>Masukkan password resmi berikut saat mengekstrak arsip <code>CBT_SHARE_OFFLINE.zip</code>: <code>vickykoroh</code> (huruf kecil semua tanpa spasi). Anda dapat mengekstraknya memakai fitur ekstrak bawaan Windows 11, WinRAR, maupun 7-Zip, lalu ikuti langkah di <a href="#download-cbt-offline">kotak unduhan di atas</a> atau unduh <a href="/downloads/PANDUAN_CBT_OFFLINE_VICKY_KOROH.pdf" target="_blank" rel="noopener noreferrer">Panduan PDF Lengkap</a>.</p>
+
 <h3>Apakah komputer penerima paket CBT Share ini harus menginstal XAMPP, Laravel, atau Composer dulu?</h3>
 <p><strong>Tidak sama sekali.</strong> Di dalam paket sudah disertakan mesin runtime <code>PHP 8.2.33</code> lengkap bersama dependensi folder <code>vendor/</code> dan database SQLite siap jalan. Pengguna cukup memiliki sistem operasi Windows 10 atau Windows 11, mengekstrak arsip ZIP, lalu mengklik ganda <code>MULAI_CBT.bat</code>.</p>
 
@@ -213,6 +242,15 @@ class CbtOfflineShareArticle
 
 <h3>Dari mana siswa dan pengajar bisa belajar pengembangan web &amp; teknologi AI di balik aplikasi CBT seperti ini?</h3>
 <p>Aplikasi CBT portabel ini dibangun menggunakan ekosistem web modern berbasis PHP Laravel, SQLite, HTML5, CSS3, dan JavaScript. Bagi siswa SMK maupun guru yang ingin memperdalam cara kerja pengembangan web modern, manipulasi DOM interaktif, hingga pengamanan aplikasi web, Anda dapat mempraktikkannya langsung di <a href="https://vxai.online/playground">VxAI Live Code Playground</a> dan menelusuri modul pembelajaran di <a href="https://vxai.online/belajar">Pusat Kurikulum Coding VxAI</a>.</p>
+
+<div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #10b981;border-radius:16px;padding:18px 22px;margin-top:24px;">
+    <h4 style="margin:0 0 8px 0;color:#0f172a;">Siap Menguji Coba di Sekolah Anda?</h4>
+    <p style="margin:0 0 12px 0;color:#334155;">Unduh paket lengkap <strong>CBT_SHARE_OFFLINE.zip (71,7 MB)</strong> dengan password ekstrak <code>vickykoroh</code> dan pelajari panduannya secara offline:</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="https://drive.google.com/uc?export=download&id=1T2__2er8SYW_FedGOmM_aJSZcdTXEzFq" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#0f2b48;color:#ffffff;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;">&#11015;&#65039; Download CBT_SHARE_OFFLINE.zip</a>
+        <a href="/downloads/PANDUAN_CBT_OFFLINE_VICKY_KOROH.pdf" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#0284c7;color:#ffffff;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;">&#128196; Unduh Panduan PDF</a>
+    </div>
+</div>
 HTML,
                 'thumbnail_url' => '/images/articles/cbt-offline-portabel-vicky-koroh-cover.jpg',
                 'author_id' => 1,
