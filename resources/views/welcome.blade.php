@@ -1,720 +1,336 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $settings['app_name'] ?? 'VxAI Coding Lab' }} - Platform Belajar Koding, AI & Inovasi Teknologi</title>
-    <meta name="description" content="Platform pembelajaran interaktif koding HTML, CSS, JavaScript dan Kecerdasan Artifisial langsung dari browser untuk talenta digital masa depan.">
+@extends('layouts.public')
 
-    <!-- Favicon & Canonical URL Safe Resolution -->
-    @php
-        $faviconRel = !empty($settings['app_favicon']) ? ltrim($settings['app_favicon'], '/') : '';
-        $faviconHref = ($faviconRel !== '' && file_exists(public_path($faviconRel))) ? asset($faviconRel) : asset('favicon.ico');
-        $canonicalHome = preg_replace('#^https?://(?:www\.)?vxai\.online#i', 'https://vxai.online', url()->current());
-    @endphp
-    <link rel="icon" href="{{ $faviconHref }}">
+@section('title', ($settings['app_name'] ?? 'VxAI Coding Lab') . ' - Platform Belajar Koding, AI & Inovasi Teknologi')
+@section('meta_description', 'Platform pembelajaran interaktif koding HTML, CSS, JavaScript dan Kecerdasan Artifisial langsung dari browser untuk talenta digital masa depan.')
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- URL Kanonikal SEO -->
-    <link rel="canonical" href="{{ $canonicalHome }}">
-
-    <!-- Open Graph Protocol (WhatsApp, Facebook, LinkedIn, Telegram) -->
-    <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="{{ $settings['app_name'] ?? 'VxAI Coding Lab' }}">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ $canonicalHome }}">
-    <meta property="og:title" content="{{ $settings['app_name'] ?? 'VxAI Coding Lab' }} - Platform Belajar Koding, AI & Inovasi Teknologi">
-    <meta property="og:description" content="Platform pembelajaran interaktif koding HTML, CSS, JavaScript dan Kecerdasan Artifisial langsung dari browser untuk talenta digital masa depan.">
-    @php
-        $homeOgImage = !empty($settings['app_logo']) ? asset($settings['app_logo']) : 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80';
-    @endphp
-    <meta property="og:image" content="{{ $homeOgImage }}">
-    <meta property="og:image:secure_url" content="{{ $homeOgImage }}">
-    <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="{{ $settings['app_name'] ?? 'VxAI Coding Lab' }}">
-    <link rel="image_src" href="{{ $homeOgImage }}">
-
-    <!-- Twitter Card Meta Tags -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="{{ $canonicalHome }}">
-    <meta name="twitter:title" content="{{ $settings['app_name'] ?? 'VxAI Coding Lab' }} - Platform Belajar Koding, AI & Inovasi Teknologi">
-    <meta name="twitter:description" content="Platform pembelajaran interaktif koding HTML, CSS, JavaScript dan Kecerdasan Artifisial langsung dari browser untuk talenta digital masa depan.">
-    <meta name="twitter:image" content="{{ $homeOgImage }}">
-
-    <!-- JSON-LD Structured Data Schema.org (Google SEO & E-E-A-T) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "EducationalOrganization",
-          "@id": "{{ url('/') }}#organization",
-          "name": "{{ $settings['app_name'] ?? 'VxAI Coding Lab' }}",
-          "url": "{{ url('/') }}",
-          "logo": "{{ !empty($settings['app_logo']) ? asset($settings['app_logo']) : url('/favicon.ico') }}",
-          "description": "Platform pembelajaran interaktif pemrograman web, riset AI, dan kurikulum vokasi SMK.",
-          "founder": {
-            "@type": "Person",
-            "name": "Vicky Koroh",
-            "jobTitle": "Pendidik Vokasi & Lead Developer",
-            "worksFor": {
-              "@type": "EducationalOrganization",
-              "name": "Pendidikan Vokasi & Jaringan SMK Nusa Tenggara Timur (NTT)"
-            },
-            "url": "{{ route('public.author') }}"
-          },
-          "contactPoint": {
-            "@type": "ContactPoint",
-            "email": "{{ $settings['contact_email'] ?? 'admin@vxai.online' }}",
-            "contactType": "Customer Support"
-          }
-        },
-        {
-          "@type": "WebSite",
-          "@id": "{{ url('/') }}#website",
-          "url": "{{ url('/') }}",
-          "name": "{{ $settings['app_name'] ?? 'VxAI Coding Lab' }}",
-          "publisher": {
-            "@id": "{{ url('/') }}#organization"
-          }
-        }
-      ]
+@push('styles')
+<style>
+    /* Subtle architectural grid restricted strictly to hero backdrop */
+    .hero-grid-bg {
+        background-image:
+            linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(ellipse 85% 75% at 50% 0%, #000 45%, transparent 100%);
+        -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 0%, #000 45%, transparent 100%);
     }
-    </script>
 
-    <!-- Google Search Console & Webmaster Verification -->
-    @if(!empty($settings['google_site_verification']))
-        @if(\Illuminate\Support\Str::startsWith(trim($settings['google_site_verification']), '<meta'))
-            {!! $settings['google_site_verification'] !!}
-        @else
-            <meta name="google-site-verification" content="{{ trim($settings['google_site_verification']) }}">
-        @endif
-    @endif
+    /* Interactive Sandbox Sliding Tab Indicator */
+    .sandbox-tabs {
+        position: relative;
+    }
+    .sandbox-tab-indicator {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        height: 2px;
+        background: #3B82F6;
+        border-radius: 9999px;
+        transition: transform 260ms var(--ease-out-expo), width 260ms var(--ease-out-expo);
+    }
 
-    @if(!empty($settings['custom_meta_tags']))
-        {!! $settings['custom_meta_tags'] !!}
-    @endif
+    /* Clean Code Textarea in Hero Sandbox */
+    .hero-code-editor {
+        resize: none;
+        tab-size: 2;
+        caret-color: #60A5FA;
+    }
+    .hero-code-editor:focus {
+        outline: none;
+    }
+</style>
+@endpush
 
-    <!-- Google AdSense Verification & Script -->
-    @php
-        $adsenseClient = !empty($settings['adsense_client_id']) ? trim($settings['adsense_client_id']) : 'ca-pub-3916810451792947';
-        $adsenseActive = (!isset($settings['adsense_status']) || $settings['adsense_status'] !== 'false') && !empty($adsenseClient);
-    @endphp
-    @if($adsenseActive)
-        <meta name="google-adsense-account" content="{{ $adsenseClient }}">
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $adsenseClient }}"
-             crossorigin="anonymous"></script>
-    @endif
+@section('content')
+<main class="min-w-0">
 
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
-        
-        .glass-nav {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(219, 234, 254, 0.85);
-        }
-        .hero-pattern {
-            background-color: #f8fafc;
-            background-image: radial-gradient(#dbeafe 1.2px, transparent 1.2px);
-            background-size: 24px 24px;
-        }
-        .text-gradient-blue {
-            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #0284c7 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-    </style>
-</head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased hero-pattern selection:bg-blue-600 selection:text-white">
-    
-    <!-- Decorative Top Accent Bar -->
-    <div class="h-1.5 w-full bg-gradient-to-r from-blue-700 via-blue-600 to-sky-400 fixed top-0 z-[60]"></div>
+    <!-- ================================================================ -->
+    <!-- HERO SECTION: Asymmetric Editorial + Real Live Mini-Sandbox      -->
+    <!-- ================================================================ -->
+    <section class="relative overflow-hidden border-b border-slate-200/80 bg-white">
+        <div aria-hidden="true" class="hero-grid-bg pointer-events-none absolute inset-0"></div>
 
-    <!-- Navbar Utama -->
-    <nav class="glass-nav fixed top-1.5 w-full z-50 shadow-sm transition-all duration-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
-                
-                <!-- Logo & Brand -->
-                <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                    @if(!empty($settings['app_logo']))
-                        <img src="{{ asset($settings['app_logo']) }}" alt="Logo" class="h-9 w-auto">
-                    @else
-                        <div class="w-10 h-10 bg-gradient-to-tr from-blue-700 via-blue-600 to-indigo-600 text-white rounded-xl flex items-center justify-center font-black text-lg shadow-md shadow-blue-500/25 group-hover:scale-105 transition">Vx</div>
-                    @endif
-                    <div>
-                        <span class="font-black text-lg tracking-tight text-slate-900 group-hover:text-blue-600 transition block leading-tight">{{ $settings['app_name'] ?? 'VxAI Coding Lab' }}</span>
-                        <span class="text-[10px] text-blue-600 font-extrabold uppercase tracking-wider block">Modern Coding & AI Lab</span>
-                    </div>
-                </a>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
-                <!-- Navigasi Menu Lengkap Publik -->
-                <div class="hidden lg:flex items-center space-x-6 text-sm font-semibold text-slate-700">
-                    <a href="{{ route('home') }}" class="text-blue-600 font-bold transition">Beranda</a>
-                    
-                    <!-- Menu Utama: Pembelajaran Coding -->
-                    <a href="{{ route('public.learning') }}" class="hover:text-blue-600 hover:bg-blue-50/80 px-3 py-1.5 rounded-xl border border-transparent hover:border-blue-200 transition flex items-center gap-1.5 group">
-                        <span class="text-base group-hover:scale-110 transition">🎓</span>
-                        <span>Pembelajaran Coding</span>
-                        <span class="px-1.5 py-0.5 text-[10px] font-extrabold bg-blue-600 text-white rounded-full">Baru</span>
-                    </a>
-
-                    <a href="{{ route('public.playground') }}" class="hover:text-blue-600 transition flex items-center gap-1.5">
-                        <span class="text-blue-600">⚡</span>
-                        <span>Live Playground</span>
-                    </a>
-
-                    <a href="{{ route('public.leaderboard') }}" class="hover:text-blue-600 transition flex items-center gap-1.5">
-                        <span>🏆</span>
-                        <span>Peringkat</span>
-                    </a>
-                    
-                    <a href="{{ route('public.news') }}" class="hover:text-blue-600 transition flex items-center gap-1.5">
-                        <span>📰</span>
-                        <span>Berita & Tips</span>
-                    </a>
-                    
-                    <a href="{{ route('about') }}" class="hover:text-blue-600 transition">Tentang Kami</a>
-                    <a href="{{ route('contact') }}" class="hover:text-blue-600 transition">Kontak</a>
-                </div>
-
-                <!-- Tombol Masuk / Dashboard + Mobile Menu Button -->
-                <div class="flex items-center gap-3">
-                    @auth
-                        @if(Auth::user()->role_id == 1)
-                            <a href="{{ route('admin.dashboard') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs transition-all shadow-md shadow-blue-500/20">
-                                Panel Admin 📊
-                            </a>
-                        @elseif(Auth::user()->role_id == 2)
-                            <a href="{{ route('guru.dashboard') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs transition-all shadow-md shadow-emerald-500/20">
-                                Dashboard Guru 👨‍🏫
-                            </a>
-                        @else
-                            <a href="{{ route('siswa.dashboard') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs transition-all shadow-md shadow-blue-500/20">
-                                Ruang Belajar 🎒
-                            </a>
-                        @endif
-                    @else
-                        <a href="{{ route('login') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs transition-all shadow-md shadow-blue-600/20 hover:shadow-blue-600/30 hover:scale-[1.02] flex items-center gap-1.5">
-                            <span>Masuk</span>
-                            <span class="hidden sm:inline">/ Login</span>
-                            <span>→</span>
-                        </a>
-                    @endauth
-
-                    <!-- Mobile Menu Hamburger Button -->
-                    <button type="button" onclick="document.getElementById('mobile-nav-welcome').classList.toggle('hidden')" class="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200 focus:outline-none" aria-label="Buka Menu">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
-                    </button>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- Mobile Navigation Drawer -->
-        <div id="mobile-nav-welcome" class="hidden lg:hidden border-t border-slate-200/80 bg-white/95 backdrop-blur-md px-4 pt-3 pb-5 space-y-2 shadow-xl">
-            <a href="{{ route('home') }}" class="block px-3 py-2 rounded-xl text-sm font-bold bg-blue-50 text-blue-600">
-                🏠 Beranda
-            </a>
-            <a href="{{ route('public.learning') }}" class="block px-3 py-2 rounded-xl text-sm font-bold text-blue-700 bg-blue-50/70 hover:bg-blue-100 flex items-center justify-between">
-                <span class="flex items-center gap-2">🎓 Pembelajaran Coding</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-600 text-white">Lengkap</span>
-            </a>
-            <a href="{{ route('public.playground') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                ⚡ Live Playground Koding
-            </a>
-            <a href="{{ route('public.leaderboard') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                🏆 Papan Peringkat Siswa
-            </a>
-            <a href="{{ route('public.news') }}" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                📰 Berita & Tips Teknologi
-            </a>
-            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 px-3">
-                <a href="{{ route('about') }}" class="hover:text-blue-600">Tentang Kami</a>
-                <span>•</span>
-                <a href="{{ route('contact') }}" class="hover:text-blue-600">Kontak</a>
-                <span>•</span>
-                <a href="{{ route('privacy') }}" class="hover:text-blue-600">Privasi</a>
-            </div>
-        </div>
-    </nav>
-
-    <!-- ======================================================== -->
-    <!-- HERO SECTION: Kuasai Koding & Inovasi AI Modern -->
-    <!-- ======================================================== -->
-    <main class="flex-grow pt-24">
-        
-        <!-- Hero Header -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pb-16 text-center">
-            
-            <!-- Badge Platform Koding & AI -->
-            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-blue-100/90 border border-blue-200 text-blue-800 text-xs font-bold mb-6 shadow-sm">
-                <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
-                <span>🚀 Laboratorium Koding & AI Interaktif Generasi Masa Depan</span>
-                <span class="text-blue-400">•</span>
-                <span class="text-blue-900 font-extrabold">VxAI Tech Portal</span>
-            </div>
-
-            <!-- Judul Utama (High Contrast & Clear Typography) -->
-            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 mb-6 leading-tight sm:leading-none tracking-tight max-w-5xl mx-auto">
-                Kuasai Pemrograman Web & <br class="hidden sm:block">
-                <span class="text-gradient-blue">Kecerdasan Artifisial</span> Langsung di Browser
-            </h1>
-
-            <!-- Deskripsi Jelas & Nyaman Terbaca -->
-            <p class="text-base sm:text-lg md:text-xl text-slate-600 mb-8 max-w-3xl mx-auto leading-relaxed font-normal">
-                Platform laboratorium koding dan teknologi komprehensif. Tulis HTML5, tata letak CSS3, logika JavaScript, dan jelajahi asisten AI modern tanpa hambatan instalasi.
-            </p>
-            
-            <!-- Tombol Navigasi Utama -->
-            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
-                <a href="{{ route('public.playground') }}" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-2xl font-bold text-base shadow-xl shadow-blue-500/25 transition-all hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2.5">
-                    <span>⚡ Buka Live Playground</span>
-                    <span class="text-blue-200 text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-700/60">10 Tingkatan</span>
-                </a>
-                <a href="{{ route('public.learning') }}" class="w-full sm:w-auto bg-white hover:bg-blue-50/60 text-slate-800 hover:text-blue-700 border-2 border-slate-200 hover:border-blue-300 px-8 py-4 rounded-2xl font-bold text-base shadow-sm transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
-                    <span>🎓 Kurikulum & Modul Belajar</span>
-                </a>
-            </div>
-
-            <!-- ======================================================== -->
-            <!-- HERO SHOWCASE: UI Screenshot Otentik Live Playground VxAI  -->
-            <!-- ======================================================== -->
-            <div class="relative max-w-5xl mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-slate-800 bg-slate-950 text-left font-mono">
-                <!-- Mac-Style Window Header -->
-                <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
-                        <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
-                        <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
-                        <span class="ml-2 text-[11px] text-slate-400 font-sans font-semibold hidden sm:inline">VxAI Interactive Sandbox • vxai.online/playground</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-xs">
-                        <span class="px-2.5 py-1 rounded-lg bg-blue-900/50 text-blue-300 border border-blue-800 text-[10px] font-sans font-bold flex items-center gap-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
-                            <span>Live Browser Engine</span>
-                        </span>
-                        <a href="{{ route('public.playground') }}" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-sans font-bold transition">
-                            Uji Coba ➔
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Window Content (Split Editor & Live Preview) -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[300px] sm:min-h-[360px]">
-                    <!-- Sisi Kiri: Multi-tab Code Editor Mockup -->
-                    <div class="lg:col-span-7 bg-slate-950 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col justify-between">
-                        <div>
-                            <!-- Tabs File -->
-                            <div class="flex items-center gap-2 border-b border-slate-800 pb-3 mb-4 text-xs font-sans">
-                                <span class="px-3 py-1 rounded-lg bg-slate-850 text-orange-400 border border-slate-700 font-bold flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-orange-500"></span> index.html
-                                </span>
-                                <span class="px-3 py-1 rounded-lg text-slate-400 hover:text-white flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-blue-500"></span> style.css
-                                </span>
-                                <span class="px-3 py-1 rounded-lg text-slate-400 hover:text-white flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-yellow-500"></span> script.js
-                                </span>
-                            </div>
-
-                            <!-- Baris Kode Realistis Sintaks HTML5 -->
-                            <div class="space-y-1.5 text-[11px] sm:text-xs text-slate-300 leading-relaxed font-mono overflow-x-auto">
-                                <p><span class="text-slate-500">01</span> <span class="text-purple-400">&lt;div</span> <span class="text-sky-300">class</span>=<span class="text-emerald-300">"kartu-belajar"</span><span class="text-purple-400">&gt;</span></p>
-                                <p><span class="text-slate-500">02</span>   <span class="text-purple-400">&lt;h3&gt;</span>Halo Talenta Digital SMK NTT!<span class="text-purple-400">&lt;/h3&gt;</span></p>
-                                <p><span class="text-slate-500">03</span>   <span class="text-purple-400">&lt;p&gt;</span>Mulai koding interaktif langsung dari browser kamu.<span class="text-purple-400">&lt;/p&gt;</span></p>
-                                <p><span class="text-slate-500">04</span>   <span class="text-purple-400">&lt;button</span> <span class="text-sky-300">onclick</span>=<span class="text-emerald-300">"tambahSkor()"</span><span class="text-purple-400">&gt;</span>⚡ Klik Saya!<span class="text-purple-400">&lt;/button&gt;</span></p>
-                                <p><span class="text-slate-500">05</span> <span class="text-purple-400">&lt;/div&gt;</span></p>
-                            </div>
-                        </div>
-
-                        <!-- Footer Editor: Info Level Tantangan -->
-                        <div class="mt-4 pt-3 border-t border-slate-900 flex items-center justify-between text-[11px] font-sans text-slate-400">
-                            <span class="flex items-center gap-1.5 text-emerald-400 font-bold">
-                                <span>🎯</span> <span>Tantangan Aktif: Level 1 (Struktur HTML Semantik)</span>
-                            </span>
-                            <span class="text-slate-500">UTF-8 • Real-time Compiler</span>
-                        </div>
+                <!-- Left Column: Crisp Editorial Typography -->
+                <div class="lg:col-span-5 space-y-6 min-w-0">
+                    <div data-reveal class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100/90 border border-slate-200/90 text-slate-700 text-xs font-medium">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        <span class="font-mono text-[11px] uppercase tracking-wider text-slate-600">VxAI Lab • Edisi 2026</span>
                     </div>
 
-                    <!-- Sisi Kanan: Live Render Preview Panel -->
-                    <div class="lg:col-span-5 bg-white p-5 sm:p-6 flex flex-col justify-between text-slate-900 font-sans">
-                        <div>
-                            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                                    <span>Pratinjau Nyata (Live Output)</span>
-                                </span>
-                                <span class="text-[10px] px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-bold">Responsive</span>
-                            </div>
+                    <h1 data-reveal data-delay="60" class="text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold text-slate-950 tracking-[-0.035em] leading-[1.09]">
+                        Belajar koding web &amp; AI langsung dari browser.
+                    </h1>
 
-                            <!-- Komponen Hasil Render -->
-                            <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200/80 shadow-sm space-y-3 text-left">
-                                <div class="inline-block px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">
-                                    Demo Interaktif
-                                </div>
-                                <h4 class="font-black text-sm text-slate-900 leading-tight">
-                                    Selamat Datang di Laboratorium Koding VxAI!
-                                </h4>
-                                <p class="text-xs text-slate-600 leading-relaxed">
-                                    Setiap baris kode yang kamu ketik di editor sebelah kiri langsung diterjemahkan seketika tanpa perlu memuat ulang halaman.
-                                </p>
-                                <div class="pt-1">
-                                    <a href="{{ route('public.playground') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-md hover:bg-blue-700 transition">
-                                        <span>⚡ Coba Langsung di Playground</span> ➔
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                            <span>⏱️ Latensi Render: <strong>0 ms</strong></span>
-                            <span class="text-emerald-600 font-bold">✓ 100% Sandbox Aman</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Stats Bar Berbasis Bukti & Angka Nyata -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mt-8">
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm text-center hover:shadow-md transition">
-                    <div class="text-2xl font-black text-blue-600">500+</div>
-                    <div class="text-xs font-semibold text-slate-600 mt-0.5">Siswa & Pembelajar</div>
-                    <div class="text-[10px] text-slate-400">SMK Se-NTT & Komunitas Umum</div>
-                </div>
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm text-center hover:shadow-md transition">
-                    <div class="text-2xl font-black text-blue-600">10 Level</div>
-                    <div class="text-xs font-semibold text-slate-600 mt-0.5">Tantangan Koding</div>
-                    <div class="text-[10px] text-slate-400">HTML, CSS hingga JS DOM</div>
-                </div>
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm text-center hover:shadow-md transition">
-                    <div class="text-2xl font-black text-blue-600">{{ $totalArticles > 0 ? $totalArticles : '30+' }} Modul</div>
-                    <div class="text-xs font-semibold text-slate-600 mt-0.5">Artikel & Riset Terkini</div>
-                    <div class="text-[10px] text-slate-400">Kaya Kode & Standar 2026</div>
-                </div>
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm text-center hover:shadow-md transition">
-                    <div class="text-2xl font-black text-blue-600">100% Bebas</div>
-                    <div class="text-xs font-semibold text-slate-600 mt-0.5">Akses Terbuka Edukasi</div>
-                    <div class="text-[10px] text-slate-400">Tanpa Biaya & Tanpa Instalasi</div>
-                </div>
-            </div>
-
-        </section>
-
-        <!-- ======================================================== -->
-        <!-- SECTION 2: 4 Pilar Utama Teknologi & Kecerdasan Artifisial Modern -->
-        <!-- ======================================================== -->
-        <section class="bg-gradient-to-b from-blue-900 via-slate-900 to-blue-950 text-white py-16 sm:py-24 border-y border-blue-950">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                
-                <!-- Header Section 4 Pilar -->
-                <div class="text-center max-w-3xl mx-auto mb-14">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-sky-300 text-xs font-bold mb-4">
-                        <span>🚀 Roadmap & Ekosistem Pembelajaran</span>
-                    </div>
-                    <h2 class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
-                        4 Pilar Utama Teknologi, Koding & Kecerdasan Artifisial
-                    </h2>
-                    <p class="text-sm sm:text-base text-slate-300 mt-4 leading-relaxed">
-                        Dirancang untuk mempercepat penguasaan teknologi Anda melalui perpaduan teori terstruktur, simulasi langsung di browser, dan wawasan perkembangan industri terkini.
+                    <p data-reveal data-delay="120" class="text-[15px] sm:text-base text-slate-600 leading-relaxed max-w-xl">
+                        Ruang praktik HTML5, CSS3, JavaScript, dan riset teknologi untuk siswa SMK serta pembelajar mandiri. Tulis kode, lihat hasilnya seketika, tanpa instalasi rumit.
                     </p>
+
+                    <div data-reveal data-delay="180" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                        <a href="{{ route('public.playground') }}"
+                           class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-950 hover:bg-blue-600 text-white text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 group">
+                            <span>Buka Live Playground</span>
+                            <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                        </a>
+                        <a href="{{ route('public.learning') }}"
+                           class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-slate-300 text-sm font-semibold transition-all duration-200">
+                            <span>Jelajahi Kurikulum</span>
+                        </a>
+                    </div>
+
+                    <!-- Minimalist Evidence Strip -->
+                    <div data-reveal data-delay="240" class="pt-5 border-t border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div>
+                            <div class="font-mono text-lg font-bold text-slate-950">500+</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Pembelajar SMK</div>
+                        </div>
+                        <div>
+                            <div class="font-mono text-lg font-bold text-slate-950">10 Level</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Tantangan Praktik</div>
+                        </div>
+                        <div>
+                            <div class="font-mono text-lg font-bold text-slate-950">{{ $totalArticles > 0 ? $totalArticles : '20+' }}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Artikel Teknis</div>
+                        </div>
+                        <div>
+                            <div class="font-mono text-lg font-bold text-slate-950">0 ms</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Render di Browser</div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- 4 Bento Cards Pilar Teknologi dengan Status Badge Transparan -->
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    
-                    <!-- Card 1: AI & Deep Learning -->
-                    <div class="bg-slate-800/80 rounded-2xl overflow-hidden border border-slate-700/80 hover:border-sky-400/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between">
-                        <div>
-                            <div class="relative h-48 overflow-hidden bg-slate-900">
-                                <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=800&q=80" 
-                                     alt="Kecerdasan Artifisial & AI Generatif" 
-                                     class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                                <div class="absolute top-3 left-3 bg-emerald-950/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold text-emerald-300 border border-emerald-700/60 flex items-center gap-1 shadow-sm">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                    <span>🟢 Lab Asisten AI Aktif</span>
-                                </div>
+                <!-- Right Column: REAL Working Interactive Mini-Sandbox -->
+                <div data-reveal data-delay="140" class="lg:col-span-7 min-w-0">
+                    <div data-spotlight class="spotlight-surface rounded-2xl bg-[#0B0F19] border border-slate-800/90 shadow-2xl shadow-slate-950/15 overflow-hidden">
+
+                        <!-- Top Workbench Header (No cliché traffic lights) -->
+                        <div class="relative z-10 px-4 py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-white/[0.02]">
+                            <!-- Sliding File Tabs -->
+                            <div id="hero-sandbox-tabs" class="sandbox-tabs flex items-center gap-1 text-xs font-mono">
+                                <button type="button" data-tab="html" class="hero-tab-btn px-2.5 py-1.5 text-white font-medium transition-colors">index.html</button>
+                                <button type="button" data-tab="css" class="hero-tab-btn px-2.5 py-1.5 text-slate-400 hover:text-slate-200 transition-colors">style.css</button>
+                                <button type="button" data-tab="js" class="hero-tab-btn px-2.5 py-1.5 text-slate-400 hover:text-slate-200 transition-colors">script.js</button>
+                                <span id="hero-tab-indicator" class="sandbox-tab-indicator"></span>
                             </div>
-                            <div class="p-5">
-                                <h3 class="font-bold text-base text-white mb-2 group-hover:text-sky-300 transition">Kecerdasan Artifisial & AI Generatif</h3>
-                                <p class="text-xs text-slate-300 leading-relaxed">
-                                    Memahami prinsip Large Language Models (LLM), prompt engineering, dan asisten koding interaktif langsung di browser.
-                                </p>
+
+                            <!-- Interactive Preset Switcher -->
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] text-slate-500 hidden sm:inline">Contoh:</span>
+                                <select id="hero-preset-select" aria-label="Pilih contoh kode"
+                                        class="bg-white/5 hover:bg-white/10 text-slate-200 text-[11px] font-medium px-2.5 py-1 rounded-md border border-white/10 focus:outline-none focus:border-blue-500 cursor-pointer">
+                                    <option value="counter" class="bg-slate-900">Tombol Skor JS</option>
+                                    <option value="profile" class="bg-slate-900">Kartu Profil</option>
+                                    <option value="grid" class="bg-slate-900">Grid Responsif</option>
+                                </select>
                             </div>
                         </div>
-                        <div class="p-5 pt-0">
-                            <a href="{{ route('public.playground') }}" class="w-full py-2.5 px-3 rounded-xl bg-slate-700/60 hover:bg-sky-600 text-[11px] font-bold text-sky-300 hover:text-white transition flex items-center justify-between border border-slate-600/50">
-                                <span>Coba Asisten di Playground</span>
-                                <span>➔</span>
+
+                        <!-- Split Interactive Code & Live Output -->
+                        <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 min-h-[320px] sm:min-h-[350px]">
+                            <!-- Editable Code Pane -->
+                            <div class="md:col-span-7 flex flex-col border-b md:border-b-0 md:border-r border-white/10 bg-[#0B0F19]">
+                                <div class="px-4 pt-2.5 pb-1 flex items-center justify-between text-[10px] font-mono text-slate-500">
+                                    <span id="hero-editor-hint">Ketik langsung untuk mengubah pratinjau</span>
+                                    <button type="button" id="hero-reset-btn" class="text-slate-400 hover:text-white transition-colors">Reset</button>
+                                </div>
+                                <textarea id="hero-code-input" spellcheck="false" aria-label="Editor kode langsung"
+                                          class="hero-code-editor w-full flex-grow bg-transparent text-slate-200 font-mono text-[12px] leading-6 px-4 py-2 min-h-[210px] md:min-h-[270px]"></textarea>
+                            </div>
+
+                            <!-- Live Isolated Preview Frame -->
+                            <div class="md:col-span-5 bg-white flex flex-col">
+                                <div class="px-3.5 py-2 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                                    <span class="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-500">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Live Output
+                                    </span>
+                                    <span id="hero-render-ms" class="text-[10px] font-mono text-slate-400">1 ms</span>
+                                </div>
+                                <iframe id="hero-live-frame" title="Pratinjau langsung kode" sandbox="allow-scripts"
+                                        class="w-full flex-grow min-h-[210px] md:min-h-[270px] bg-white border-0"></iframe>
+                            </div>
+                        </div>
+
+                        <!-- Workbench Footer Bar -->
+                        <div class="relative z-10 px-4 py-2.5 border-t border-white/10 bg-white/[0.02] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <span class="text-slate-400 font-mono">Sandbox HTML5 / CSS3 / ES6 Aktif</span>
+                            <a href="{{ route('public.playground') }}" class="inline-flex items-center gap-1 text-blue-400 hover:text-blue-300 font-medium transition-colors group">
+                                <span>Buka Editor Layar Penuh</span>
+                                <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
                             </a>
                         </div>
-                    </div>
 
-                    <!-- Card 2: Web & Full-Stack Engineering -->
-                    <div class="bg-slate-800/80 rounded-2xl overflow-hidden border border-slate-700/80 hover:border-emerald-400/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between">
-                        <div>
-                            <div class="relative h-48 overflow-hidden bg-slate-900">
-                                <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=800&q=80" 
-                                     alt="Pemrograman Web & Clean Code" 
-                                     class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                                <div class="absolute top-3 left-3 bg-emerald-950/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold text-emerald-300 border border-emerald-700/60 flex items-center gap-1 shadow-sm">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                    <span>🟢 Live Code Lab Aktif</span>
-                                </div>
-                            </div>
-                            <div class="p-5">
-                                <h3 class="font-bold text-base text-white mb-2 group-hover:text-emerald-300 transition">Rekayasa Web & Clean Code</h3>
-                                <p class="text-xs text-slate-300 leading-relaxed">
-                                    Fondasi kokoh struktur HTML5 semantik, CSS Flexbox/Grid, serta JavaScript DOM interaktif dengan 10 level latihan terstruktur.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="p-5 pt-0">
-                            <a href="{{ route('public.learning') }}" class="w-full py-2.5 px-3 rounded-xl bg-slate-700/60 hover:bg-emerald-600 text-[11px] font-bold text-emerald-300 hover:text-white transition flex items-center justify-between border border-slate-600/50">
-                                <span>Buka Modul HTML, CSS & JS</span>
-                                <span>➔</span>
-                            </a>
-                        </div>
                     </div>
-
-                    <!-- Card 3: Kedaulatan Data & Keamanan AI -->
-                    <div class="bg-slate-800/80 rounded-2xl overflow-hidden border border-slate-700/80 hover:border-blue-400/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between">
-                        <div>
-                            <div class="relative h-48 overflow-hidden bg-slate-900">
-                                <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80" 
-                                     alt="Kedaulatan Data Pendidikan & Privasi AI" 
-                                     class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                                <div class="absolute top-3 left-3 bg-emerald-950/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold text-emerald-300 border border-emerald-700/60 flex items-center gap-1 shadow-sm">
-                                    <span>🟢 Artikel Terbit Tersedia</span>
-                                </div>
-                            </div>
-                            <div class="p-5">
-                                <h3 class="font-bold text-base text-white mb-2 group-hover:text-blue-300 transition">Keamanan Data Pendidikan & Privasi AI</h3>
-                                <p class="text-xs text-slate-300 leading-relaxed">
-                                    Menyelami kedaulatan data sekolah, kepatuhan UU PDP, perlindungan privasi peserta didik, dan keamanan aplikasi berbasis AI.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="p-5 pt-0">
-                            <a href="{{ route('public.news.detail', 'kedaulatan-data-pendidikan-ai-privasi-siswa-uu-pdp') }}" class="w-full py-2.5 px-3 rounded-xl bg-slate-700/60 hover:bg-blue-600 text-[11px] font-bold text-blue-300 hover:text-white transition flex items-center justify-between border border-slate-600/50">
-                                <span>Baca Panduan Privasi Data</span>
-                                <span>➔</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Card 4: Hardware & Komputasi AI Modern -->
-                    <div class="bg-slate-800/80 rounded-2xl overflow-hidden border border-slate-700/80 hover:border-indigo-400/60 transition-all duration-300 hover:-translate-y-1.5 group flex flex-col justify-between">
-                        <div>
-                            <div class="relative h-48 overflow-hidden bg-slate-900">
-                                <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80" 
-                                     alt="Arsitektur Hardware & Komputasi Cerdas" 
-                                     class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                                <div class="absolute top-3 left-3 bg-emerald-950/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold text-emerald-300 border border-emerald-700/60 flex items-center gap-1 shadow-sm">
-                                    <span>🟢 Artikel Terbit Tersedia</span>
-                                </div>
-                            </div>
-                            <div class="p-5">
-                                <h3 class="font-bold text-base text-white mb-2 group-hover:text-indigo-300 transition">Arsitektur Hardware & Komputasi Cerdas</h3>
-                                <p class="text-xs text-slate-300 leading-relaxed">
-                                    Memahami peran CPU, GPU, TPU, NPU, serta arsitektur komputer modern untuk eksekusi koding dan algoritma AI.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="p-5 pt-0">
-                            <a href="{{ route('public.news.detail', 'memahami-arsitektur-hardware-komputer-modern-cpu-gpu-tpu-npu') }}" class="w-full py-2.5 px-3 rounded-xl bg-slate-700/60 hover:bg-indigo-600 text-[11px] font-bold text-indigo-300 hover:text-white transition flex items-center justify-between border border-slate-600/50">
-                                <span>Baca Panduan Hardware AI</span>
-                                <span>➔</span>
-                            </a>
-                        </div>
-                    </div>
-
                 </div>
 
             </div>
-        </section>
+        </div>
+    </section>
 
-        <!-- ======================================================== -->
-        <!-- SECTION: SHOWCASE EKOSISTEM TERPADU VxAI (PRODUK KAMI)   -->
-        <!-- ======================================================== -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-b border-slate-200/80">
-            <div class="text-center max-w-3xl mx-auto mb-12">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100 text-blue-800 text-xs font-bold mb-3 shadow-sm">
-                    <span>⚡ Ekosistem Pendidikan Vokasi Terpadu</span>
-                </div>
-                <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                    Dua Inovasi Teknologi Karya Anak Bangsa untuk Negeri
+    <!-- ================================================================ -->
+    <!-- SECTION 01: Asymmetric Bento Grid — 4 Pilar Pembelajaran         -->
+    <!-- ================================================================ -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div data-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
+            <div class="max-w-2xl">
+                <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-blue-600 font-semibold block mb-2.5">
+                    01 / Fokus Pembelajaran
+                </span>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 tracking-[-0.03em] leading-tight">
+                    Empat pilar keahlian rekayasa web dan komputasi modern.
                 </h2>
-                <p class="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
-                    Menghubungkan ruang praktik koding siswa dengan otomatisasi administrasi guru kejuruan dalam satu payung ekosistem digital terintegrasi.
-                </p>
             </div>
+            <p class="text-sm text-slate-600 max-w-md leading-relaxed">
+                Memadukan praktik langsung di peramban dengan pemahaman arsitektur sistem, keamanan data, dan kecerdasan artifisial terapan.
+            </p>
+        </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                
-                <!-- Produk 1: VxAI Coding Lab (vxai.online) -->
-                <div class="bg-gradient-to-br from-slate-900 to-blue-950 text-white rounded-3xl p-8 sm:p-10 border border-slate-800 shadow-xl flex flex-col justify-between relative overflow-hidden group">
-                    <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-blue-600/20 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-                    <div class="space-y-4 relative z-10">
-                        <div class="flex items-center justify-between">
-                            <span class="px-3 py-1 rounded-full bg-blue-600 text-white font-mono text-xs font-bold shadow">
-                                vxai.online
-                            </span>
-                            <span class="text-xs text-sky-300 font-semibold flex items-center gap-1">
-                                <span>🎒</span> <span>Platform Siswa & Publik</span>
-                            </span>
-                        </div>
-
-                        <h3 class="text-2xl font-black text-white group-hover:text-sky-300 transition">
-                            VxAI Coding Lab & Sandbox
+            <!-- Bento 1 (Wide 7 col): Rekayasa Web & Clean Code -->
+            <a href="{{ route('public.learning') }}" data-reveal data-delay="40"
+               class="lg:col-span-7 editorial-card rounded-2xl overflow-hidden group flex flex-col sm:flex-row min-h-[260px]">
+                <div class="sm:w-5/12 relative min-h-[190px] sm:min-h-full overflow-hidden bg-slate-900">
+                    <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=900&q=80"
+                         alt="Rekayasa Web dan Clean Code" loading="lazy"
+                         class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105">
+                </div>
+                <div class="sm:w-7/12 p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-md mb-3">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Live Code Lab
+                        </span>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-950 tracking-tight group-hover:text-blue-600 transition-colors">
+                            Rekayasa Web &amp; Clean Code
                         </h3>
-
-                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                            Laboratorium koding mandiri langsung di browser tanpa perlu instalasi perangkat lunak. Dirancang khusus bagi siswa SMK dan pemula untuk menguasai HTML5, CSS3, JavaScript interaktif, dan eksplorasi asisten AI.
+                        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                            Fondasi kokoh HTML5 semantik, tata letak CSS Flexbox &amp; Grid modern, hingga manipulasi JavaScript DOM melalui 10 level latihan terstruktur.
                         </p>
-
-                        <div class="space-y-2 pt-2 text-xs text-slate-300">
-                            <div class="flex items-center gap-2">
-                                <span class="text-emerald-400 font-bold">✓</span>
-                                <span>10 Level Tantangan Koding dari Dasar hingga Proyek Game</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-emerald-400 font-bold">✓</span>
-                                <span>Live Code Compiler 0 ms dengan Sandbox Keamanan Tinggi</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-emerald-400 font-bold">✓</span>
-                                <span>Sertifikat Digital Resmi Kelulusan 10 Level Terverifikasi</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-amber-400 font-bold">✓</span>
-                                <span>Papan Peringkat Siswa (Leaderboard) & Gamifikasi Skor XP</span>
-                            </div>
-                        </div>
                     </div>
-
-                    <div class="pt-8 mt-6 border-t border-slate-800 flex items-center justify-between flex-wrap gap-3 relative z-10">
-                        <div class="flex items-center gap-2">
-                            <a href="{{ route('public.playground') }}" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5">
-                                <span>⚡ Live Playground</span> ➔
-                            </a>
-                            <a href="{{ route('public.leaderboard') }}" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs border border-slate-700 transition flex items-center gap-1">
-                                <span>🏆 Peringkat</span>
-                            </a>
-                        </div>
-                        <a href="{{ route('public.learning') }}" class="text-xs font-bold text-sky-300 hover:text-white transition">
-                            Lihat Kurikulum Web
-                        </a>
+                    <div class="pt-5 mt-5 border-t border-slate-100 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
+                        <span>Buka Modul HTML, CSS &amp; JS</span>
+                        <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
                     </div>
                 </div>
+            </a>
 
-                <!-- Produk 2: guru.vxai.online -->
-                <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-8 sm:p-10 border border-slate-800 shadow-xl flex flex-col justify-between relative overflow-hidden group">
-                    <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-indigo-600/20 rounded-full blur-2xl pointer-events-none"></div>
-
-                    <div class="space-y-4 relative z-10">
-                        <div class="flex items-center justify-between">
-                            <span class="px-3 py-1 rounded-full bg-indigo-600 text-white font-mono text-xs font-bold shadow">
-                                guru.vxai.online
-                            </span>
-                            <span class="text-xs text-indigo-300 font-semibold flex items-center gap-1">
-                                <span>👨‍🏫</span> <span>Platform Pendidik Vokasi</span>
-                            </span>
-                        </div>
-
-                        <h3 class="text-2xl font-black text-white group-hover:text-indigo-300 transition">
-                            Sistem Perangkat Ajar SMK 2026
-                        </h3>
-
-                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                            Inovasi perangkat ajar otomatis berbasis <em>Pure Expert System</em> dan <em>Deep Learning 3M</em> karya Vicky Koroh. Membantu guru SMK menyusun dokumen ajar resmi Kurikulum Merdeka dalam hitungan menit.
-                        </p>
-
-                        <div class="space-y-2 pt-2 text-xs text-slate-300">
-                            <div class="flex items-center gap-2">
-                                <span class="text-indigo-400 font-bold">✓</span>
-                                <span>Kepatuhan Penuh Regulasi BSKAP 046/2025 & Permendikdasmen 13/2025</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-indigo-400 font-bold">✓</span>
-                                <span>Generator Smart Soal & Kisi-Kisi Resmi Matriks 8 Kolom Standar</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-indigo-400 font-bold">✓</span>
-                                <span>Ekspor Dokumen Siap Cetak Word (.docx) & PDF Lengkap Kop Sekolah</span>
-                            </div>
-                        </div>
+            <!-- Bento 2 (5 col): Kecerdasan Artifisial & AI Generatif -->
+            <a href="{{ route('public.playground') }}" data-reveal data-delay="100" data-spotlight
+               class="lg:col-span-5 spotlight-surface rounded-2xl bg-[#0B0F19] border border-slate-800/90 overflow-hidden group flex flex-col justify-between p-6 sm:p-7 text-white transition-all duration-300 hover:border-slate-700">
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-blue-300 bg-blue-500/10 border border-blue-400/20 px-2.5 py-0.5 rounded-md">
+                            AI &amp; Prompting
+                        </span>
+                        <svg class="w-5 h-5 text-slate-500 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"/></svg>
                     </div>
-
-                    <div class="pt-8 mt-6 border-t border-slate-800 flex items-center justify-between flex-wrap gap-3 relative z-10">
-                        <a href="https://guru.vxai.online" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5">
-                            <span>🌐 Kunjungi guru.vxai.online</span> <span>↗</span>
-                        </a>
-                        <a href="https://guru.vxai.online/generator" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-indigo-300 hover:text-white transition">
-                            Coba Generator Gratis 2x
-                        </a>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- ======================================================== -->
-        <!-- SECTION: Warta & Tips Teknologi Terkini (Coding, AI, Komputer, Android) -->
-        <!-- ======================================================== -->
-        <!-- ======================================================== -->
-        <!-- SECTION: Warta, Berita & Wawasan Teknologi Terkini -->
-        <!-- ======================================================== -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-b border-slate-200/80">
-            
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-8">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-extrabold uppercase tracking-wider mb-3 shadow-sm">
-                        <span>📰</span>
-                        <span>Warta Edukasi & Berita Teknologi</span>
-                    </div>
-                    <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                        Wawasan Koding, Tips AI & Inovasi Digital
-                    </h2>
-                    <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
-                        Kumpulan ulasan teknologi mendalam, panduan praktis pemrograman, dan tips hardware dari para praktisi untuk mempercepat perjalanan belajar Anda.
+                    <h3 class="text-lg sm:text-xl font-bold tracking-tight text-white group-hover:text-blue-300 transition-colors">
+                        Kecerdasan Artifisial &amp; AI Generatif
+                    </h3>
+                    <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+                        Memahami cara kerja Large Language Models (LLM), rekayasa prompt yang terukur, serta pemanfaatan asisten koding secara etis dan kritis.
                     </p>
                 </div>
+                <div class="relative z-10 pt-5 mt-6 border-t border-white/10 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-300 group-hover:text-white transition-colors">
+                    <span>Coba di Playground</span>
+                    <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                </div>
+            </a>
 
-                <a href="{{ route('public.news') }}" class="text-xs font-bold text-blue-600 hover:text-white bg-blue-50 hover:bg-blue-600 px-5 py-3 rounded-2xl border border-blue-200 hover:border-blue-600 shadow-sm transition-all duration-200 flex items-center gap-2 shrink-0 group">
-                    <span>Lihat Semua Artikel (20+ Topik)</span>
-                    <span class="group-hover:translate-x-1 transition">➔</span>
+            <!-- Bento 3 (5 col): Keamanan Data Pendidikan & Privasi AI -->
+            <a href="{{ route('public.news.detail', 'kedaulatan-data-pendidikan-ai-privasi-siswa-uu-pdp') }}" data-reveal data-delay="140"
+               class="lg:col-span-5 editorial-card rounded-2xl p-6 sm:p-7 group flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <span class="font-mono text-[11px] text-slate-600 bg-slate-100 border border-slate-200/80 px-2.5 py-0.5 rounded-md">
+                            Privasi &amp; UU PDP
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 group-hover:text-blue-600 transition-colors" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-950 tracking-tight group-hover:text-blue-600 transition-colors">
+                        Keamanan Data Pendidikan &amp; Privasi AI
+                    </h3>
+                    <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+                        Panduan praktis menjaga kedaulatan data sekolah, kepatuhan UU PDP, serta perlindungan privasi peserta didik di era komputasi awan.
+                    </p>
+                </div>
+                <div class="pt-5 mt-6 border-t border-slate-100 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
+                    <span>Baca Panduan Privasi</span>
+                    <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                </div>
+            </a>
+
+            <!-- Bento 4 (Wide 7 col): Arsitektur Hardware & Komputasi Cerdas -->
+            <a href="{{ route('public.news.detail', 'memahami-arsitektur-hardware-komputer-modern-cpu-gpu-tpu-npu') }}" data-reveal data-delay="180"
+               class="lg:col-span-7 editorial-card rounded-2xl overflow-hidden group flex flex-col sm:flex-row min-h-[260px]">
+                <div class="sm:w-5/12 relative min-h-[190px] sm:min-h-full overflow-hidden bg-slate-900">
+                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"
+                         alt="Arsitektur Hardware dan Komputasi Modern" loading="lazy"
+                         class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105">
+                </div>
+                <div class="sm:w-7/12 p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                        <span class="font-mono text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2.5 py-0.5 rounded-md inline-block mb-3">
+                            CPU • GPU • TPU • NPU
+                        </span>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-950 tracking-tight group-hover:text-blue-600 transition-colors">
+                            Arsitektur Hardware &amp; Komputasi Cerdas
+                        </h3>
+                        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                            Membedah peran prosesor modern dari CPU hingga akselerator NPU/GPU yang menopang eksekusi kode dan model kecerdasan artifisial.
+                        </p>
+                    </div>
+                    <div class="pt-5 mt-5 border-t border-slate-100 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
+                        <span>Baca Panduan Hardware</span>
+                        <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                    </div>
+                </div>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 02: Jurnal & Artikel Teknis (Editorial Magazine Rhythm)  -->
+    <!-- ================================================================ -->
+    <section class="border-y border-slate-200/80 bg-white py-16 sm:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div data-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                <div class="max-w-2xl">
+                    <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-blue-600 font-semibold block mb-2.5">
+                        02 / Jurnal &amp; Artikel
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 tracking-[-0.03em] leading-tight">
+                        Wawasan koding, riset AI, dan panduan praktis.
+                    </h2>
+                </div>
+                <a href="{{ route('public.news') }}"
+                   class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 hover:text-blue-600 transition-colors group shrink-0">
+                    <span>Lihat Semua Artikel ({{ $totalArticles > 0 ? $totalArticles : '20+' }})</span>
+                    <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
                 </a>
             </div>
 
-            <!-- Category Filter Pills Bar -->
-            <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-10 no-scrollbar text-xs">
-                <a href="{{ route('public.news') }}" class="px-4 py-2 rounded-xl font-bold bg-slate-900 text-white shadow-sm hover:bg-blue-600 transition shrink-0">
-                    Semua Warta
+            <!-- Clean Category Rail (Zero Emojis) -->
+            <div data-reveal data-delay="60" class="flex items-center gap-2 overflow-x-auto pb-4 mb-8 no-scrollbar text-xs">
+                <a href="{{ route('public.news') }}" class="px-3.5 py-1.5 rounded-lg font-semibold bg-slate-950 text-white shrink-0 transition-colors">
+                    Semua Topik
                 </a>
-                <a href="{{ route('public.news', ['kategori' => 'web']) }}" class="px-4 py-2 rounded-xl font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-600 border border-slate-200 transition shrink-0 flex items-center gap-1.5">
-                    <span>💻</span> <span>Coding & Web</span>
+                <a href="{{ route('public.news', ['kategori' => 'coding']) }}" class="px-3.5 py-1.5 rounded-lg font-medium bg-slate-100/90 hover:bg-slate-200/70 text-slate-700 hover:text-slate-950 shrink-0 transition-colors">
+                    Coding &amp; Web
                 </a>
-                <a href="{{ route('public.news', ['kategori' => 'ai']) }}" class="px-4 py-2 rounded-xl font-semibold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200 transition shrink-0 flex items-center gap-1.5">
-                    <span>🤖</span> <span>AI & Deep Learning</span>
+                <a href="{{ route('public.news', ['kategori' => 'ai']) }}" class="px-3.5 py-1.5 rounded-lg font-medium bg-slate-100/90 hover:bg-slate-200/70 text-slate-700 hover:text-slate-950 shrink-0 transition-colors">
+                    AI &amp; Deep Learning
                 </a>
-                <a href="{{ route('public.news', ['kategori' => 'komputer']) }}" class="px-4 py-2 rounded-xl font-semibold bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-600 border border-slate-200 transition shrink-0 flex items-center gap-1.5">
-                    <span>🖥️</span> <span>Komputer & Hardware</span>
+                <a href="{{ route('public.news', ['kategori' => 'komputer']) }}" class="px-3.5 py-1.5 rounded-lg font-medium bg-slate-100/90 hover:bg-slate-200/70 text-slate-700 hover:text-slate-950 shrink-0 transition-colors">
+                    Komputer &amp; Hardware
                 </a>
-                <a href="{{ route('public.news', ['kategori' => 'android']) }}" class="px-4 py-2 rounded-xl font-semibold bg-white hover:bg-teal-50 text-slate-700 hover:text-teal-600 border border-slate-200 transition shrink-0 flex items-center gap-1.5">
-                    <span>📱</span> <span>Android & Mobile</span>
-                </a>
-                <a href="{{ route('public.news', ['kategori' => 'teknologi']) }}" class="px-4 py-2 rounded-xl font-semibold bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-600 border border-slate-200 transition shrink-0 flex items-center gap-1.5">
-                    <span>🌐</span> <span>Cloud & Keamanan</span>
+                <a href="{{ route('public.news', ['kategori' => 'teknologi']) }}" class="px-3.5 py-1.5 rounded-lg font-medium bg-slate-100/90 hover:bg-slate-200/70 text-slate-700 hover:text-slate-950 shrink-0 transition-colors">
+                    Tren &amp; Keamanan
                 </a>
             </div>
 
@@ -724,549 +340,553 @@
                     $gridArticles = $latestArticles->slice(1);
                 @endphp
 
-                <!-- 1. SPOTLIGHT HERO ARTICLE CARD (ARTIKEL PILIHAN UTAMA) -->
+                <!-- Featured Editorial Story -->
                 @if($featuredArticle)
-                    <div class="mb-12">
-                        <article class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-2xl transition-all duration-300 overflow-hidden group flex flex-col lg:flex-row">
-                            <!-- Image Left -->
-                            <div class="lg:w-1/2 relative min-h-[260px] sm:min-h-[340px] overflow-hidden bg-slate-900">
-                                <img src="{{ $featuredArticle->safe_thumbnail }}" alt="{{ $featuredArticle->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent lg:hidden"></div>
-                                <div class="absolute top-4 left-4 flex items-center gap-2">
-                                    <span class="px-3 py-1 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-md flex items-center gap-1">
-                                        <span>🔥</span> <span>Artikel Pilihan</span>
+                    <article data-reveal data-delay="80"
+                             class="editorial-card rounded-2xl overflow-hidden mb-10 group grid grid-cols-1 lg:grid-cols-12">
+                        <a href="{{ route('public.news.detail', $featuredArticle->slug) }}"
+                           class="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:min-h-[340px] overflow-hidden bg-slate-950 block">
+                            <img src="{{ $featuredArticle->safe_thumbnail }}" alt="{{ $featuredArticle->title }}"
+                                 class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+                        </a>
+
+                        <div class="lg:col-span-5 p-6 sm:p-8 lg:p-9 flex flex-col justify-between">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2.5 text-xs mb-4">
+                                    <span class="font-mono text-[11px] uppercase tracking-wider font-semibold text-blue-700 bg-blue-50 border border-blue-200/80 px-2.5 py-0.5 rounded-md">
+                                        Pilihan Redaksi
                                     </span>
-                                    <span class="px-3 py-1 rounded-xl text-xs font-bold border backdrop-blur-md bg-white/95 text-slate-800 shadow-sm {{ $featuredArticle->category_badge_classes }}">
-                                        {{ $featuredArticle->category_icon }} {{ $featuredArticle->category_label }}
+                                    <span class="text-slate-400">{{ $featuredArticle->category_label }}</span>
+                                    <span class="text-slate-300">•</span>
+                                    <span class="inline-flex items-center gap-1 text-slate-500">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                                        {{ $featuredArticle->reading_time }}
                                     </span>
                                 </div>
-                            </div>
 
-                            <!-- Content Right -->
-                            <div class="lg:w-1/2 p-6 sm:p-10 flex flex-col justify-between space-y-6">
-                                <div class="space-y-4">
-                                    <div class="flex items-center gap-3 text-xs text-slate-400 font-medium">
-                                        <span>{{ $featuredArticle->formatted_full_date }}</span>
-                                        <span>•</span>
-                                        <span>⏱️ {{ $featuredArticle->reading_time }}</span>
-                                    </div>
-
-                                    <h3 class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 group-hover:text-blue-600 transition leading-snug tracking-tight">
-                                        <a href="{{ route('public.news.detail', $featuredArticle->slug) }}">
-                                            {{ $featuredArticle->title }}
-                                        </a>
-                                    </h3>
-
-                                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed line-clamp-3">
-                                        {{ $featuredArticle->summary ?? strip_tags($featuredArticle->content) }}
-                                    </p>
-                                </div>
-
-                                <div class="pt-6 border-t border-slate-100 flex items-center justify-between flex-wrap gap-4">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-sm shadow">
-                                            {{ substr($featuredArticle->author_name ?? 'V', 0, 1) }}
-                                        </div>
-                                        <div>
-                                            <a href="{{ $featuredArticle->author_url }}" class="font-bold text-xs text-slate-900 hover:text-blue-600 transition block">
-                                                {{ $featuredArticle->author_name }}
-                                            </a>
-                                            <div class="text-[11px] text-slate-400">Pendidik Vokasi Terverifikasi (E-E-A-T)</div>
-                                        </div>
-                                    </div>
-
-                                    <a href="{{ route('public.news.detail', $featuredArticle->slug) }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/20 transition active:scale-95">
-                                        <span>Baca Ulasan Lengkap</span>
-                                        <span>➔</span>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight leading-snug group-hover:text-blue-600 transition-colors">
+                                    <a href="{{ route('public.news.detail', $featuredArticle->slug) }}">
+                                        {{ $featuredArticle->title }}
                                     </a>
-                                </div>
+                                </h3>
+
+                                <p class="text-sm text-slate-600 mt-3.5 leading-relaxed line-clamp-3">
+                                    {{ $featuredArticle->summary ?? \Illuminate\Support\Str::limit(strip_tags($featuredArticle->content), 180) }}
+                                </p>
                             </div>
-                        </article>
-                    </div>
+
+                            <div class="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between gap-4">
+                                <div class="min-w-0">
+                                    <a href="{{ $featuredArticle->author_url }}" class="text-xs font-semibold text-slate-900 hover:text-blue-600 transition-colors block truncate">
+                                        {{ $featuredArticle->author_name }}
+                                    </a>
+                                    <span class="text-[11px] text-slate-400">{{ $featuredArticle->formatted_date }}</span>
+                                </div>
+                                <a href="{{ route('public.news.detail', $featuredArticle->slug) }}"
+                                   class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-950 hover:text-blue-600 transition-colors shrink-0">
+                                    <span>Baca Ulasan</span>
+                                    <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
                 @endif
 
-                <!-- 2. GRID ARTIKEL TERBARU LAINNYA -->
+                <!-- Editorial 3-Column Grid -->
                 @if($gridArticles->count() > 0)
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        @foreach($gridArticles as $art)
-                            <article class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between overflow-hidden group">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        @foreach($gridArticles as $index => $art)
+                            <article data-reveal data-delay="{{ ($index % 3) * 70 }}"
+                                     class="editorial-card rounded-2xl overflow-hidden flex flex-col justify-between group hover:-translate-y-1">
                                 <div>
-                                    <div class="relative h-48 overflow-hidden bg-slate-100">
-                                        <img src="{{ $art->safe_thumbnail }}" alt="{{ $art->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                                        <div class="absolute top-3 left-3">
-                                            <span class="px-2.5 py-1 rounded-xl text-[10px] font-bold border backdrop-blur-md bg-white/95 shadow-sm {{ $art->category_badge_classes }}">
-                                                {{ $art->category_icon }} {{ $art->category_label }}
-                                            </span>
+                                    <a href="{{ route('public.news.detail', $art->slug) }}" class="block aspect-[16/10] overflow-hidden bg-slate-100">
+                                        <img src="{{ $art->safe_thumbnail }}" alt="{{ $art->title }}" loading="lazy"
+                                             class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+                                    </a>
+                                    <div class="p-5 sm:p-6">
+                                        <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 mb-2.5">
+                                            <span class="font-medium text-blue-700">{{ $art->category_label }}</span>
+                                            <span class="font-mono text-slate-400">{{ $art->reading_time }}</span>
                                         </div>
-                                    </div>
-                                    <div class="p-6">
-                                        <div class="flex items-center gap-2 text-[11px] text-slate-400 mb-2.5 font-medium">
-                                            <span>{{ $art->formatted_date }}</span>
-                                            <span>•</span>
-                                            <span>⏱️ {{ $art->reading_time }}</span>
-                                        </div>
-                                        <h3 class="text-base font-bold text-slate-900 group-hover:text-blue-600 transition leading-snug line-clamp-2">
+                                        <h3 class="text-[16px] font-bold text-slate-950 tracking-tight leading-snug line-clamp-2 group-hover:text-blue-600 transition-colors">
                                             <a href="{{ route('public.news.detail', $art->slug) }}">
                                                 {{ $art->title }}
                                             </a>
                                         </h3>
-                                        <p class="text-xs text-slate-600 mt-2.5 leading-relaxed line-clamp-2">
-                                            {{ $art->summary ?? strip_tags($art->content) }}
+                                        <p class="text-[13px] text-slate-600 mt-2.5 leading-relaxed line-clamp-2">
+                                            {{ $art->summary ?? \Illuminate\Support\Str::limit(strip_tags($art->content), 140) }}
                                         </p>
                                     </div>
                                 </div>
-                                <div class="px-6 pb-5 pt-2 flex items-center justify-between border-t border-slate-50">
-                                    <a href="{{ $art->author_url }}" class="text-[11px] font-semibold text-slate-500 hover:text-blue-600 transition">
-                                        ✍️ {{ $art->author_name }}
+                                <div class="px-5 sm:px-6 py-3.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                                    <a href="{{ $art->author_url }}" class="font-medium text-slate-600 hover:text-slate-950 transition-colors truncate">
+                                        {{ $art->author_name }}
                                     </a>
-                                    <a href="{{ route('public.news.detail', $art->slug) }}" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition flex items-center gap-1 group-hover:translate-x-0.5">
-                                        <span>Baca</span>
-                                        <span>➔</span>
-                                    </a>
+                                    <span class="text-slate-400 shrink-0">{{ $art->formatted_date }}</span>
                                 </div>
                             </article>
                         @endforeach
                     </div>
                 @endif
-
             @endif
-        </section>
 
-        <!-- ======================================================== -->
-        <!-- SECTION: TESTIMONI SISWA & GURU SMK SE-NUSA TENGGARA TIMUR -->
-        <!-- ======================================================== -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-b border-slate-200/80">
-            <div class="text-center max-w-3xl mx-auto mb-14">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-3 shadow-sm">
-                    <span>💬 Suara Nyata Komunitas SMK & Pembelajar Se-NTT</span>
-                </div>
-                <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                    Bukti Nyata Dampak VxAI di SMK se-Nusa Tenggara Timur
+        </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 03: Kurikulum Berjenjang (01 — 04 Progression Track)     -->
+    <!-- ================================================================ -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div data-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
+            <div class="max-w-2xl">
+                <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-blue-600 font-semibold block mb-2.5">
+                    03 / Kurikulum Terstruktur
+                </span>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 tracking-[-0.03em] leading-tight">
+                    Jalur belajar bertahap dari dasar hingga proyek mandiri.
                 </h2>
-                <p class="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
-                    Dipercaya oleh ratusan siswa dan guru dari berbagai SMK di Kota Kupang, Kabupaten Ende, Sikka (Maumere), dan seluruh penjuru NTT dalam mengakselerasi literasi koding dan keahlian rekayasa web modern.
-                </p>
             </div>
+            <a href="{{ route('public.learning') }}"
+               class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 hover:text-blue-600 transition-colors group shrink-0">
+                <span>Lihat Silabus Lengkap</span>
+                <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+            </a>
+        </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Testimoni 1: SMKN 2 Kupang -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            @php
+                $tracks = [
+                    [
+                        'num' => '01',
+                        'tag' => 'Struktur Web',
+                        'title' => 'HTML5 Semantik',
+                        'desc' => 'Kerangka dokumen standar, tag semantik (header, main, article), formulir aksesibel, dan struktur tabel data.',
+                        'modul' => route('public.learning') . '#modul-html',
+                        'try' => route('public.playground') . '?challenge=html_struktur',
+                    ],
+                    [
+                        'num' => '02',
+                        'tag' => 'Tata Letak',
+                        'title' => 'CSS3 Modern Layout',
+                        'desc' => 'Penguasaan Flexbox, CSS Grid responsif, custom properties, tipografi adaptif, dan transisi antarmuka yang halus.',
+                        'modul' => route('public.learning') . '#modul-css',
+                        'try' => route('public.playground') . '?challenge=css_flexbox',
+                    ],
+                    [
+                        'num' => '03',
+                        'tag' => 'Logika & DOM',
+                        'title' => 'JavaScript Interaktif',
+                        'desc' => 'Manipulasi DOM, event listener, validasi formulir real-time tanpa library, dan pengolahan data asinkron.',
+                        'modul' => route('public.learning') . '#modul-js',
+                        'try' => route('public.playground') . '?challenge=js_dom',
+                    ],
+                    [
+                        'num' => '04',
+                        'tag' => 'Proyek Nyata',
+                        'title' => '10 Level Tantangan',
+                        'desc' => 'Uji kompetensi berjenjang dari kartu profil, formulir pendaftaran, kalkulator interaktif, hingga aplikasi mini.',
+                        'modul' => route('public.learning') . '#modul-proyek',
+                        'try' => route('public.playground'),
+                    ],
+                ];
+            @endphp
+
+            @foreach($tracks as $idx => $track)
+                <div data-reveal data-delay="{{ $idx * 70 }}"
+                     class="editorial-card rounded-2xl p-6 flex flex-col justify-between hover:-translate-y-1 group">
                     <div>
-                        <div class="flex items-center gap-1 text-amber-400 text-sm mb-3">
-                            ★★★★★
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed italic">
-                            "Dulu belajar koding terasa berat karena di rumah hanya punya smartphone dan laptop di lab sekolah sering dipakai bergantian. Dengan VxAI Coding Lab, saya bisa latihan HTML dan CSS langsung dari browser HP tanpa instalasi apapun. Fitur Live Playground menampilkan hasil seketika!"
-                        </p>
-                    </div>
-                    <div class="pt-5 mt-5 border-t border-slate-100 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow shrink-0">
-                            MS
-                        </div>
-                        <div class="overflow-hidden">
-                            <h4 class="font-bold text-xs text-slate-900 truncate">Mario Da Silva</h4>
-                            <p class="text-[10px] text-slate-400 truncate">Siswa XI RPL • SMKN 2 Kupang</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Testimoni 2: SMKN 1 Ende -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center gap-1 text-amber-400 text-sm mb-3">
-                            ★★★★★
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed italic">
-                            "Tantangan 10 level kodingnya sangat seru seperti bermain game bertingkat! Mulai dari membuat kartu profil, form kontak, hingga kalkulator interaktif. Fitur asisten cerdas VxAI Code Tutor juga sangat membantu saat bingung menemukan error sintaks."
-                        </p>
-                    </div>
-                    <div class="pt-5 mt-5 border-t border-slate-100 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow shrink-0">
-                            MW
-                        </div>
-                        <div class="overflow-hidden">
-                            <h4 class="font-bold text-xs text-slate-900 truncate">Maria Angelia Watu</h4>
-                            <p class="text-[10px] text-slate-400 truncate">Siswi XII TJKT • SMKN 1 Ende</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Testimoni 3: SMKN 1 Maumere -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center gap-1 text-amber-400 text-sm mb-3">
-                            ★★★★★
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed italic">
-                            "Modul CSS Flexbox dan Grid sangat aplikatif. Kami langsung menguji tata letak responsif untuk berbagai ukuran layar smartphone dan laptop secara real-time. Ini sangat mempercepat persiapan Uji Kompetensi Keahlian (UKK) kami."
-                        </p>
-                    </div>
-                    <div class="pt-5 mt-5 border-t border-slate-100 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-purple-600 text-white font-bold text-xs flex items-center justify-center shadow shrink-0">
-                            FB
-                        </div>
-                        <div class="overflow-hidden">
-                            <h4 class="font-bold text-xs text-slate-900 truncate">Fransiskus X. Bapa</h4>
-                            <p class="text-[10px] text-slate-400 truncate">Siswa XI DKV/Web • SMKN 1 Maumere</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Testimoni 4: Guru Kejuruan SMKN 1 Kupang & MGMP NTT -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center gap-1 text-amber-400 text-sm mb-3">
-                            ★★★★★
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed italic">
-                            "Integrasi antara vxai.online untuk praktikum koding siswa dan guru.vxai.online untuk otomatisasi perangkat ajar Kurikulum Merdeka BSKAP 046/2025 adalah terobosan luar biasa bagi guru-guru SMK di NTT. Waktu kami lebih fokus membimbing kreativitas siswa di lab."
-                        </p>
-                    </div>
-                    <div class="pt-5 mt-5 border-t border-slate-100 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shadow shrink-0">
-                            YN
-                        </div>
-                        <div class="overflow-hidden">
-                            <h4 class="font-bold text-xs text-slate-900 truncate">Yohanis B. Ndun, S.Pd</h4>
-                            <p class="text-[10px] text-slate-400 truncate">Guru TIK • Pembina MGMP SMK NTT</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ======================================================== -->
-        <!-- SECTION: MANFAAT MEMILIKI AKUN & GAMIFIKASI VXAI -->
-        <!-- ======================================================== -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-b border-slate-200/80">
-            <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 rounded-3xl p-8 sm:p-12 text-white border border-slate-800 shadow-2xl relative overflow-hidden">
-                <!-- Background Glow -->
-                <div class="absolute -right-20 -bottom-20 w-80 h-80 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="absolute -left-20 -top-20 w-80 h-80 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
-
-                <div class="relative z-10">
-                    <div class="max-w-3xl mb-12">
-                        <span class="px-3.5 py-1.5 rounded-full bg-blue-500/20 text-sky-300 text-xs font-bold border border-blue-400/30 inline-block mb-3">
-                            🎮 Ekosistem Gamifikasi & Akun Pembelajar
-                        </span>
-                        <h2 class="text-2xl sm:text-4xl font-black text-white tracking-tight">
-                            Mengapa Anda Perlu Masuk & Memiliki Akun di VxAI?
-                        </h2>
-                        <p class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
-                            Meskipun Anda bebas mencoba modul dan live editor tanpa login, memiliki akun siswa membuka fitur lengkap untuk memantau kemajuan, portofolio karya, dan bukti kompetensi resmi.
-                        </p>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-                        <!-- Card 1: Simpan Progres Cloud -->
-                        <div class="bg-slate-800/70 backdrop-blur-md p-6 rounded-2xl border border-slate-700/80 hover:border-sky-400/60 transition group">
-                            <div class="w-12 h-12 rounded-xl bg-blue-500/20 text-sky-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
-                                ☁️
-                            </div>
-                            <h3 class="font-bold text-base text-white mb-2 group-hover:text-sky-300 transition">Simpan Progres Cloud</h3>
-                            <p class="text-xs text-slate-300 leading-relaxed">
-                                Seluruh baris kode latihan dan level tantangan tersimpan otomatis di awan. Lanjutkan koding kapan saja dari ponsel maupun laptop sekolah.
-                            </p>
-                        </div>
-
-                        <!-- Card 2: Sertifikat Resmi 10 Level -->
-                        <div class="bg-slate-800/70 backdrop-blur-md p-6 rounded-2xl border border-slate-700/80 hover:border-emerald-400/60 transition group">
-                            <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
-                                📜
-                            </div>
-                            <h3 class="font-bold text-base text-white mb-2 group-hover:text-emerald-300 transition">Sertifikat Kelulusan</h3>
-                            <p class="text-xs text-slate-300 leading-relaxed">
-                                Selesaikan 10 level tantangan dan cetak Sertifikat Kelulusan Digital resmi ber-ID unik yang siap dibagikan ke LinkedIn, WhatsApp, dan portofolio.
-                            </p>
-                            <a href="{{ route('public.certificate') }}" class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:text-emerald-300">
-                                <span>Lihat Format Sertifikat</span> ➔
-                            </a>
-                        </div>
-
-                        <!-- Card 3: Leaderboard & Poin XP -->
-                        <div class="bg-slate-800/70 backdrop-blur-md p-6 rounded-2xl border border-slate-700/80 hover:border-amber-400/60 transition group">
-                            <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
-                                🏆
-                            </div>
-                            <h3 class="font-bold text-base text-white mb-2 group-hover:text-amber-300 transition">Poin XP & Peringkat</h3>
-                            <p class="text-xs text-slate-300 leading-relaxed">
-                                Dapatkan poin pengalaman (XP) setiap kali berhasil mengeksekusi tantangan tanpa error dan raih posisi teratas di Leaderboard kelas Anda.
-                            </p>
-                        </div>
-
-                        <!-- Card 4: Umpan Balik Guru Terpadu -->
-                        <div class="bg-slate-800/70 backdrop-blur-md p-6 rounded-2xl border border-slate-700/80 hover:border-purple-400/60 transition group">
-                            <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
-                                👨‍🏫
-                            </div>
-                            <h3 class="font-bold text-base text-white mb-2 group-hover:text-purple-300 transition">Evaluasi Guru Pengampu</h3>
-                            <p class="text-xs text-slate-300 leading-relaxed">
-                                Tugas koding Anda langsung terhubung ke dashboard guru pengampu kejuruan untuk dinilai dan diberi catatan perbaikan kode secara interaktif.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- CTA Bar Login / Register -->
-                    <div class="p-4 sm:p-6 rounded-2xl bg-blue-900/40 border border-blue-700/50 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                            <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-                            <span class="text-xs sm:text-sm text-blue-200">
-                                Sudah punya akun siswa atau pengajar? Masuk untuk melanjutkan tantangan Anda.
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="font-mono text-xs font-bold text-slate-950 bg-slate-100 border border-slate-200/90 px-2.5 py-1 rounded-md">
+                                {{ $track['num'] }}
+                            </span>
+                            <span class="font-mono text-[11px] text-slate-400 uppercase tracking-wider">
+                                {{ $track['tag'] }}
                             </span>
                         </div>
-                        <div class="flex items-center gap-3 shrink-0">
-                            <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-500/30 transition flex items-center gap-1.5">
-                                <span>Masuk ke Akun Saya</span> ➔
-                            </a>
-                        </div>
+                        <h3 class="text-base font-bold text-slate-950 tracking-tight group-hover:text-blue-600 transition-colors">
+                            {{ $track['title'] }}
+                        </h3>
+                        <p class="text-[13px] text-slate-600 mt-2.5 leading-relaxed">
+                            {{ $track['desc'] }}
+                        </p>
+                    </div>
+                    <div class="pt-5 mt-6 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <a href="{{ $track['modul'] }}" class="font-semibold text-slate-900 hover:text-blue-600 transition-colors">
+                            Buka Modul
+                        </a>
+                        <a href="{{ $track['try'] }}" class="font-mono text-[11px] text-slate-500 hover:text-blue-600 transition-colors">
+                            Uji Kode →
+                        </a>
                     </div>
                 </div>
-            </div>
-        </section>
+            @endforeach
+        </div>
+    </section>
 
-        <!-- ======================================================== -->
-        <!-- SECTION: PUSAT PEMBELAJARAN CODING (INTERACTIVE LEARNING TRACK) -->
-        <!-- ======================================================== -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-b border-slate-200/80">
-            <div class="text-center max-w-3xl mx-auto mb-14">
-                <span class="px-4 py-1.5 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold uppercase tracking-wider border border-blue-200 inline-block mb-3">
-                    🎓 Kurikulum Terstruktur & Interaktif
+    <!-- ================================================================ -->
+    <!-- SECTION 04: Ekosistem Vokasi & Akun Pembelajar (Unified Dark)    -->
+    <!-- ================================================================ -->
+    <section class="bg-[#0B0F19] text-white py-16 sm:py-24 border-y border-slate-800/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div data-reveal class="max-w-2xl mb-12">
+                <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-blue-400 font-semibold block mb-2.5">
+                    04 / Ekosistem Vokasi Terpadu
                 </span>
-                <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                    Pusat Pembelajaran Coding: Mulai dari Nol Sampai Mahir
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-[-0.03em] leading-tight text-white">
+                    Menghubungkan ruang praktik siswa dengan sistem perangkat ajar guru.
                 </h2>
-                <p class="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
-                    Dirancang dengan kurikulum berjenjang dan praktis. Kuasai fondasi HTML5, tata letak modern CSS3, serta interaktivitas JavaScript dengan editor kode langsung di browser Anda.
+                <p class="text-sm sm:text-base text-slate-400 mt-3 leading-relaxed">
+                    Dua platform saling melengkapi yang dirancang langsung dari kebutuhan nyata sekolah kejuruan di Indonesia.
                 </p>
             </div>
 
-            <!-- Grid 4 Modul Pembelajaran Coding -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-                
-                <!-- Track 1: HTML5 Fondasi -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group">
-                    <div>
-                        <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center font-black text-xl mb-4 group-hover:scale-110 transition shadow-sm">
-                            1
+            <!-- 2 Core Ecosystem Products -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+
+                <!-- Product 1: vxai.online -->
+                <div data-reveal data-delay="40" data-spotlight
+                     class="spotlight-surface rounded-2xl bg-white/[0.03] border border-white/10 p-7 sm:p-8 flex flex-col justify-between">
+                    <div class="relative z-10 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-mono text-xs text-blue-300 bg-blue-500/10 border border-blue-400/20 px-2.5 py-1 rounded-md">
+                                vxai.online
+                            </span>
+                            <span class="text-xs text-slate-400">Platform Siswa &amp; Publik</span>
                         </div>
-                        <span class="text-[11px] font-extrabold text-orange-600 uppercase tracking-wider">Tingkat 1 • Struktur Web</span>
-                        <h3 class="text-lg font-bold text-slate-900 mt-1 mb-2 group-hover:text-orange-600 transition">HTML5 Semantik</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Mempelajari kerangka dokumen standar, elemen semantik (header, nav, main, article), formulir input, tabel data, dan media multimedia.
+                        <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                            VxAI Coding Lab &amp; Sandbox
+                        </h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Laboratorium koding mandiri langsung di peramban. Dirancang agar siswa SMK maupun pemula dapat berlatih HTML5, CSS3, dan JavaScript tanpa kendala spesifikasi perangkat.
                         </p>
+                        <ul class="space-y-2 pt-2 text-[13px] text-slate-300">
+                            <li class="flex items-start gap-2.5">
+                                <svg class="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                <span>10 level tantangan terstruktur dari struktur web hingga proyek interaktif</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <svg class="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                <span>Sertifikat digital kelulusan 10 level dengan nomor verifikasi unik</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <svg class="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                <span>Papan peringkat berbasis XP &amp; evaluasi langsung dari guru pengampu</span>
+                            </li>
+                        </ul>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                        <a href="{{ route('public.learning') }}#modul-html" class="text-xs font-bold text-orange-600 hover:text-orange-800 transition flex items-center gap-1">
-                            <span>Buka Modul</span> ➔
-                        </a>
-                        <a href="{{ route('public.playground') }}?challenge=html_struktur" class="text-[11px] font-semibold text-slate-500 hover:text-orange-600 transition">
-                            ⚡ Uji Kode
+
+                    <div class="relative z-10 pt-6 mt-7 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <a href="{{ route('public.playground') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors">
+                                <span>Buka Playground</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                            </a>
+                            <a href="{{ route('public.leaderboard') }}" class="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-medium transition-colors">
+                                Peringkat
+                            </a>
+                        </div>
+                        <a href="{{ route('public.certificate') }}" class="text-xs text-slate-400 hover:text-white transition-colors">
+                            Format Sertifikat →
                         </a>
                     </div>
                 </div>
 
-                <!-- Track 2: CSS3 Tata Letak & Desain -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group">
-                    <div>
-                        <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center font-black text-xl mb-4 group-hover:scale-110 transition shadow-sm">
-                            2
+                <!-- Product 2: guru.vxai.online -->
+                <div data-reveal data-delay="100" data-spotlight
+                     class="spotlight-surface rounded-2xl bg-white/[0.03] border border-white/10 p-7 sm:p-8 flex flex-col justify-between">
+                    <div class="relative z-10 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-mono text-xs text-indigo-300 bg-indigo-500/10 border border-indigo-400/20 px-2.5 py-1 rounded-md">
+                                guru.vxai.online
+                            </span>
+                            <span class="text-xs text-slate-400">Platform Pendidik Vokasi</span>
                         </div>
-                        <span class="text-[11px] font-extrabold text-blue-600 uppercase tracking-wider">Tingkat 2 • Desain Visual</span>
-                        <h3 class="text-lg font-bold text-slate-900 mt-1 mb-2 group-hover:text-blue-600 transition">CSS3 Modern Layout</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Kuasai CSS Flexbox, Grid 2 Dimensi, warna gradien, tipografi responsif, Glassmorphism, dan transisi animasi halus di berbagai ukuran layar.
+                        <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                            Sistem Perangkat Ajar SMK 2026
+                        </h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Otomatisasi penyusunan perangkat ajar berbasis <em>Pure Expert System</em> dan pendekatan <em>Deep Learning 3M</em> karya Vicky Koroh untuk membantu guru SMK menyusun administrasi Kurikulum Merdeka secara cepat dan presisi.
                         </p>
+                        <ul class="space-y-2 pt-2 text-[13px] text-slate-300">
+                            <li class="flex items-start gap-2.5">
+                                <svg class="w-4 h-4 text-indigo-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                <span>Selaras regulasi BSKAP 046/2025 &amp; Permendikdasmen 13/2025</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <svg class="w-4 h-4 text-indigo-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                <span>Generator soal dan kisi-kisi resmi matriks 8 kolom standar</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <svg class="w-4 h-4 text-indigo-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                <span>Ekspor dokumen siap cetak Word (.docx) &amp; PDF lengkap kop sekolah</span>
+                            </li>
+                        </ul>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                        <a href="{{ route('public.learning') }}#modul-css" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition flex items-center gap-1">
-                            <span>Buka Modul</span> ➔
-                        </a>
-                        <a href="{{ route('public.playground') }}?challenge=css_flexbox" class="text-[11px] font-semibold text-slate-500 hover:text-blue-600 transition">
-                            ⚡ Uji Kode
-                        </a>
-                    </div>
-                </div>
 
-                <!-- Track 3: JavaScript Interaktif -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group">
-                    <div>
-                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center font-black text-xl mb-4 group-hover:scale-110 transition shadow-sm">
-                            3
-                        </div>
-                        <span class="text-[11px] font-extrabold text-amber-600 uppercase tracking-wider">Tingkat 3 • Logika & DOM</span>
-                        <h3 class="text-lg font-bold text-slate-900 mt-1 mb-2 group-hover:text-amber-600 transition">JavaScript Interaktif</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Membangun logika aplikasi web, manipulasi elemen HTML via DOM, event listener klik & ketik, validasi form, dan pengambilan data API asinkron.
-                        </p>
-                    </div>
-                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                        <a href="{{ route('public.learning') }}#modul-js" class="text-xs font-bold text-amber-600 hover:text-amber-800 transition flex items-center gap-1">
-                            <span>Buka Modul</span> ➔
+                    <div class="relative z-10 pt-6 mt-7 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                        <a href="https://guru.vxai.online" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-slate-950 hover:bg-slate-200 text-xs font-semibold transition-colors">
+                            <span>Kunjungi guru.vxai.online</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"/></svg>
                         </a>
-                        <a href="{{ route('public.playground') }}?challenge=js_dom" class="text-[11px] font-semibold text-slate-500 hover:text-amber-600 transition">
-                            ⚡ Uji Kode
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Track 4: 10 Level Tantangan & Proyek -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group">
-                    <div>
-                        <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center font-black text-xl mb-4 group-hover:scale-110 transition shadow-sm">
-                            4
-                        </div>
-                        <span class="text-[11px] font-extrabold text-purple-600 uppercase tracking-wider">Tingkat 4 • Proyek Mandiri</span>
-                        <h3 class="text-lg font-bold text-slate-900 mt-1 mb-2 group-hover:text-purple-600 transition">10 Level Tantangan</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Uji kemampuan koding dengan 10 level tantangan berjenjang: dari "Halo Dunia", Kartu Profil, Form Kontak, hingga Kalkulator Canggih & Mini Game.
-                        </p>
-                    </div>
-                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-                        <a href="{{ route('public.learning') }}#modul-proyek" class="text-xs font-bold text-purple-600 hover:text-purple-800 transition flex items-center gap-1">
-                            <span>Buka Modul</span> ➔
-                        </a>
-                        <a href="{{ route('public.playground') }}" class="text-[11px] font-semibold text-slate-500 hover:text-purple-600 transition">
-                            ⚡ Uji Kode
+                        <a href="https://guru.vxai.online/generator" target="_blank" rel="noopener noreferrer" class="text-xs text-indigo-300 hover:text-white transition-colors">
+                            Coba Generator Gratis →
                         </a>
                     </div>
                 </div>
 
             </div>
 
-            <!-- Call to Action Banner Pembelajaran Coding -->
-            <div class="bg-gradient-to-br from-blue-700 via-indigo-700 to-slate-900 rounded-3xl p-8 sm:p-10 text-white shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6">
-                <div class="space-y-2 text-center lg:text-left">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Siap Mulai Belajar?</span>
-                    <h3 class="text-2xl sm:text-3xl font-black">Mulai Perjalanan Koding Anda Hari Ini</h3>
-                    <p class="text-xs sm:text-sm text-blue-100 max-w-xl">
-                        Akses modul lengkap panduan pemrograman secara gratis tanpa registrasi yang rumit, atau langsung coba editor kode live interaktif.
+            <!-- 4 Account & Certification Capabilities (Compact Architectural Strip) -->
+            <div data-reveal data-delay="140" class="rounded-2xl border border-white/10 bg-white/[0.02] p-6 sm:p-7">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pb-6 border-b border-white/10">
+                    <div class="space-y-2">
+                        <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 0 0 4.5 4.5H18a3.75 3.75 0 0 0 1.332-7.257 3 3 0 0 0-3.758-3.848 5.25 5.25 0 0 0-10.233 2.33A4.502 4.502 0 0 0 2.25 15Z"/></svg>
+                        <h4 class="text-sm font-semibold text-white">Simpan Progres Cloud</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">Lanjutkan latihan koding dari ponsel maupun komputer lab sekolah tanpa kehilangan baris kode.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z"/></svg>
+                        <h4 class="text-sm font-semibold text-white">Sertifikat Terverifikasi</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">Selesaikan 10 level tantangan dan cetak sertifikat kelulusan ber-ID unik untuk portofolio.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0"/></svg>
+                        <h4 class="text-sm font-semibold text-white">Poin XP &amp; Peringkat</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">Kumpulkan skor pengalaman setiap menuntaskan tantangan dan pantau posisi di leaderboard.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342"/></svg>
+                        <h4 class="text-sm font-semibold text-white">Evaluasi Guru Pengampu</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">Pengiriman tugas terhubung ke panel guru kejuruan untuk penilaian dan umpan balik kode.</p>
+                    </div>
+                </div>
+
+                <div class="pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <p class="text-xs sm:text-sm text-slate-300">
+                        Sudah terdaftar sebagai siswa atau guru kejuruan? Masuk untuk menyinkronkan progres Anda.
                     </p>
-                </div>
-                <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto shrink-0">
-                    <a href="{{ route('public.learning') }}" class="px-6 py-3.5 rounded-2xl bg-white text-blue-700 font-bold text-xs sm:text-sm hover:bg-blue-50 transition shadow-lg text-center flex items-center justify-center gap-2">
-                        <span>🎓 Masuk ke Pembelajaran Coding</span>
-                        <span>➔</span>
+                    <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/10 hover:bg-blue-600 text-white text-xs font-semibold transition-colors shrink-0">
+                        <span>Masuk ke Akun</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
                     </a>
-                    <a href="{{ route('public.playground') }}" class="px-6 py-3.5 rounded-2xl bg-blue-600/80 hover:bg-blue-600 border border-white/20 text-white font-bold text-xs sm:text-sm transition text-center flex items-center justify-center gap-2">
-                        <span>⚡ Buka Live Playground</span>
-                    </a>
-                </div>
                 </div>
             </div>
 
-            <!-- Tautan Navigasi Cepat AdSense & Legalitas -->
-            <div class="mt-14 pt-8 border-t border-slate-200/90 flex flex-wrap justify-center items-center gap-6 text-xs font-semibold text-slate-600">
-                <a href="{{ route('about') }}" class="hover:text-blue-600 transition">Tentang Kami (About Us)</a>
-                <span>•</span>
-                <a href="{{ route('contact') }}" class="hover:text-blue-600 transition">Hubungi Pengelola (Contact)</a>
-                <span>•</span>
-                <a href="{{ route('privacy') }}" class="hover:text-blue-600 transition">Kebijakan Privasi (Privacy Policy)</a>
-                <span>•</span>
-                <a href="{{ route('terms') }}" class="hover:text-blue-600 transition">Syarat & Ketentuan (Terms)</a>
-                <span>•</span>
-                <a href="{{ route('ads.txt') }}" target="_blank" class="hover:text-blue-600 transition">File ads.txt Resmi</a>
-            </div>
-
-        </section>
-
-    </main>
-
-    <!-- Banner AdSense di Halaman Utama (Hanya jika slot resmi telah dikonfigurasi) -->
-    @if(isset($settings['adsense_status']) && $settings['adsense_status'] === 'true' && !empty($settings['adsense_client_id']) && !empty($settings['adsense_slot_main']) && $settings['adsense_slot_main'] !== '1234567890')
-        <div class="max-w-5xl mx-auto px-4 my-6 text-center">
-            <ins class="adsbygoogle"
-                 style="display:block"
-                 data-ad-client="{{ $settings['adsense_client_id'] }}"
-                 data-ad-slot="{{ $settings['adsense_slot_main'] }}"
-                 data-ad-format="auto"
-                 data-full-width-responsive="true"></ins>
-            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
         </div>
-    @endif
+    </section>
 
-    <!-- Footer Lengkap Pendukung AdSense -->
-    <footer class="bg-slate-950 text-slate-400 text-xs py-12 border-t border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-                
-                <!-- Kolom 1 -->
-                <div>
-                    <div class="flex items-center gap-2.5 text-white font-bold text-sm mb-3">
-                        <span class="w-7 h-7 bg-blue-600 rounded-lg flex items-center justify-center font-black text-xs text-white">Vx</span>
-                        <span>{{ $settings['app_name'] ?? 'VxAI Coding Lab' }}</span>
+    <!-- ================================================================ -->
+    <!-- SECTION 05: Suara Komunitas SMK NTT & Clean Final CTA            -->
+    <!-- ================================================================ -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div data-reveal class="max-w-2xl mb-10 sm:mb-12">
+            <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-blue-600 font-semibold block mb-2.5">
+                05 / Komunitas Vokasi NTT
+            </span>
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 tracking-[-0.03em] leading-tight">
+                Digunakan oleh siswa dan pendidik SMK di Nusa Tenggara Timur.
+            </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-14">
+            @php
+                $voices = [
+                    [
+                        'initials' => 'MS',
+                        'name' => 'Mario Da Silva',
+                        'role' => 'XI RPL • SMKN 2 Kupang',
+                        'quote' => 'Di rumah saya hanya punya smartphone, tapi lewat VxAI Coding Lab saya tetap bisa latihan HTML dan CSS langsung di browser tanpa instalasi tambahan.',
+                    ],
+                    [
+                        'initials' => 'MW',
+                        'name' => 'Maria Angelia Watu',
+                        'role' => 'XII TJKT • SMKN 1 Ende',
+                        'quote' => 'Tantangan 10 levelnya tersusun runtut mulai dari kartu profil, formulir kontak, hingga kalkulator interaktif. Belajar error sintaks jadi jauh lebih cepat.',
+                    ],
+                    [
+                        'initials' => 'FB',
+                        'name' => 'Fransiskus X. Bapa',
+                        'role' => 'XI DKV/Web • SMKN 1 Maumere',
+                        'quote' => 'Modul CSS Flexbox dan Grid sangat membantu persiapan UKK. Kami langsung menguji tata letak responsif secara real-time untuk berbagai ukuran layar.',
+                    ],
+                    [
+                        'initials' => 'YN',
+                        'name' => 'Yohanis B. Ndun, S.Pd',
+                        'role' => 'Guru TIK • Pembina MGMP SMK NTT',
+                        'quote' => 'Sinergi vxai.online untuk praktikum siswa dan guru.vxai.online untuk perangkat ajar Kurikulum Merdeka membuat guru lebih fokus membimbing di lab.',
+                    ],
+                ];
+            @endphp
+
+            @foreach($voices as $idx => $v)
+                <figure data-reveal data-delay="{{ $idx * 60 }}" class="editorial-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <svg class="w-5 h-5 text-slate-300 mb-3" fill="currentColor" viewBox="0 0 24 24"><path d="M4.583 17.321C3.553 16.227 3 15 3 13.011c0-3.5 2.457-6.637 6.03-8.188l.893 1.378c-3.335 1.804-3.987 4.145-4.247 5.621.537-.278 1.24-.375 1.929-.311 1.804.167 3.226 1.648 3.226 3.489a3.5 3.5 0 0 1-3.5 3.5c-1.073 0-2.099-.49-2.748-1.179zm10 0C13.553 16.227 13 15 13 13.011c0-3.5 2.457-6.637 6.03-8.188l.893 1.378c-3.335 1.804-3.987 4.145-4.247 5.621.537-.278 1.24-.375 1.929-.311 1.804.167 3.226 1.648 3.226 3.489a3.5 3.5 0 0 1-3.5 3.5c-1.073 0-2.099-.49-2.748-1.179z"/></svg>
+                        <blockquote class="text-[13px] text-slate-600 leading-relaxed">
+                            "{{ $v['quote'] }}"
+                        </blockquote>
                     </div>
-                    <p class="text-slate-400 leading-relaxed text-xs">
-                        Platform edukasi koding dan kecerdasan buatan interaktif. Membangun keahlian rekayasa perangkat lunak generasi masa depan untuk Indonesia dan dunia.
-                    </p>
-                    <div class="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/80 border border-blue-800/60 text-blue-300 text-[11px] font-semibold">
-                        <span>⚡</span>
-                        <span>Inovasi Koding & AI Terbuka</span>
-                    </div>
-                </div>
+                    <figcaption class="pt-4 mt-5 border-t border-slate-100 flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-full bg-slate-900 text-white font-mono text-[11px] font-semibold flex items-center justify-center shrink-0">
+                            {{ $v['initials'] }}
+                        </span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-slate-900 truncate">{{ $v['name'] }}</div>
+                            <div class="text-[11px] text-slate-500 truncate">{{ $v['role'] }}</div>
+                        </div>
+                    </figcaption>
+                </figure>
+            @endforeach
+        </div>
 
-                <!-- Kolom 2: Akses Belajar & Berita -->
-                <div>
-                    <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Akses & Warta</h4>
-                    <ul class="space-y-2">
-                        <li><a href="{{ route('public.playground') }}" class="hover:text-blue-400 transition flex items-center gap-1.5"><span>⚡</span> Live Code Playground</a></li>
-                        <li><a href="{{ route('public.learning') }}" class="hover:text-blue-400 transition flex items-center gap-1.5"><span>🎓</span> Pusat Pembelajaran Coding</a></li>
-                        <li><a href="{{ route('public.certificate') }}" class="hover:text-blue-400 transition flex items-center gap-1.5"><span>📜</span> Sertifikat 10 Level</a></li>
-                        <li><a href="{{ route('public.author') }}" class="hover:text-blue-400 transition flex items-center gap-1.5"><span>✍️</span> Profil Penulis & Tim Ahli</a></li>
-                        <li><a href="{{ route('public.news') }}" class="hover:text-blue-400 transition flex items-center gap-1.5"><span>📰</span> Warta & Riset Terkini</a></li>
-                        <li><a href="{{ route('login') }}" class="hover:text-blue-400 transition flex items-center gap-1.5"><span>🎒</span> Portal Siswa & Pengajar</a></li>
-                    </ul>
-                </div>
-
-                <!-- Kolom 3: Halaman Wajib AdSense -->
-                <div>
-                    <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Kepatuhan & Legalitas</h4>
-                    <ul class="space-y-2">
-                        <li><a href="{{ route('privacy') }}" class="hover:text-blue-400 transition">Kebijakan Privasi (Privacy Policy)</a></li>
-                        <li><a href="{{ route('terms') }}" class="hover:text-blue-400 transition">Syarat & Ketentuan Layanan</a></li>
-                        <li><a href="{{ route('about') }}" class="hover:text-blue-400 transition">Tentang Platform (About Us)</a></li>
-                        <li><a href="{{ route('contact') }}" class="hover:text-blue-400 transition">Hubungi Pengelola (Contact)</a></li>
-                        <li><a href="{{ route('ads.txt') }}" target="_blank" class="hover:text-blue-400 transition">Verifikasi ads.txt</a></li>
-                    </ul>
-                </div>
-
-                <!-- Kolom 4: Kontak & Komunitas -->
-                <div>
-                    <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Kontak & Lembaga</h4>
-                    <p class="mb-2 leading-relaxed text-slate-400">Pertanyaan kurikulum koding, bimbingan siswa, atau kerjasama institusi sekolah:</p>
-                    <a href="mailto:{{ $settings['contact_email'] ?? 'admin@vxai.online' }}" class="text-blue-400 font-bold hover:underline break-all block mb-2">
-                        {{ $settings['contact_email'] ?? 'admin@vxai.online' }}
-                    </a>
-                    <div class="space-y-2 pt-2 border-t border-slate-800">
-                        <a href="https://wa.me/6282266383444?text=Halo%20Admin%20VxAI%20Coding%20Lab" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 font-semibold hover:bg-emerald-600 hover:text-white transition text-xs">
-                            <span>💬</span>
-                            <span>WhatsApp: +62 822-6638-3444</span>
-                        </a>
-                        <p class="text-[11px] text-slate-500">📍 Berbasis di Kupang, Nusa Tenggara Timur (NTT)</p>
-                    </div>
-                </div>
-
+        <!-- Clean Final Call to Action -->
+        <div data-reveal class="rounded-2xl bg-white border border-slate-200/90 p-7 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div class="max-w-xl">
+                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
+                    Siap menulis baris kode pertama Anda hari ini?
+                </h3>
+                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                    Seluruh modul panduan dan editor kode interaktif terbuka gratis tanpa hambatan registrasi.
+                </p>
             </div>
-
-            <div class="border-t border-slate-800/80 pt-6 flex flex-col md:flex-row justify-between items-center text-slate-500 gap-2">
-                <p>&copy; {{ date('Y') }} {{ $settings['app_name'] ?? 'VxAI Coding Lab' }}. Hak Cipta Dilindungi Undang-Undang.</p>
-                <p>Platform Edukasi Koding & Akses Terbuka Pembelajar Seluruh Indonesia.</p>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto shrink-0">
+                <a href="{{ route('public.playground') }}"
+                   class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-950 hover:bg-blue-600 text-white text-sm font-semibold transition-colors">
+                    <span>Mulai di Playground</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                </a>
+                <a href="{{ route('public.learning') }}"
+                   class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-sm font-semibold transition-colors">
+                    <span>Buka Kurikulum</span>
+                </a>
             </div>
         </div>
-    </footer>
 
-    <!-- Floating WhatsApp Help Button -->
-    <a href="https://wa.me/6282266383444?text=Halo%20Admin%20VxAI%20Coding%20Lab,%20saya%20ingin%20bertanya%20tentang%20pembelajaran%20koding" 
-       target="_blank" 
-       rel="noopener noreferrer" 
-       class="fixed bottom-6 right-6 z-50 bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-full shadow-2xl flex items-center gap-2 group transition-all duration-300 hover:scale-105 hover:shadow-emerald-500/30"
-       title="Hubungi Kami via WhatsApp">
-        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
-            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.299.144.35.491 1.199.534 1.286.043.087.072.188.014.303-.058.116-.087.188-.173.289l-.26.303c-.087.087-.179.181-.077.356.101.173.45 1.054 1.144 1.672.894.796 1.649 1.042 1.88 1.157.231.116.368.101.505-.058.138-.159.592-.693.75-0.931.159-.239.318-.202.534-.116.217.087 1.372.647 1.609.762.237.116.396.173.454.275.058.101.058.592-.086.997z"/>
-        </svg>
-        <span class="max-w-0 overflow-hidden whitespace-nowrap group-hover:max-w-xs transition-all duration-500 ease-in-out text-xs font-bold pr-1">
-            Konsultasi Belajar
-        </span>
-    </a>
+        <!-- Banner AdSense di Halaman Utama (Hanya jika slot resmi telah dikonfigurasi) -->
+        @if(isset($settings['adsense_status']) && $settings['adsense_status'] === 'true' && !empty($settings['adsense_client_id']) && !empty($settings['adsense_slot_main']) && $settings['adsense_slot_main'] !== '1234567890')
+            <div class="max-w-5xl mx-auto mt-10 text-center overflow-hidden">
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="{{ $settings['adsense_client_id'] }}"
+                     data-ad-slot="{{ $settings['adsense_slot_main'] }}"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            </div>
+        @endif
 
-</body>
-</html>
+    </section>
+
+</main>
+@endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const PRESETS = {
+            counter: {
+                html: '<div class="card">\n  <span class="badge">LEVEL 01 • INTERAKTIF</span>\n  <h3>Halo Talenta Digital!</h3>\n  <p>Ubah teks ini di editor kiri atau tekan tombol di bawah.</p>\n  <button id="btn">Skor: <strong id="val">0</strong></button>\n</div>',
+                css: 'body { font-family: system-ui, sans-serif; padding: 20px; background: #f8fafc; margin: 0; }\n.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; }\n.badge { font-size: 10px; font-weight: 700; color: #2563eb; letter-spacing: .06em; }\nh3 { margin: 8px 0 6px; font-size: 16px; color: #0f172a; }\np { margin: 0 0 14px; font-size: 12.5px; color: #475569; line-height: 1.5; }\nbutton { background: #0f172a; color: #fff; border: 0; padding: 8px 14px; border-radius: 8px; font-size: 12px; cursor: pointer; }\nbutton:hover { background: #2563eb; }',
+                js: 'let skor = 0;\nconst btn = document.getElementById("btn");\nconst val = document.getElementById("val");\nbtn.addEventListener("click", () => {\n  skor += 10;\n  val.textContent = skor + " XP";\n});'
+            },
+            profile: {
+                html: '<div class="profile">\n  <div class="avatar">VK</div>\n  <div>\n    <h3>Siswa RPL SMK</h3>\n    <p>Front-End & AI Explorer</p>\n  </div>\n  <span class="status">Aktif</span>\n</div>',
+                css: 'body { font-family: system-ui, sans-serif; padding: 20px; background: #f8fafc; margin: 0; }\n.profile { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e2e8f0; padding: 14px; border-radius: 14px; }\n.avatar { width: 40px; height: 40px; border-radius: 10px; background: #0f172a; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }\nh3 { margin: 0; font-size: 14px; color: #0f172a; }\np { margin: 2px 0 0; font-size: 12px; color: #64748b; }\n.status { margin-left: auto; font-size: 11px; font-weight: 600; color: #047857; background: #ecfdf5; padding: 4px 8px; border-radius: 99px; }',
+                js: '// Coba ubah teks nama atau warna .avatar di tab HTML/CSS!'
+            },
+            grid: {
+                html: '<div class="grid">\n  <div class="box">HTML5</div>\n  <div class="box">CSS Grid</div>\n  <div class="box">JS DOM</div>\n  <div class="box">AI Lab</div>\n</div>',
+                css: 'body { font-family: system-ui, sans-serif; padding: 20px; background: #f8fafc; margin: 0; }\n.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }\n.box { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; text-align: center; font-weight: 700; font-size: 12.5px; color: #0f172a; transition: transform .2s, border-color .2s; }\n.box:hover { transform: translateY(-2px); border-color: #2563eb; color: #2563eb; }',
+                js: '// Ubah grid-template-columns menjadi repeat(3, 1fr) di tab style.css!'
+            }
+        };
+
+        const editor = document.getElementById('hero-code-input');
+        const frame = document.getElementById('hero-live-frame');
+        const presetSelect = document.getElementById('hero-preset-select');
+        const resetBtn = document.getElementById('hero-reset-btn');
+        const renderMsEl = document.getElementById('hero-render-ms');
+        const tabsContainer = document.getElementById('hero-sandbox-tabs');
+        const indicator = document.getElementById('hero-tab-indicator');
+        const tabButtons = document.querySelectorAll('.hero-tab-btn');
+
+        if (!editor || !frame) return;
+
+        let activePreset = 'counter';
+        let activeTab = 'html';
+        let state = Object.assign({}, PRESETS[activePreset]);
+
+        function moveIndicator(btn) {
+            if (!btn || !indicator || !tabsContainer) return;
+            const cRect = tabsContainer.getBoundingClientRect();
+            const bRect = btn.getBoundingClientRect();
+            indicator.style.width = bRect.width + 'px';
+            indicator.style.transform = 'translateX(' + (bRect.left - cRect.left) + 'px)';
+        }
+
+        function setTab(tabName) {
+            activeTab = tabName;
+            editor.value = state[activeTab] || '';
+            tabButtons.forEach(function (btn) {
+                const isActive = btn.getAttribute('data-tab') === tabName;
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('font-medium', isActive);
+                btn.classList.toggle('text-slate-400', !isActive);
+                if (isActive) moveIndicator(btn);
+            });
+        }
+
+        function renderPreview() {
+            const t0 = performance.now();
+            const doc = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>' +
+                (state.css || '') +
+                '</style></head><body>' +
+                (state.html || '') +
+                '<script>try{' + (state.js || '') + '}catch(e){}<\/script></body></html>';
+            frame.srcdoc = doc;
+            const elapsed = Math.max(1, Math.round(performance.now() - t0));
+            if (renderMsEl) renderMsEl.textContent = elapsed + ' ms';
+        }
+
+        let debounceTimer = null;
+        editor.addEventListener('input', function () {
+            state[activeTab] = editor.value;
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(renderPreview, 140);
+        });
+
+        tabButtons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                setTab(btn.getAttribute('data-tab'));
+            });
+        });
+
+        if (presetSelect) {
+            presetSelect.addEventListener('change', function () {
+                activePreset = presetSelect.value;
+                state = Object.assign({}, PRESETS[activePreset]);
+                setTab(activeTab);
+                renderPreview();
+            });
+        }
+
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+                state = Object.assign({}, PRESETS[activePreset]);
+                setTab(activeTab);
+                renderPreview();
+            });
+        }
+
+        window.addEventListener('resize', function () {
+            const activeBtn = document.querySelector('.hero-tab-btn[data-tab="' + activeTab + '"]');
+            moveIndicator(activeBtn);
+        });
+
+        setTab('html');
+        renderPreview();
+    })();
+</script>
+@endpush

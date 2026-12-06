@@ -31,12 +31,24 @@ class PublicController extends Controller
         $totalArticles = Schema::hasTable('articles') ? DB::table('articles')->where('status', 'published')->count() : 0;
         
         $latestArticles = collect();
+        $featuredArticle = null;
         if (Schema::hasTable('articles')) {
-            $latestArticles = Article::published()
+            $candidates = Article::published()
                 ->orderBy('is_featured', 'desc')
                 ->orderBy('published_at', 'desc')
-                ->limit(7)
+                ->limit(16)
                 ->get();
+
+            // Prioritaskan artikel mendalam (>= 450 kata) untuk slot sorotan utama agar tidak didominasi pos singkat
+            $featuredArticle = $candidates->first(function ($art) {
+                return str_word_count(strip_tags((string) ($art->content ?? ''))) >= 450;
+            }) ?? $candidates->first();
+
+            if ($featuredArticle) {
+                $latestArticles = collect([$featuredArticle])
+                    ->merge($candidates->reject(fn ($art) => $art->id === $featuredArticle->id)->take(6))
+                    ->values();
+            }
         }
 
         return view('welcome', compact('settings', 'totalSubmissions', 'totalStudents', 'totalArticles', 'latestArticles'));
@@ -607,9 +619,19 @@ class PublicController extends Controller
         }
 
         // Artikel Sorotan / Featured Hero (Hanya tampil di halaman 1 tanpa filter pencarian)
+        // Prioritaskan artikel mendalam (>= 450 kata) agar sorotan utama selalu bernilai editorial tinggi
         $featuredArticle = null;
         if (!$searchQuery && (!$activeCategory || $activeCategory === 'all') && $request->query('page', 1) == 1) {
-            $featuredArticle = Article::published()->featured()->latest('published_at')->first();
+            $featuredCandidates = Article::published()
+                ->orderBy('is_featured', 'desc')
+                ->orderBy('published_at', 'desc')
+                ->limit(12)
+                ->get();
+
+            $featuredArticle = $featuredCandidates->first(function ($art) {
+                return str_word_count(strip_tags((string) ($art->content ?? ''))) >= 450;
+            }) ?? $featuredCandidates->first();
+
             if ($featuredArticle) {
                 $query->where('id', '!=', $featuredArticle->id);
             }
