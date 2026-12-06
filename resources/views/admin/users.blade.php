@@ -44,14 +44,20 @@
 
 <!-- Tabel Pengguna -->
 <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
-    <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+    <div class="p-6 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
         <div>
             <h3 class="text-base font-extrabold text-slate-900">Daftar Akun Terdaftar</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Kelola kredensial, peran akses, serta progres level & XP siswa</p>
+            <p class="text-xs text-slate-500 mt-0.5">Kelola kredensial, peran akses, serta progres level &amp; XP siswa</p>
         </div>
-        <span class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl" id="total-users-badge">
-            Total: {{ count($users) }} Akun
-        </span>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+            <a href="{{ route('admin.users') }}" class="px-3 py-1.5 rounded-lg font-bold transition {{ empty($roleFilter) ? 'bg-slate-950 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Semua ({{ $roleCounts['all'] ?? count($users) }})</a>
+            <a href="{{ route('admin.users', ['role' => 3]) }}" class="px-3 py-1.5 rounded-lg font-bold transition {{ (string)($roleFilter ?? '') === '3' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Siswa ({{ $roleCounts['3'] ?? 0 }})</a>
+            <a href="{{ route('admin.users', ['role' => 2]) }}" class="px-3 py-1.5 rounded-lg font-bold transition {{ (string)($roleFilter ?? '') === '2' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Guru ({{ $roleCounts['2'] ?? 0 }})</a>
+            <a href="{{ route('admin.users', ['role' => 1]) }}" class="px-3 py-1.5 rounded-lg font-bold transition {{ (string)($roleFilter ?? '') === '1' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Admin ({{ $roleCounts['1'] ?? 0 }})</a>
+            <span class="font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg" id="total-users-badge">
+                Tampil: {{ count($users) }} Akun
+            </span>
+        </div>
     </div>
 
     <div class="overflow-x-auto">

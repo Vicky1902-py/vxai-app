@@ -7,19 +7,52 @@
 <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
     <div class="p-6 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
         <div>
-            <h3 class="text-base font-extrabold text-slate-900">Daftar Submisi Koding Siswa & Pengunjung</h3>
+            <h3 class="text-base font-extrabold text-slate-900">Daftar Submisi Koding Siswa &amp; Pengunjung</h3>
             <p class="text-xs text-slate-500 mt-0.5">Tinjau kode dari siswa dan pengunjung publik, uji live secara berdampingan, dan berikan evaluasi nilai serta catatan</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.submissions.export') }}" class="text-xs font-bold text-emerald-700 hover:text-white bg-emerald-50 hover:bg-emerald-600 px-3.5 py-1.5 rounded-xl border border-emerald-200 hover:border-emerald-600 transition flex items-center gap-1.5 shadow-sm">
+                <span>Ekspor CSV Nilai</span>
+            </a>
             <span class="text-xs font-bold text-slate-600 bg-slate-100 px-3.5 py-1.5 rounded-xl border border-slate-200">
-                Total: {{ count($submissions) }} Tugas
+                Total: {{ $stats['all'] ?? $submissions->total() }} Tugas
             </span>
-            @if(count($submissions) > 0)
+            @if(($stats['all'] ?? count($submissions)) > 0)
                 <button type="button" onclick="bukaModalHapusSemua()" class="text-xs font-bold text-rose-600 hover:text-white bg-rose-50 hover:bg-rose-600 px-3 py-1.5 rounded-xl border border-rose-200 hover:border-rose-600 transition flex items-center gap-1.5 shadow-sm active:scale-95" title="Hapus semua submisi & reset level siswa">
-                    <span>🗑️</span> <span>Reset Semua</span>
+                    <span>Reset Semua</span>
                 </button>
             @endif
         </div>
+    </div>
+
+    <!-- Filter Status & Pencarian -->
+    <div class="p-4 sm:px-6 bg-slate-50/70 border-b border-slate-100 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <a href="{{ route('admin.submissions') }}" class="px-3 py-1.5 rounded-lg font-bold transition {{ ($statusFilter ?? 'all') === 'all' ? 'bg-slate-950 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100' }}">
+                Semua ({{ $stats['all'] ?? 0 }})
+            </a>
+            <a href="{{ route('admin.submissions', ['status' => 'ungraded']) }}" class="px-3 py-1.5 rounded-lg font-bold transition {{ ($statusFilter ?? '') === 'ungraded' ? 'bg-amber-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100' }}">
+                Belum Dinilai ({{ $stats['ungraded'] ?? 0 }})
+            </a>
+            <a href="{{ route('admin.submissions', ['status' => 'graded']) }}" class="px-3 py-1.5 rounded-lg font-bold transition {{ ($statusFilter ?? '') === 'graded' ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100' }}">
+                Sudah Dinilai ({{ $stats['graded'] ?? 0 }})
+            </a>
+            <a href="{{ route('admin.submissions', ['status' => 'siswa']) }}" class="px-3 py-1.5 rounded-lg font-bold transition {{ ($statusFilter ?? '') === 'siswa' ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100' }}">
+                Siswa ({{ $stats['siswa'] ?? 0 }})
+            </a>
+            <a href="{{ route('admin.submissions', ['status' => 'tamu']) }}" class="px-3 py-1.5 rounded-lg font-bold transition {{ ($statusFilter ?? '') === 'tamu' ? 'bg-slate-700 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100' }}">
+                Tamu ({{ $stats['tamu'] ?? 0 }})
+            </a>
+        </div>
+
+        <form method="GET" action="{{ route('admin.submissions') }}" class="flex items-center gap-2 w-full lg:w-72">
+            @if(!empty($statusFilter) && $statusFilter !== 'all')
+                <input type="hidden" name="status" value="{{ $statusFilter }}">
+            @endif
+            <input type="text" name="q" value="{{ $searchQuery ?? '' }}" placeholder="Cari nama atau tantangan..."
+                   class="w-full px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-950 text-white text-xs font-semibold">Cari</button>
+        </form>
     </div>
 
     <div class="overflow-x-auto">
@@ -140,6 +173,12 @@
             </tbody>
         </table>
     </div>
+
+    @if(method_exists($submissions, 'hasPages') && $submissions->hasPages())
+        <div class="p-4 border-t border-slate-100">
+            {{ $submissions->links() }}
+        </div>
+    @endif
 </div>
 
 <!-- ======================================================== -->

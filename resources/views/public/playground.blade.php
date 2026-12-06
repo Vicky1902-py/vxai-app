@@ -120,6 +120,12 @@
             <button onclick="openHintModal()" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 px-3 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-bold flex items-center gap-1.5 transition active:scale-95">
                 <span>💡</span> <span class="hidden md:inline">Kamus Kode</span>
             </button>
+
+            <!-- Tombol Unduh HTML Lengkap -->
+            <button type="button" onclick="downloadProjectHtml()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-bold flex items-center gap-1.5 transition active:scale-95" title="Unduh proyek menjadi file HTML tunggal">
+                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                <span class="hidden xl:inline">Unduh HTML</span>
+            </button>
             
             <!-- Tombol Kirim / Uji Kode -->
             <button id="btn-submit" onclick="kirimKode()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-bold shadow-md shadow-emerald-600/20 active:scale-95 transition flex items-center gap-1.5">
@@ -1668,9 +1674,41 @@
         }
 
         // ========================================================
-        // LOAD DARI URL PARAMETER (INTEGRASI DENGAN PANDUAN)
+        // EKSPOR PROYEK MENJADI FILE HTML TUNGGAL
+        // ========================================================
+        function downloadProjectHtml() {
+            const title = activeChallenge ? activeChallenge.title : 'Proyek VxAI Coding Lab';
+            const htmlVal = htmlEditor.getValue();
+            const cssVal = cssEditor.getValue();
+            const jsVal = jsEditor.getValue();
+            const bundle = '<!DOCTYPE html>\n<html lang="id">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>' + title.replace(/</g, '&lt;') + '</title>\n  <style>\n' + cssVal + '\n  </style>\n</head>\n<body>\n' + htmlVal + '\n  <script>\n' + jsVal + '\n  <\/script>\n</body>\n</html>\n';
+            const blob = new Blob([bundle], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const slugName = (activeChallenge ? activeChallenge.id : 'proyek-vxai').replace(/[^a-z0-9_-]/gi, '-').toLowerCase();
+            a.href = url;
+            a.download = slugName + '.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('File HTML berhasil diunduh ke perangkat Anda!', 'success');
+        }
+
+        const starterResourceData = @json($starterResource ?? null);
+
+        // ========================================================
+        // LOAD DARI URL PARAMETER (INTEGRASI DENGAN PANDUAN & UNDUHAN)
         // ========================================================
         window.addEventListener('DOMContentLoaded', () => {
+            if (starterResourceData) {
+                htmlEditor.setValue(starterResourceData.html || '');
+                cssEditor.setValue(starterResourceData.css || '');
+                jsEditor.setValue(starterResourceData.js || '');
+                updatePreview();
+                showToast('Starter source code "' + starterResourceData.title + '" dimuat!', 'success');
+                return;
+            }
             const params = new URLSearchParams(window.location.search);
             if (params.get('load') === 'custom') {
                 const customHtml = sessionStorage.getItem('vxai_load_html');

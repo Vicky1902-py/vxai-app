@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Models\ContactMessage;
+use App\Models\DownloadResource;
 use App\Models\PlaygroundChallenge;
+use App\Services\DownloadResourceService;
 use App\Services\PlaygroundChallengeService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
@@ -170,6 +173,9 @@ class AdminController extends Controller
             if (Schema::hasTable('playground_challenges')) {
                 PlaygroundChallengeService::syncDefaultChallenges();
             }
+
+            // 8. Tabel download_resources & contact_messages
+            DownloadResourceService::syncDefaultResources();
         } catch (\Throwable $e) {
             // Tangkap dan abaikan agar request web tidak pernah error fatal
         }
@@ -186,6 +192,9 @@ class AdminController extends Controller
         $totalSubmissions = Schema::hasTable('coding_submissions') ? DB::table('coding_submissions')->count() : 0;
         $totalArticles = Schema::hasTable('articles') ? DB::table('articles')->count() : 0;
         $totalChallenges = Schema::hasTable('playground_challenges') ? DB::table('playground_challenges')->count() : 0;
+        $totalDownloadItems = Schema::hasTable('download_resources') ? DB::table('download_resources')->count() : 0;
+        $totalDownloads = Schema::hasTable('download_resources') ? (int) DB::table('download_resources')->sum('downloads_count') : 0;
+        $unreadMessages = Schema::hasTable('contact_messages') ? DB::table('contact_messages')->where('status', 'unread')->count() : 0;
 
         // 1. Metrik Trafik Pengunjung Real-Time
         $todayVisits = 0;
@@ -229,6 +238,29 @@ class AdminController extends Controller
             $deviceDesktop = DB::table('visitor_traffic')->where('device', 'Desktop')->count();
             $deviceMobile = DB::table('visitor_traffic')->where('device', 'Mobile')->count();
             $deviceTablet = DB::table('visitor_traffic')->where('device', 'Tablet')->count();
+        }
+
+        // Tren Kunjungan Harian 7 Hari Terakhir
+        $dailyTraffic7Days = [];
+        $rawDailyCounts = [];
+        if (Schema::hasTable('visitor_traffic')) {
+            $rawRows = DB::table('visitor_traffic')
+                ->select(DB::raw('DATE(visited_at) as visit_date'), DB::raw('COUNT(*) as total'))
+                ->where('visited_at', '>=', now()->subDays(6)->startOfDay())
+                ->groupBy(DB::raw('DATE(visited_at)'))
+                ->get();
+            foreach ($rawRows as $r) {
+                $rawDailyCounts[$r->visit_date] = (int) $r->total;
+            }
+        }
+        for ($i = 6; $i >= 0; $i--) {
+            $dt = now()->subDays($i);
+            $key = $dt->toDateString();
+            $dailyTraffic7Days[] = [
+                'date' => $dt->format('d/m'),
+                'label' => $dt->format('D'),
+                'total' => $rawDailyCounts[$key] ?? 0,
+            ];
         }
 
         // 2. Metrik Berita & Tayangan Pembaca Riil (Tanpa Data Dummy)
@@ -306,6 +338,7 @@ class AdminController extends Controller
 
         return view('admin.dashboard', compact(
             'totalSiswa', 'totalGuru', 'totalSubmissions', 'totalArticles', 'totalChallenges', 'settings',
+            'totalDownloadItems', 'totalDownloads', 'unreadMessages', 'dailyTraffic7Days',
             'todayVisits', 'weeklyVisits', 'totalVisits', 'onlineVisitors', 'recentTraffic',
             'topPages', 'deviceDesktop', 'deviceMobile', 'deviceTablet',
             'totalArticleViews', 'topArticles',
@@ -371,6 +404,8 @@ class AdminController extends Controller
 
         $totalArticleViews = Schema::hasTable('articles') ? DB::table('articles')->sum('views_count') : 0;
         $totalSubmissions = Schema::hasTable('coding_submissions') ? DB::table('coding_submissions')->count() : 0;
+        $unreadMessages = Schema::hasTable('contact_messages') ? DB::table('contact_messages')->where('status', 'unread')->count() : 0;
+        $totalDownloads = Schema::hasTable('download_resources') ? (int) DB::table('download_resources')->sum('downloads_count') : 0;
 
         return response()->json([
             'online_visitors' => $onlineVisitors,
@@ -378,9 +413,22 @@ class AdminController extends Controller
             'total_visits' => $totalVisits,
             'total_article_views' => $totalArticleViews,
             'total_submissions' => $totalSubmissions,
+            'unread_messages' => $unreadMessages,
+            'total_downloads' => $totalDownloads,
             'recent_traffic' => $recentTraffic,
             'timestamp' => now()->format('H:i:s'),
         ]);
+    }
+
+    // Bersihkan Cache Konfigurasi, Rute, dan View Laravel
+    public function clearCache()
+    {
+        try {
+            Artisan::call('optimize:clear');
+            return redirect()->back()->with('success', 'Cache aplikasi, view, konfigurasi, dan rute berhasil dibersihkan!');
+        } catch (\Throwable $e) {
+            return redirect()->back()->withErrors(['error' => 'Gagal membersihkan cache: ' . $e->getMessage()]);
+        }
     }
 
     // Reset Views Artikel ke 0 agar murni menghitung pembaca asli secara real-time
@@ -392,13 +440,21 @@ class AdminController extends Controller
         return redirect()->back()->with('success', 'Semua counter views artikel berhasil di-reset ke 0! Mulai sekarang seluruh tayangan adalah 100% murni pengunjung real-time.');
     }
 
-    // Manajemen Pengguna (Daftar User)
-    public function users()
+    // Manajemen Pengguna (Daftar User + Filter Role)
+    public function users(Request $request)
     {
         $this->ensureTablesExist();
         
         $users = collect();
+        $roleFilter = $request->query('role');
+        $roleCounts = ['all' => 0, '1' => 0, '2' => 0, '3' => 0];
+
         if (Schema::hasTable('users')) {
+            $roleCounts['all'] = DB::table('users')->count();
+            $roleCounts['1'] = DB::table('users')->where('role_id', 1)->count();
+            $roleCounts['2'] = DB::table('users')->where('role_id', 2)->count();
+            $roleCounts['3'] = DB::table('users')->where('role_id', 3)->count();
+
             $query = DB::table('users');
             if (Schema::hasTable('roles')) {
                 $query->leftJoin('roles', 'users.role_id', '=', 'roles.id')
@@ -406,12 +462,15 @@ class AdminController extends Controller
             } else {
                 $query->select('users.*', DB::raw('"User" as role_name'));
             }
+            if (in_array((string) $roleFilter, ['1', '2', '3'], true)) {
+                $query->where('users.role_id', (int) $roleFilter);
+            }
             $users = $query->orderBy('users.created_at', 'desc')->get();
         }
             
         $settings = $this->getSettings();
         
-        return view('admin.users', compact('users', 'settings'));
+        return view('admin.users', compact('users', 'settings', 'roleFilter', 'roleCounts'));
     }
     
     // Formulir Tambah Pengguna Baru
@@ -625,14 +684,28 @@ class AdminController extends Controller
         return redirect()->back()->with('success', "{$count} Data Siswa berhasil diimpor!");
     }
 
-    // Monitoring Hasil Koding Siswa & Pengunjung
-    public function submissions()
+    // Monitoring Hasil Koding Siswa & Pengunjung (Dengan Filter & Pagination)
+    public function submissions(Request $request)
     {
         $this->ensureTablesExist();
 
+        $statusFilter = $request->query('status', 'all');
+        $searchQuery = trim((string) $request->query('q', ''));
+        $stats = ['all' => 0, 'ungraded' => 0, 'graded' => 0, 'siswa' => 0, 'tamu' => 0];
         $submissions = collect();
+
         if (Schema::hasTable('coding_submissions')) {
-            $submissions = DB::table('coding_submissions')
+            $stats['all'] = DB::table('coding_submissions')->count();
+            $stats['graded'] = DB::table('coding_submissions')->where(function ($q) {
+                $q->where('score', '>', 0)->orWhereNotNull('feedback');
+            })->count();
+            $stats['ungraded'] = max(0, $stats['all'] - $stats['graded']);
+            $stats['siswa'] = DB::table('coding_submissions')->whereNotNull('user_id')->where(function ($q) {
+                $q->whereNull('guest_name')->orWhere('guest_name', 'not like', '%[Tamu%');
+            })->count();
+            $stats['tamu'] = max(0, $stats['all'] - $stats['siswa']);
+
+            $query = DB::table('coding_submissions')
                 ->leftJoin('users', 'coding_submissions.user_id', '=', 'users.id')
                 ->select(
                     'coding_submissions.*',
@@ -649,13 +722,80 @@ class AdminController extends Controller
                     END as student_email'),
                     'users.xp as student_xp',
                     'users.level as student_level'
+                );
+
+            if ($statusFilter === 'ungraded') {
+                $query->where(function ($q) {
+                    $q->where('coding_submissions.score', '<=', 0)->orWhereNull('coding_submissions.score');
+                })->whereNull('coding_submissions.feedback');
+            } elseif ($statusFilter === 'graded') {
+                $query->where(function ($q) {
+                    $q->where('coding_submissions.score', '>', 0)->orWhereNotNull('coding_submissions.feedback');
+                });
+            } elseif ($statusFilter === 'siswa') {
+                $query->whereNotNull('coding_submissions.user_id')->where(function ($q) {
+                    $q->whereNull('coding_submissions.guest_name')->orWhere('coding_submissions.guest_name', 'not like', '%[Tamu%');
+                });
+            } elseif ($statusFilter === 'tamu') {
+                $query->where(function ($q) {
+                    $q->whereNull('coding_submissions.user_id')->orWhere('coding_submissions.guest_name', 'like', '%[Tamu%');
+                });
+            }
+
+            if ($searchQuery !== '') {
+                $query->where(function ($q) use ($searchQuery) {
+                    $q->where('users.name', 'like', "%{$searchQuery}%")
+                      ->orWhere('coding_submissions.guest_name', 'like', "%{$searchQuery}%")
+                      ->orWhere('coding_submissions.challenge_title', 'like', "%{$searchQuery}%");
+                });
+            }
+
+            $submissions = $query->orderBy('coding_submissions.created_at', 'desc')->paginate(20)->withQueryString();
+        }
+            
+        $settings = $this->getSettings();
+        return view('admin.submissions', compact('submissions', 'settings', 'statusFilter', 'searchQuery', 'stats'));
+    }
+
+    // Ekspor Rekap Nilai Submisi ke CSV
+    public function exportSubmissions()
+    {
+        $this->ensureTablesExist();
+        $rows = collect();
+        if (Schema::hasTable('coding_submissions')) {
+            $rows = DB::table('coding_submissions')
+                ->leftJoin('users', 'coding_submissions.user_id', '=', 'users.id')
+                ->select(
+                    'coding_submissions.id',
+                    DB::raw('COALESCE(users.name, coding_submissions.guest_name, "Tamu") as student_name'),
+                    DB::raw('COALESCE(users.email, "Tamu") as student_email'),
+                    'coding_submissions.challenge_title',
+                    'coding_submissions.score',
+                    'coding_submissions.feedback',
+                    'coding_submissions.created_at'
                 )
                 ->orderBy('coding_submissions.created_at', 'desc')
                 ->get();
         }
-            
-        $settings = $this->getSettings();
-        return view('admin.submissions', compact('submissions', 'settings'));
+
+        $filename = 'rekap-submisi-vxai-' . now()->format('Ymd-His') . '.csv';
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['ID', 'Nama Pengirim', 'Email / Identitas', 'Tantangan', 'Nilai', 'Catatan Guru', 'Waktu Kirim']);
+            foreach ($rows as $r) {
+                fputcsv($out, [
+                    $r->id,
+                    $r->student_name,
+                    $r->student_email,
+                    $r->challenge_title ?? 'Latihan Koding',
+                    $r->score ?? 0,
+                    $r->feedback ?? '',
+                    $r->created_at,
+                ]);
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     // Beri Nilai dan Catatan untuk Hasil Koding
@@ -1227,5 +1367,244 @@ class AdminController extends Controller
         }
 
         return '/uploads/articles/' . $filename;
+    }
+
+    // ========================================================
+    // MANAJEMEN PUSAT UNDUHAN (APLIKASI, SOURCE CODE, E-BOOK)
+    // ========================================================
+
+    public function downloads(Request $request)
+    {
+        $this->ensureTablesExist();
+        $query = DownloadResource::query();
+        if ($request->filled('kategori') && $request->kategori !== 'all') {
+            $query->where('category', $request->kategori);
+        }
+        if ($request->filled('q')) {
+            $query->where('title', 'like', '%' . $request->q . '%');
+        }
+        $resources = $query->orderByDesc('is_featured')->orderByDesc('created_at')->paginate(15)->withQueryString();
+        $settings = $this->getSettings();
+
+        return view('admin.downloads.index', compact('resources', 'settings'));
+    }
+
+    public function createDownload()
+    {
+        $this->ensureTablesExist();
+        $resource = new DownloadResource();
+        $settings = $this->getSettings();
+
+        return view('admin.downloads.form', compact('resource', 'settings'));
+    }
+
+    public function storeDownload(Request $request)
+    {
+        $this->ensureTablesExist();
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'category' => 'required|in:app,source_code,ebook,template',
+            'version' => 'nullable|string|max:40',
+            'file_size' => 'nullable|string|max:40',
+            'resource_file' => 'nullable|file|mimes:zip,pdf,html,htm,txt,rar,7z|max:51200',
+            'external_url' => 'nullable|string|max:1000',
+            'demo_url' => 'nullable|string|max:1000',
+            'thumbnail_url' => 'nullable|string|max:1000',
+            'thumbnail_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+            'extract_password' => 'nullable|string|max:100',
+            'summary' => 'nullable|string|max:1000',
+            'description' => 'nullable|string',
+            'playground_html' => 'nullable|string',
+            'playground_css' => 'nullable|string',
+            'playground_js' => 'nullable|string',
+            'status' => 'required|in:published,draft',
+        ]);
+
+        $slug = Str::slug($request->title) ?: ('resource-' . time());
+        $origSlug = $slug;
+        $i = 1;
+        while (DownloadResource::where('slug', $slug)->exists()) {
+            $slug = $origSlug . '-' . $i++;
+        }
+
+        $filePath = null;
+        $fileSize = trim((string) $request->file_size);
+        if ($request->hasFile('resource_file')) {
+            $uploaded = $request->file('resource_file');
+            $bytes = $uploaded->getSize();
+            if ($fileSize === '' && $bytes > 0) {
+                $fileSize = $bytes >= 1048576
+                    ? number_format($bytes / 1048576, 1) . ' MB'
+                    : max(1, (int) round($bytes / 1024)) . ' KB';
+            }
+            $dlDir = public_path('downloads');
+            if (!file_exists($dlDir)) {
+                @mkdir($dlDir, 0755, true);
+            }
+            $ext = strtolower($uploaded->getClientOriginalExtension() ?: 'zip');
+            $filename = $slug . '-' . time() . '.' . $ext;
+            $uploaded->move($dlDir, $filename);
+            $filePath = '/downloads/' . $filename;
+        }
+
+        $thumbUrl = $request->thumbnail_url;
+        if ($request->hasFile('thumbnail_file')) {
+            $thumbUrl = $this->processUploadedThumbnail($request->file('thumbnail_file'));
+        }
+
+        DownloadResource::create([
+            'title' => $request->title,
+            'slug' => $slug,
+            'category' => $request->category,
+            'version' => $request->version ?: 'v1.0',
+            'file_size' => $fileSize ?: null,
+            'file_path' => $filePath,
+            'external_url' => $request->external_url ?: null,
+            'demo_url' => $request->demo_url ?: null,
+            'thumbnail_url' => $thumbUrl ?: null,
+            'extract_password' => $request->extract_password ?: null,
+            'summary' => $request->summary ?: Str::limit(strip_tags((string) $request->description), 160),
+            'description' => $request->description,
+            'playground_html' => $request->playground_html,
+            'playground_css' => $request->playground_css,
+            'playground_js' => $request->playground_js,
+            'is_featured' => $request->boolean('is_featured'),
+            'status' => $request->status,
+        ]);
+
+        return redirect()->route('admin.downloads')->with('success', 'Item Pusat Unduhan berhasil ditambahkan!');
+    }
+
+    public function editDownload($id)
+    {
+        $this->ensureTablesExist();
+        $resource = DownloadResource::findOrFail($id);
+        $settings = $this->getSettings();
+
+        return view('admin.downloads.form', compact('resource', 'settings'));
+    }
+
+    public function updateDownload(Request $request, $id)
+    {
+        $this->ensureTablesExist();
+        $resource = DownloadResource::findOrFail($id);
+
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'category' => 'required|in:app,source_code,ebook,template',
+            'version' => 'nullable|string|max:40',
+            'file_size' => 'nullable|string|max:40',
+            'resource_file' => 'nullable|file|mimes:zip,pdf,html,htm,txt,rar,7z|max:51200',
+            'external_url' => 'nullable|string|max:1000',
+            'demo_url' => 'nullable|string|max:1000',
+            'thumbnail_url' => 'nullable|string|max:1000',
+            'thumbnail_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+            'extract_password' => 'nullable|string|max:100',
+            'summary' => 'nullable|string|max:1000',
+            'description' => 'nullable|string',
+            'playground_html' => 'nullable|string',
+            'playground_css' => 'nullable|string',
+            'playground_js' => 'nullable|string',
+            'status' => 'required|in:published,draft',
+        ]);
+
+        $fileSize = trim((string) $request->file_size);
+        if ($request->hasFile('resource_file')) {
+            $uploaded = $request->file('resource_file');
+            $bytes = $uploaded->getSize();
+            if ($fileSize === '' && $bytes > 0) {
+                $fileSize = $bytes >= 1048576
+                    ? number_format($bytes / 1048576, 1) . ' MB'
+                    : max(1, (int) round($bytes / 1024)) . ' KB';
+            }
+            $dlDir = public_path('downloads');
+            if (!file_exists($dlDir)) {
+                @mkdir($dlDir, 0755, true);
+            }
+            $ext = strtolower($uploaded->getClientOriginalExtension() ?: 'zip');
+            $filename = $resource->slug . '-' . time() . '.' . $ext;
+            $uploaded->move($dlDir, $filename);
+            $resource->file_path = '/downloads/' . $filename;
+        }
+
+        if ($request->hasFile('thumbnail_file')) {
+            $resource->thumbnail_url = $this->processUploadedThumbnail($request->file('thumbnail_file'));
+        } elseif ($request->filled('thumbnail_url')) {
+            $resource->thumbnail_url = $request->thumbnail_url;
+        }
+
+        $resource->title = $request->title;
+        $resource->category = $request->category;
+        $resource->version = $request->version ?: 'v1.0';
+        $resource->file_size = $fileSize ?: $resource->file_size;
+        $resource->external_url = $request->external_url ?: null;
+        $resource->demo_url = $request->demo_url ?: null;
+        $resource->extract_password = $request->extract_password ?: null;
+        $resource->summary = $request->summary ?: Str::limit(strip_tags((string) $request->description), 160);
+        $resource->description = $request->description;
+        $resource->playground_html = $request->playground_html;
+        $resource->playground_css = $request->playground_css;
+        $resource->playground_js = $request->playground_js;
+        $resource->is_featured = $request->boolean('is_featured');
+        $resource->status = $request->status;
+        $resource->save();
+
+        return redirect()->route('admin.downloads')->with('success', 'Item Pusat Unduhan berhasil diperbarui!');
+    }
+
+    public function deleteDownload($id)
+    {
+        $this->ensureTablesExist();
+        $resource = DownloadResource::findOrFail($id);
+        $resource->delete();
+
+        return redirect()->route('admin.downloads')->with('success', 'Item unduhan berhasil dihapus!');
+    }
+
+    // ========================================================
+    // KOTAK MASUK PESAN KONTAK PENGUNJUNG
+    // ========================================================
+
+    public function messages(Request $request)
+    {
+        $this->ensureTablesExist();
+        $statusFilter = $request->query('status', 'all');
+        $query = ContactMessage::query();
+        if (in_array($statusFilter, ['unread', 'read', 'replied'], true)) {
+            $query->where('status', $statusFilter);
+        }
+
+        $messages = $query->orderByRaw("CASE WHEN status = 'unread' THEN 0 ELSE 1 END")->orderByDesc('created_at')->paginate(15)->withQueryString();
+        $counts = [
+            'all' => ContactMessage::count(),
+            'unread' => ContactMessage::where('status', 'unread')->count(),
+            'replied' => ContactMessage::where('status', 'replied')->count(),
+        ];
+        $settings = $this->getSettings();
+
+        return view('admin.messages.index', compact('messages', 'counts', 'statusFilter', 'settings'));
+    }
+
+    public function updateMessageStatus(Request $request, $id)
+    {
+        $this->ensureTablesExist();
+        $msg = ContactMessage::findOrFail($id);
+        $request->validate(['status' => 'required|in:unread,read,replied']);
+        $msg->status = $request->status;
+        if ($request->filled('admin_notes')) {
+            $msg->admin_notes = $request->admin_notes;
+        }
+        $msg->save();
+
+        return redirect()->back()->with('success', 'Status pesan berhasil diperbarui.');
+    }
+
+    public function deleteMessage($id)
+    {
+        $this->ensureTablesExist();
+        $msg = ContactMessage::findOrFail($id);
+        $msg->delete();
+
+        return redirect()->back()->with('success', 'Pesan kontak berhasil dihapus.');
     }
 }

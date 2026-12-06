@@ -134,49 +134,80 @@
             <div class="px-3 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider sidebar-header-section">Menu Utama</div>
             <div class="hidden sidebar-divider-collapsed border-t border-slate-800/80 my-2"></div>
 
+            @php
+                $navUnreadCount = \Illuminate\Support\Facades\Schema::hasTable('contact_messages')
+                    ? \Illuminate\Support\Facades\DB::table('contact_messages')->where('status', 'unread')->count()
+                    : 0;
+            @endphp
+
             <!-- Dashboard -->
-            <a href="{{ route('admin.dashboard') }}" aria-label="Dashboard & Trafik" data-tooltip="Dashboard & Trafik" class="{{ request()->is('admin') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center gap-3 px-3.5 py-3 rounded-xl transition duration-150 sidebar-link">
-                <span class="text-base shrink-0">📊</span> <span class="sidebar-text truncate">Dashboard & Trafik</span>
+            <a href="{{ route('admin.dashboard') }}" aria-label="Dashboard & Trafik" data-tooltip="Dashboard & Trafik" class="{{ request()->is('admin') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-150 sidebar-link">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>
+                <span class="sidebar-text truncate">Dashboard &amp; Trafik</span>
             </a>
 
             <!-- Submisi Koding -->
-            <a href="{{ route('admin.submissions') }}" aria-label="Hasil Koding Siswa" data-tooltip="Hasil Koding Siswa" class="{{ request()->is('admin/submissions*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center gap-3 px-3.5 py-3 rounded-xl transition duration-150 sidebar-link">
-                <span class="text-base shrink-0">💻</span> <span class="sidebar-text truncate">Hasil Koding Siswa</span>
+            <a href="{{ route('admin.submissions') }}" aria-label="Hasil Koding Siswa" data-tooltip="Hasil Koding Siswa" class="{{ request()->is('admin/submissions*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-150 sidebar-link">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"/></svg>
+                <span class="sidebar-text truncate">Hasil Koding Siswa</span>
             </a>
 
             <!-- Kelola Berita & Artikel -->
-            <a href="{{ route('admin.articles') }}" aria-label="Berita & Artikel" data-tooltip="Berita & Artikel" class="{{ request()->is('admin/articles*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center gap-3 px-3.5 py-3 rounded-xl transition duration-150 sidebar-link">
-                <span class="text-base shrink-0">📰</span> <span class="sidebar-text truncate">Berita & Artikel</span>
+            <a href="{{ route('admin.articles') }}" aria-label="Berita & Artikel" data-tooltip="Berita & Artikel" class="{{ request()->is('admin/articles*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-150 sidebar-link">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z"/></svg>
+                <span class="sidebar-text truncate">Berita &amp; Artikel</span>
+            </a>
+
+            <!-- Pusat Unduhan -->
+            <a href="{{ route('admin.downloads') }}" aria-label="Pusat Unduhan" data-tooltip="Pusat Unduhan (Aplikasi & Source Code)" class="{{ request()->is('admin/downloads*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-150 sidebar-link">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                <span class="sidebar-text truncate">Pusat Unduhan</span>
             </a>
 
             <!-- Kelola Modul Playground -->
-            <a href="{{ route('admin.playground') }}" aria-label="Modul Playground" data-tooltip="Modul Playground" class="{{ request()->is('admin/playground*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center gap-3 px-3.5 py-3 rounded-xl transition duration-150 sidebar-link">
-                <span class="text-base shrink-0">🎮</span> <span class="sidebar-text truncate">Modul Playground</span>
+            <a href="{{ route('admin.playground') }}" aria-label="Modul Playground" data-tooltip="Modul Playground" class="{{ request()->is('admin/playground*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-150 sidebar-link">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.25 6.087c0-.355.186-.676.401-.959.221-.29.349-.634.349-1.003 0-1.036-1.007-1.875-2.25-1.875s-2.25.84-2.25 1.875c0 .369.128.713.349 1.003.215.283.401.604.401.959v0a.64.64 0 0 1-.657.643 48.39 48.39 0 0 1-4.163-.3c.186 1.613.293 3.25.315 4.907a.656.656 0 0 1-.658.663v0c-.355 0-.676-.186-.959-.401a1.647 1.647 0 0 0-1.003-.349c-1.036 0-1.875 1.007-1.875 2.25s.84 2.25 1.875 2.25c.369 0 .713-.128 1.003-.349.283-.215.604-.401.959-.401v0c.31 0 .555.26.532.57a48.039 48.039 0 0 1-.642 5.056c1.518.19 3.058.309 4.616.354a.64.64 0 0 0 .657-.643v0c0-.355-.186-.676-.401-.959a1.647 1.647 0 0 1-.349-1.003c0-1.035 1.008-1.875 2.25-1.875 1.243 0 2.25.84 2.25 1.875 0 .369-.128.713-.349 1.003-.215.283-.4.604-.4.959v0c0 .333.277.599.61.58a48.1 48.1 0 0 0 5.427-.63 48.05 48.05 0 0 0 .582-4.717.532.532 0 0 0-.533-.57v0c-.355 0-.676.186-.959.401-.29.221-.634.349-1.003.349-1.035 0-1.875-1.007-1.875-2.25s.84-2.25 1.875-2.25c.37 0 .713.128 1.003.349.283.215.604.401.96.401v0a.656.656 0 0 0 .658-.663 48.422 48.422 0 0 0-.37-5.36c-1.886.342-3.81.574-5.766.689a.578.578 0 0 1-.61-.58v0Z"/></svg>
+                <span class="sidebar-text truncate">Modul Playground</span>
+            </a>
+
+            <!-- Kotak Masuk Pesan -->
+            <a href="{{ route('admin.messages') }}" aria-label="Pesan Masuk" data-tooltip="Pesan Masuk ({{ $navUnreadCount }} Baru)" class="{{ request()->is('admin/messages*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl transition duration-150 sidebar-link">
+                <span class="flex items-center gap-3 min-w-0">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/></svg>
+                    <span class="sidebar-text truncate">Pesan Masuk</span>
+                </span>
+                @if($navUnreadCount > 0)
+                    <span class="sidebar-text px-1.5 py-0.5 rounded-md bg-rose-500 text-white font-mono text-[10px]">{{ $navUnreadCount }}</span>
+                @endif
             </a>
 
             <!-- Manajemen User -->
-            <a href="{{ route('admin.users') }}" aria-label="Manajemen Pengguna" data-tooltip="Manajemen Pengguna" class="{{ request()->is('admin/users*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center gap-3 px-3.5 py-3 rounded-xl transition duration-150 sidebar-link">
-                <span class="text-base shrink-0">👥</span> <span class="sidebar-text truncate">Manajemen Pengguna</span>
+            <a href="{{ route('admin.users') }}" aria-label="Manajemen Pengguna" data-tooltip="Manajemen Pengguna" class="{{ request()->is('admin/users*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-150 sidebar-link">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg>
+                <span class="sidebar-text truncate">Manajemen Pengguna</span>
             </a>
 
             <!-- Pengaturan & AdSense -->
-            <a href="{{ route('admin.settings') }}" aria-label="Pengaturan & AdSense" data-tooltip="Pengaturan & AdSense" class="{{ request()->is('admin/settings*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center gap-3 px-3.5 py-3 rounded-xl transition duration-150 sidebar-link">
-                <span class="text-base shrink-0">⚙️</span> <span class="sidebar-text truncate">Pengaturan & AdSense</span>
+            <a href="{{ route('admin.settings') }}" aria-label="Pengaturan & AdSense" data-tooltip="Pengaturan & AdSense" class="{{ request()->is('admin/settings*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }} flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-150 sidebar-link">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+                <span class="sidebar-text truncate">Pengaturan &amp; AdSense</span>
             </a>
 
             <div class="pt-6 px-3 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider sidebar-header-section">Akses Langsung</div>
             <div class="hidden sidebar-divider-collapsed border-t border-slate-800/80 my-3"></div>
 
             <a href="{{ route('home') }}" target="_blank" aria-label="Website Publik" data-tooltip="Website Publik (Tab Baru)" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-blue-400 transition sidebar-link">
-                <span class="flex items-center gap-2.5">
-                    <span class="text-base shrink-0">🌐</span> <span class="sidebar-text truncate">Website Publik</span>
+                <span class="flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3"/></svg>
+                    <span class="sidebar-text truncate">Website Publik</span>
                 </span>
                 <span class="text-xs sidebar-text">↗</span>
             </a>
 
-            <a href="{{ route('public.playground') }}" target="_blank" aria-label="Live Playground" data-tooltip="Live Playground (Tab Baru)" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-yellow-400 transition sidebar-link">
-                <span class="flex items-center gap-2.5">
-                    <span class="text-base shrink-0">⚡</span> <span class="sidebar-text truncate">Live Playground</span>
+            <a href="{{ route('public.downloads') }}" target="_blank" aria-label="Pusat Unduhan Publik" data-tooltip="Pusat Unduhan Publik" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-emerald-400 transition sidebar-link">
+                <span class="flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0-3-3m3 3 3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"/></svg>
+                    <span class="sidebar-text truncate">Halaman Unduhan</span>
                 </span>
                 <span class="text-xs sidebar-text">↗</span>
             </a>

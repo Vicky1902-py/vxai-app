@@ -41,6 +41,11 @@ Route::get('/berita', [PublicController::class, 'newsIndex'])->name('public.news
 Route::get('/berita/og-image/{slug}.jpg', [PublicController::class, 'articleOgImage'])->name('public.news.og-image');
 Route::get('/berita/{slug}', [PublicController::class, 'newsDetail'])->name('public.news.detail');
 
+// Pusat Unduhan Aplikasi, Source Code & E-Book
+Route::get('/unduhan', [PublicController::class, 'downloadsIndex'])->name('public.downloads');
+Route::get('/unduhan/{slug}', [PublicController::class, 'downloadDetail'])->name('public.downloads.detail');
+Route::get('/unduhan/{slug}/download', [PublicController::class, 'downloadFile'])->name('public.downloads.file');
+
 // Layanan Publik: Portal Pengusulan Model C Guru ASN (Google AdSense Enabled)
 Route::get('/public/modelc', function() {
     $filePath = public_path('modelc/index.php');
@@ -60,6 +65,7 @@ Route::get('/privacy-policy', [PublicController::class, 'privacyPolicy'])->name(
 Route::get('/terms', [PublicController::class, 'terms'])->name('terms');
 Route::get('/about', [PublicController::class, 'about'])->name('about');
 Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
+Route::post('/contact', [PublicController::class, 'storeContact'])->middleware('throttle:5,1')->name('public.contact.store');
 
 // Endpoint Resmi ads.txt (Dinamis dari Pengaturan Admin - Google AdSense)
 Route::get('/ads.txt', [PublicController::class, 'adsTxt'])->name('ads.txt');
@@ -100,9 +106,23 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
     // Monitoring Hasil Koding Siswa & Tamu
     Route::get('/submissions', [AdminController::class, 'submissions'])->name('admin.submissions');
+    Route::get('/submissions/export', [AdminController::class, 'exportSubmissions'])->name('admin.submissions.export');
     Route::post('/submissions/{id}/grade', [AdminController::class, 'gradeSubmission'])->name('admin.submissions.grade');
     Route::delete('/submissions/{id}', [AdminController::class, 'deleteSubmission'])->name('admin.submissions.delete');
     Route::post('/submissions/delete-all', [AdminController::class, 'deleteAllSubmissions'])->name('admin.submissions.delete_all');
+
+    // Manajemen Pusat Unduhan (Aplikasi, Source Code, E-Book)
+    Route::get('/downloads', [AdminController::class, 'downloads'])->name('admin.downloads');
+    Route::get('/downloads/create', [AdminController::class, 'createDownload'])->name('admin.downloads.create');
+    Route::post('/downloads', [AdminController::class, 'storeDownload'])->name('admin.downloads.store');
+    Route::get('/downloads/{id}/edit', [AdminController::class, 'editDownload'])->name('admin.downloads.edit');
+    Route::put('/downloads/{id}', [AdminController::class, 'updateDownload'])->name('admin.downloads.update');
+    Route::delete('/downloads/{id}', [AdminController::class, 'deleteDownload'])->name('admin.downloads.delete');
+
+    // Kotak Masuk Pesan Kontak Pengunjung
+    Route::get('/messages', [AdminController::class, 'messages'])->name('admin.messages');
+    Route::post('/messages/{id}/status', [AdminController::class, 'updateMessageStatus'])->name('admin.messages.status');
+    Route::delete('/messages/{id}', [AdminController::class, 'deleteMessage'])->name('admin.messages.delete');
 
     // Manajemen Berita & Artikel Teknologi (CRUD)
     Route::get('/articles', [AdminController::class, 'articles'])->name('admin.articles');
@@ -130,8 +150,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/settings', [AdminController::class, 'settings'])->name('admin.settings');
     Route::post('/settings', [AdminController::class, 'updateSettings'])->name('admin.settings.update');
 
-    // Jalankan Migrasi Database Khusus Super Admin
+    // Jalankan Migrasi Database & Bersihkan Cache Khusus Super Admin
     Route::get('/migrate-db', [AdminController::class, 'runMigration'])->name('admin.migrate.db');
+    Route::post('/clear-cache', [AdminController::class, 'clearCache'])->name('admin.clear_cache');
 });
 
 /*

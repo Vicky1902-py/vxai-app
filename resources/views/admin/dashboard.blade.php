@@ -7,6 +7,36 @@
 <div class="space-y-6">
 
     <!-- ======================================================== -->
+    <!-- BARIS 0: AKSI CEPAT SISTEM, UNDUHAN & KOTAK MASUK -->
+    <!-- ======================================================== -->
+    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.articles.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-blue-600 text-white text-xs font-semibold transition-colors">
+                <span>+ Tulis Artikel</span>
+            </a>
+            <a href="{{ route('admin.downloads.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition-colors">
+                <span>+ Tambah Unduhan</span>
+            </a>
+            <a href="{{ route('admin.messages') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition-colors">
+                <span>Kotak Masuk</span>
+                <span id="live-unread-messages" class="px-1.5 py-0.5 rounded-md font-mono text-[10px] {{ ($unreadMessages ?? 0) > 0 ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-600' }}">{{ $unreadMessages ?? 0 }} baru</span>
+            </a>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.migrate.db') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors">
+                <span>Sinkronkan DB &amp; Konten</span>
+            </a>
+            <form action="{{ route('admin.clear_cache') }}" method="POST">
+                @csrf
+                <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors">
+                    <span>Bersihkan Cache</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
     <!-- BARIS 1: AAPANEL SYSTEM STATUS & LIVE STREAM SWITCH -->
     <!-- ======================================================== -->
     <div class="bg-slate-900 text-white p-5 sm:p-6 rounded-3xl shadow-xl border border-slate-800 space-y-4">
@@ -201,9 +231,9 @@
     </div>
 
     <!-- ======================================================== -->
-    <!-- BARIS 3: 6 KARTU METRIK UTAMA REAL-TIME -->
+    <!-- BARIS 3: KARTU METRIK UTAMA REAL-TIME -->
     <!-- ======================================================== -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-4">
         
         <!-- Kunjungan Hari Ini -->
         <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition">
@@ -262,6 +292,18 @@
             </div>
         </div>
 
+        <!-- Total Unduhan Aplikasi & Kode -->
+        <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Unduhan</span>
+                <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-xs font-bold">DL</span>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-2 tracking-tight" id="live-total-downloads">{{ number_format($totalDownloads ?? 0) }}</div>
+            <div class="text-[10px] text-teal-700 font-bold mt-1.5">
+                <a href="{{ route('admin.downloads') }}" class="hover:underline">{{ $totalDownloadItems ?? 0 }} Paket Aktif ➔</a>
+            </div>
+        </div>
+
         <!-- Pengguna Terdaftar -->
         <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
@@ -273,6 +315,42 @@
         </div>
 
     </div>
+
+    <!-- ======================================================== -->
+    <!-- BARIS 3B: GRAFIK TREN KUNJUNGAN 7 HARI TERAKHIR -->
+    <!-- ======================================================== -->
+    @if(isset($dailyTraffic7Days) && count($dailyTraffic7Days) > 0)
+        @php
+            $maxDayTraffic = max(1, collect($dailyTraffic7Days)->max('total'));
+            $sum7Days = collect($dailyTraffic7Days)->sum('total');
+        @endphp
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-slate-100">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-sm">Tren Kunjungan Harian (7 Hari Terakhir)</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Rekam jejak kunjungan asli harian dari database sistem</p>
+                </div>
+                <span class="font-mono text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-lg">
+                    Total 7 Hari: {{ number_format($sum7Days) }} kunjungan
+                </span>
+            </div>
+            <div class="grid grid-cols-7 gap-2 sm:gap-4 items-end h-40 pt-6">
+                @foreach($dailyTraffic7Days as $day)
+                    @php
+                        $pct = (int) round(($day['total'] / $maxDayTraffic) * 100);
+                        $barHeight = $day['total'] > 0 ? max(12, $pct) : 6;
+                    @endphp
+                    <div class="flex flex-col items-center justify-end h-full gap-1.5 group">
+                        <span class="font-mono text-[10px] font-bold text-slate-600">{{ number_format($day['total']) }}</span>
+                        <div class="w-full max-w-[44px] flex-1 flex items-end justify-center bg-slate-100 rounded-lg overflow-hidden p-1">
+                            <div class="w-full rounded-md transition-all duration-500 {{ $day['total'] > 0 ? 'bg-blue-600 group-hover:bg-blue-500' : 'bg-slate-300' }}" style="height: {{ $barHeight }}%;"></div>
+                        </div>
+                        <span class="font-mono text-[10px] text-slate-400">{{ $day['date'] }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     <!-- ======================================================== -->
     <!-- BARIS 4: LIVE TRAFFIC STREAM & TOP READ ARTICLES (REAL) -->
@@ -513,8 +591,10 @@
                         </div>
                         <div>
                             <div class="font-bold text-slate-900 text-sm">{{ $sub->student_name }}</div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">
-                                Dikirim {{ \Carbon\Carbon::parse($sub->created_at)->diffForHumans() }}
+                            <div class="text-[11px] text-slate-500 mt-0.5">
+                                <span class="font-semibold text-slate-700">{{ $sub->challenge_title ?? 'Latihan Koding' }}</span>
+                                <span class="mx-1">•</span>
+                                <span>{{ \Carbon\Carbon::parse($sub->created_at)->diffForHumans() }}</span>
                             </div>
                         </div>
                     </div>
@@ -592,6 +672,12 @@
                 }
                 if (data.total_submissions !== undefined) {
                     document.getElementById('live-total-submissions').innerText = data.total_submissions.toLocaleString();
+                }
+                if (data.total_downloads !== undefined && document.getElementById('live-total-downloads')) {
+                    document.getElementById('live-total-downloads').innerText = data.total_downloads.toLocaleString();
+                }
+                if (data.unread_messages !== undefined && document.getElementById('live-unread-messages')) {
+                    document.getElementById('live-unread-messages').innerText = data.unread_messages + ' baru';
                 }
                 if (data.timestamp) {
                     document.getElementById('live-last-sync').innerText = 'Sync: ' + data.timestamp;

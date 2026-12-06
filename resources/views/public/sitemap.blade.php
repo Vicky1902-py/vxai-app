@@ -31,6 +31,12 @@
         <changefreq>daily</changefreq>
         <priority>0.9</priority>
     </url>
+    <url>
+        <loc>{{ route('public.downloads') }}</loc>
+        <lastmod>{{ $now }}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
 
     <!-- Halaman Legalitas & Informasi Resmi (AdSense & Transparansi) -->
     <url>
@@ -67,4 +73,16 @@
         <priority>0.8</priority>
     </url>
     @endforeach
+
+    <!-- Pusat Unduhan Aplikasi & Source Code -->
+    @if(isset($downloads))
+        @foreach($downloads as $dl)
+        <url>
+            <loc>{{ route('public.downloads.detail', $dl->slug) }}</loc>
+            <lastmod>{{ $dl->updated_at ? $dl->updated_at->toAtomString() : $now }}</lastmod>
+            <changefreq>monthly</changefreq>
+            <priority>0.7</priority>
+        </url>
+        @endforeach
+    @endif
 </urlset>

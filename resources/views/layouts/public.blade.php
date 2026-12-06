@@ -273,6 +273,10 @@
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                         <span>Playground</span>
                     </a>
+                    <a href="{{ route('public.downloads') }}"
+                       class="px-3.5 py-2 rounded-lg transition-colors {{ request()->is('unduhan*') ? 'text-slate-950 bg-slate-900/[0.05] font-semibold' : 'hover:text-slate-950 hover:bg-slate-900/[0.03]' }}">
+                        Unduhan
+                    </a>
                     <a href="{{ route('public.news') }}"
                        class="px-3.5 py-2 rounded-lg transition-colors {{ request()->is('berita*') ? 'text-slate-950 bg-slate-900/[0.05] font-semibold' : 'hover:text-slate-950 hover:bg-slate-900/[0.03]' }}">
                         Artikel
@@ -337,6 +341,10 @@
                     <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Live Playground</span>
                     <span class="text-[11px] font-mono text-blue-600">10 Level</span>
                 </a>
+                <a href="{{ route('public.downloads') }}" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->is('unduhan*') ? 'bg-slate-900/5 text-slate-950 font-semibold' : 'text-slate-700 hover:bg-slate-50' }}">
+                    <span>Pusat Unduhan</span>
+                    <span class="text-[11px] font-mono text-slate-400">Gratis</span>
+                </a>
                 <a href="{{ route('public.news') }}" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->is('berita*') ? 'bg-slate-900/5 text-slate-950 font-semibold' : 'text-slate-700 hover:bg-slate-50' }}">
                     <span>Artikel &amp; Riset</span>
                 </a>
@@ -396,6 +404,7 @@
                     <ul class="space-y-2.5">
                         <li><a href="{{ route('public.playground') }}" class="hover:text-white transition-colors">Live Code Playground</a></li>
                         <li><a href="{{ route('public.learning') }}" class="hover:text-white transition-colors">Kurikulum &amp; Modul</a></li>
+                        <li><a href="{{ route('public.downloads') }}" class="hover:text-white transition-colors">Pusat Unduhan</a></li>
                         <li><a href="{{ route('public.leaderboard') }}" class="hover:text-white transition-colors">Papan Peringkat</a></li>
                         <li><a href="{{ route('public.certificate') }}" class="hover:text-white transition-colors">Sertifikat 10 Level</a></li>
                         <li><a href="{{ route('public.news') }}" class="hover:text-white transition-colors">Artikel &amp; Riset Teknologi</a></li>
@@ -416,12 +425,16 @@
                 </div>
 
                 <!-- Kolom 4: Kontak -->
+                @php
+                    $waRaw = preg_replace('/[^0-9]/', '', (string) ($settings['contact_whatsapp'] ?? '082146731290'));
+                    $waIntl = str_starts_with($waRaw, '0') ? '62' . substr($waRaw, 1) : (str_starts_with($waRaw, '62') ? $waRaw : '62' . $waRaw);
+                @endphp
                 <div class="lg:col-span-2 space-y-3">
                     <h4 class="text-white font-semibold text-xs uppercase tracking-[0.12em] mb-4">Kontak</h4>
                     <a href="mailto:{{ $settings['contact_email'] ?? 'admin@vxai.online' }}" class="text-slate-200 hover:text-blue-400 transition-colors break-all block font-mono text-xs">
                         {{ $settings['contact_email'] ?? 'admin@vxai.online' }}
                     </a>
-                    <a href="https://wa.me/6282146731290?text={{ urlencode('Halo Admin VxAI, saya ingin bertanya tentang pembelajaran koding:') }}" target="_blank" rel="noopener noreferrer"
+                    <a href="https://wa.me/{{ $waIntl }}?text={{ urlencode('Halo Admin VxAI, saya ingin bertanya tentang pembelajaran koding:') }}" target="_blank" rel="noopener noreferrer"
                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 hover:text-white text-xs font-medium transition-colors">
                         <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z"/></svg>
                         <span>WhatsApp</span>
@@ -438,7 +451,7 @@
     </footer>
 
     <!-- Tombol Bantuan WhatsApp Minimalis -->
-    <a href="https://wa.me/6282146731290?text={{ urlencode('Halo Admin VxAI, saya ingin bertanya seputar pembelajaran koding:') }}"
+    <a href="https://wa.me/{{ $waIntl }}?text={{ urlencode('Halo Admin VxAI, saya ingin bertanya seputar pembelajaran koding:') }}"
        target="_blank" rel="noopener noreferrer"
        aria-label="Hubungi Kami via WhatsApp"
        title="Bantuan via WhatsApp"

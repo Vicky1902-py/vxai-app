@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Models\ContactMessage;
+use App\Models\DownloadResource;
 use App\Services\ArticleContentService;
+use App\Services\DownloadResourceService;
 use App\Services\PlaygroundChallengeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -142,11 +145,27 @@ class PublicController extends Controller
     }
 
     // Halaman Playground Publik
-    public function playground()
+    public function playground(Request $request)
     {
         $settings = $this->getSettings();
         $user = Auth::user();
         $challenges = PlaygroundChallengeService::getActiveChallenges();
+
+        $starterResource = null;
+        if ($request->filled('resource')) {
+            DownloadResourceService::syncDefaultResources();
+            if (Schema::hasTable('download_resources')) {
+                $resItem = DownloadResource::published()->where('slug', $request->query('resource'))->first();
+                if ($resItem && $resItem->has_playground_code) {
+                    $starterResource = [
+                        'title' => $resItem->title,
+                        'html' => (string) ($resItem->playground_html ?? ''),
+                        'css' => (string) ($resItem->playground_css ?? ''),
+                        'js' => (string) ($resItem->playground_js ?? ''),
+                    ];
+                }
+            }
+        }
 
         // Pastikan kolom challenge_id & challenge_title ada pada tabel coding_submissions
         try {
@@ -222,7 +241,8 @@ class PublicController extends Controller
             'challenges',
             'userSubmissions',
             'completedChallengeMap',
-            'nextIncompleteChallengeId'
+            'nextIncompleteChallengeId',
+            'starterResource'
         ));
     }
 
@@ -283,6 +303,32 @@ class PublicController extends Controller
         return view('public.contact', compact('settings'));
     }
 
+    public function storeContact(Request $request)
+    {
+        DownloadResourceService::ensureSchema();
+        $validated = $request->validate([
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|max:180',
+            'topic' => 'required|string|max:120',
+            'message' => 'required|string|min:10|max:3000',
+        ], [
+            'message.min' => 'Pesan minimal 10 karakter agar pengelola dapat memahaminya dengan jelas.',
+        ]);
+
+        if (Schema::hasTable('contact_messages')) {
+            ContactMessage::create([
+                'name' => strip_tags($validated['name']),
+                'email' => trim($validated['email']),
+                'topic' => strip_tags($validated['topic']),
+                'message' => strip_tags($validated['message']),
+                'ip_address' => $request->ip(),
+                'status' => 'unread',
+            ]);
+        }
+
+        return redirect()->route('contact')->with('success', 'Pesan Anda berhasil dikirim dan tersimpan di kotak masuk pengelola. Terima kasih telah menghubungi kami!');
+    }
+
     // Endpoint ads.txt dinamis (Google AdSense)
     public function adsTxt()
     {
@@ -298,13 +344,18 @@ class PublicController extends Controller
     // Endpoint sitemap.xml publik untuk Google Search Console & Mesin Pencari
     public function sitemap()
     {
-        $articles = [];
+        $articles = collect();
         if (Schema::hasTable('articles')) {
             $articles = Article::published()->orderBy('updated_at', 'desc')->get();
         }
 
+        $downloads = collect();
+        if (Schema::hasTable('download_resources')) {
+            $downloads = DownloadResource::published()->orderBy('updated_at', 'desc')->get();
+        }
+
         $now = now()->toAtomString();
-        $xml = view('public.sitemap', compact('articles', 'now'))->render();
+        $xml = view('public.sitemap', compact('articles', 'downloads', 'now'))->render();
 
         return response($xml, 200)
             ->header('Content-Type', 'application/xml; charset=utf-8');
@@ -806,5 +857,106 @@ class PublicController extends Controller
         $totalStudents = Schema::hasTable('users') ? DB::table('users')->where('role_id', 3)->count() : 0;
 
         return view('public.leaderboard', compact('settings', 'topStudents', 'totalSubmissions', 'totalStudents'));
+    }
+
+    // ========================================================
+    // PUSAT UNDUHAN APLIKASI, SOURCE CODE & E-BOOK
+    // ========================================================
+
+    public function downloadsIndex(Request $request)
+    {
+        DownloadResourceService::syncDefaultResources();
+        $settings = $this->getSettings();
+
+        $activeCategory = $request->query('kategori');
+        $searchQuery = trim((string) $request->query('q', ''));
+
+        $query = DownloadResource::published();
+        if ($activeCategory && in_array($activeCategory, ['app', 'source_code', 'ebook', 'template'], true)) {
+            $query->where('category', $activeCategory);
+        }
+        if ($searchQuery !== '') {
+            $query->where(function ($q) use ($searchQuery) {
+                $q->where('title', 'like', "%{$searchQuery}%")
+                  ->orWhere('summary', 'like', "%{$searchQuery}%")
+                  ->orWhere('description', 'like', "%{$searchQuery}%");
+            });
+        }
+
+        $resources = $query->orderByDesc('is_featured')->orderByDesc('updated_at')->paginate(9)->withQueryString();
+
+        $categoryCounts = [
+            'all' => DownloadResource::published()->count(),
+            'app' => DownloadResource::published()->where('category', 'app')->count(),
+            'source_code' => DownloadResource::published()->where('category', 'source_code')->count(),
+            'ebook' => DownloadResource::published()->where('category', 'ebook')->count(),
+            'template' => DownloadResource::published()->where('category', 'template')->count(),
+        ];
+
+        return view('public.downloads_index', compact('settings', 'resources', 'activeCategory', 'searchQuery', 'categoryCounts'));
+    }
+
+    public function downloadDetail($slug)
+    {
+        DownloadResourceService::syncDefaultResources();
+        $settings = $this->getSettings();
+
+        $resource = DownloadResource::where('slug', $slug)->firstOrFail();
+        if ($resource->status !== 'published' && (!Auth::check() || Auth::user()->role_id !== 1)) {
+            abort(404);
+        }
+
+        $relatedResources = DownloadResource::published()
+            ->where('id', '!=', $resource->id)
+            ->orderByDesc('downloads_count')
+            ->limit(3)
+            ->get();
+
+        return view('public.downloads_detail', compact('settings', 'resource', 'relatedResources'));
+    }
+
+    public function downloadFile($slug)
+    {
+        DownloadResourceService::syncDefaultResources();
+        $resource = DownloadResource::where('slug', $slug)->firstOrFail();
+        if ($resource->status !== 'published' && (!Auth::check() || Auth::user()->role_id !== 1)) {
+            abort(404);
+        }
+
+        $resource->increment('downloads_count');
+
+        // 1. Jika ada file lokal di public/downloads/...
+        if (!empty($resource->file_path)) {
+            $rel = ltrim(str_replace(['..', '\\'], ['', '/'], $resource->file_path), '/');
+            $fullPath = public_path($rel);
+            if (file_exists($fullPath) && is_file($fullPath)) {
+                return response()->download($fullPath, basename($fullPath));
+            }
+        }
+
+        // 2. Jika ada kode starter HTML/CSS/JS, hasilkan bundel HTML siap pakai
+        if ($resource->has_playground_code && empty($resource->external_url)) {
+            $safeTitle = e($resource->title);
+            $htmlBundle = "<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>{$safeTitle} - VxAI Coding Lab</title>\n  <style>\n"
+                . ($resource->playground_css ?? '')
+                . "\n  </style>\n</head>\n<body>\n"
+                . ($resource->playground_html ?? '')
+                . "\n  <script>\n"
+                . ($resource->playground_js ?? '')
+                . "\n  </script>\n</body>\n</html>\n";
+
+            $downloadName = \Illuminate\Support\Str::slug($resource->title) . '.html';
+            return response($htmlBundle, 200, [
+                'Content-Type' => 'text/html; charset=utf-8',
+                'Content-Disposition' => 'attachment; filename="' . $downloadName . '"',
+            ]);
+        }
+
+        // 3. Jika ada tautan eksternal terverifikasi (Google Drive / GitHub Release)
+        if (!empty($resource->external_url) && (str_starts_with($resource->external_url, 'https://') || str_starts_with($resource->external_url, 'http://'))) {
+            return redirect()->away($resource->external_url);
+        }
+
+        return redirect()->route('public.downloads.detail', $resource->slug)->with('error', 'Berkas unduhan belum tersedia untuk item ini.');
     }
 }

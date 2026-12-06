@@ -64,8 +64,38 @@
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                             Publisher Client ID (ca-pub-xxx)
                         </label>
-                        <input type="text" name="adsense_client_id" value="{{ $settings['adsense_client_id'] ?? '' }}" placeholder="Contoh: ca-pub-1234567890123456" class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-mono font-semibold bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        <input type="text" name="adsense_client_id" value="{{ $settings['adsense_client_id'] ?? 'ca-pub-3916810451792947' }}" placeholder="Contoh: ca-pub-3916810451792947" class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-mono font-semibold bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
                         <p class="text-[11px] text-slate-500 mt-1.5">Dapatkan dari dashboard Google AdSense Anda (Akun ➔ Pengaturan ➔ Informasi Akun).</p>
+                    </div>
+                </div>
+
+                <!-- 5 Slot Unit Iklan AdSense (Opsional — hanya tampil jika diisi) -->
+                <div class="pt-3 border-t border-amber-200/70 space-y-3">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Unit Slot Iklan AdSense (Opsional)</h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Kosongkan jika masih memakai Iklan Otomatis (Auto Ads). Isi Data Ad Slot ID (10 digit angka) setelah Anda membuat unit iklan manual di AdSense.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Slot Beranda (<code>adsense_slot_main</code>)</label>
+                            <input type="text" name="adsense_slot_main" value="{{ $settings['adsense_slot_main'] ?? '' }}" placeholder="Contoh: 4829103847" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Slot Footer (<code>adsense_slot_footer</code>)</label>
+                            <input type="text" name="adsense_slot_footer" value="{{ $settings['adsense_slot_footer'] ?? '' }}" placeholder="Contoh: 7382910456" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Slot Daftar Berita &amp; Unduhan</label>
+                            <input type="text" name="adsense_slot_news" value="{{ $settings['adsense_slot_news'] ?? '' }}" placeholder="Contoh: 1928374655" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Slot Dalam Artikel (In-Article)</label>
+                            <input type="text" name="adsense_slot_in_article" value="{{ $settings['adsense_slot_in_article'] ?? '' }}" placeholder="Contoh: 5647382910" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Slot Bawah Artikel</label>
+                            <input type="text" name="adsense_slot_bottom" value="{{ $settings['adsense_slot_bottom'] ?? '' }}" placeholder="Contoh: 8374659201" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
                     </div>
                 </div>
 
@@ -237,7 +267,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Nama Website / Brand</label>
                         <input type="text" name="app_name" value="{{ $settings['app_name'] ?? 'VxAI Coding Lab' }}" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" required>
@@ -246,7 +276,13 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Email Kontak Pengelola</label>
                         <input type="email" name="contact_email" value="{{ $settings['contact_email'] ?? 'admin@vxai.online' }}" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" required>
-                        <p class="text-[11px] text-slate-400 mt-1">Muncul di halaman Kebijakan Privasi dan Formulir Kontak.</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Muncul di Kebijakan Privasi &amp; Kontak.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Nomor WhatsApp Resmi</label>
+                        <input type="text" name="contact_whatsapp" value="{{ $settings['contact_whatsapp'] ?? '082146731290' }}" placeholder="082146731290" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-mono font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <p class="text-[11px] text-slate-400 mt-1">Otomatis dipakai di Footer, Kontak &amp; Tombol Bantuan.</p>
                     </div>
                 </div>
 
