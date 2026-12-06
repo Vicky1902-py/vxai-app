@@ -106,12 +106,12 @@
                     <div data-spotlight class="spotlight-surface rounded-2xl bg-[#0B0F19] border border-slate-800/90 shadow-2xl shadow-slate-950/15 overflow-hidden">
 
                         <!-- Top Workbench Header (No cliché traffic lights) -->
-                        <div class="relative z-10 px-4 py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-white/[0.02]">
+                        <div class="relative z-10 px-3 sm:px-4 py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-white/[0.02]">
                             <!-- Sliding File Tabs -->
-                            <div id="hero-sandbox-tabs" class="sandbox-tabs flex items-center gap-1 text-xs font-mono">
-                                <button type="button" data-tab="html" class="hero-tab-btn px-2.5 py-1.5 text-white font-medium transition-colors">index.html</button>
-                                <button type="button" data-tab="css" class="hero-tab-btn px-2.5 py-1.5 text-slate-400 hover:text-slate-200 transition-colors">style.css</button>
-                                <button type="button" data-tab="js" class="hero-tab-btn px-2.5 py-1.5 text-slate-400 hover:text-slate-200 transition-colors">script.js</button>
+                            <div id="hero-sandbox-tabs" class="sandbox-tabs flex items-center gap-0.5 sm:gap-1 text-[11px] sm:text-xs font-mono">
+                                <button type="button" data-tab="html" class="hero-tab-btn px-2 sm:px-2.5 py-1.5 text-white font-medium transition-colors">index.html</button>
+                                <button type="button" data-tab="css" class="hero-tab-btn px-2 sm:px-2.5 py-1.5 text-slate-400 hover:text-slate-200 transition-colors">style.css</button>
+                                <button type="button" data-tab="js" class="hero-tab-btn px-2 sm:px-2.5 py-1.5 text-slate-400 hover:text-slate-200 transition-colors">script.js</button>
                                 <span id="hero-tab-indicator" class="sandbox-tab-indicator"></span>
                             </div>
 
