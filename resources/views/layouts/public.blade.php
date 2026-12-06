@@ -421,7 +421,7 @@
                     <a href="mailto:{{ $settings['contact_email'] ?? 'admin@vxai.online' }}" class="text-slate-200 hover:text-blue-400 transition-colors break-all block font-mono text-xs">
                         {{ $settings['contact_email'] ?? 'admin@vxai.online' }}
                     </a>
-                    <a href="https://wa.me/6282266383444?text={{ urlencode('Halo Admin VxAI, saya ingin bertanya tentang pembelajaran koding:') }}" target="_blank" rel="noopener noreferrer"
+                    <a href="https://wa.me/6282146731290?text={{ urlencode('Halo Admin VxAI, saya ingin bertanya tentang pembelajaran koding:') }}" target="_blank" rel="noopener noreferrer"
                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 hover:text-white text-xs font-medium transition-colors">
                         <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z"/></svg>
                         <span>WhatsApp</span>
@@ -438,7 +438,7 @@
     </footer>
 
     <!-- Tombol Bantuan WhatsApp Minimalis -->
-    <a href="https://wa.me/6282266383444?text={{ urlencode('Halo Admin VxAI, saya ingin bertanya seputar pembelajaran koding:') }}"
+    <a href="https://wa.me/6282146731290?text={{ urlencode('Halo Admin VxAI, saya ingin bertanya seputar pembelajaran koding:') }}"
        target="_blank" rel="noopener noreferrer"
        aria-label="Hubungi Kami via WhatsApp"
        title="Bantuan via WhatsApp"

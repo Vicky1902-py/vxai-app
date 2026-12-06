@@ -26,8 +26,8 @@
                 </div>
                 <div>
                     <span class="block text-xs text-gray-500 font-semibold">WhatsApp Layanan Pendidik & Siswa:</span>
-                    <a href="https://wa.me/6282266383444?text={{ urlencode('Halo Admin VxAI Coding Lab, saya ingin menghubungi pengelola:') }}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 font-bold hover:underline text-sm">
-                        +62 822-6638-3444
+                    <a href="https://wa.me/6282146731290?text={{ urlencode('Halo Admin VxAI Coding Lab, saya ingin menghubungi pengelola:') }}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 font-bold hover:underline text-sm">
+                        +62 821-4673-1290
                     </a>
                 </div>
                 <div>
