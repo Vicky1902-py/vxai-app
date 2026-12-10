@@ -8,6 +8,7 @@ use App\Services\Articles\AndroidArticles;
 use App\Services\Articles\CbtOfflineShareArticle;
 use App\Services\Articles\CodingMasteryArticles;
 use App\Services\Articles\ComputerArticles;
+use App\Services\Articles\RemotionTutorialArticle;
 use App\Services\Articles\ResponsivePortfolioArticle;
 use App\Services\Articles\StudentTutorialArticle;
 use App\Services\Articles\TechnologyArticles;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Schema;
 class ArticleContentService
 {
     // Naikkan versi ini setiap kali konten artikel bawaan diperbarui
-    public const VERSION = '2026_12_04_cbt_offline_share_article_v5';
+    public const VERSION = '2026_12_10_remotion_video_tutorial_v1';
 
     /**
      * Daftar artikel tipis (<500 kata / terbit serentak) & berisiko kebijakan AdSense
@@ -61,6 +62,7 @@ class ArticleContentService
     public static function getDefaultArticles(): array
     {
         return array_merge(
+            RemotionTutorialArticle::getArticles(),
             CbtOfflineShareArticle::getArticles(),
             CodingMasteryArticles::getArticles(),
             ResponsivePortfolioArticle::getArticles(),
