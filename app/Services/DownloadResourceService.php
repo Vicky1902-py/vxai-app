@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 class DownloadResourceService
 {
-    public const VERSION = '2026_12_07_downloads_v1';
+    public const VERSION = '2026_12_10_remotion_packs_v2';
 
     public static function ensureSchema(): void
     {
@@ -75,6 +75,8 @@ class DownloadResourceService
                 $existing = DownloadResource::where('slug', $item['slug'])->first();
                 if (!$existing) {
                     DownloadResource::create($item);
+                } elseif (empty($existing->external_url) && empty($existing->file_path) && $existing->status === 'draft') {
+                    $existing->update($item);
                 }
             }
 
@@ -298,6 +300,109 @@ form.addEventListener('submit', (e) => {
 JS,
                 'is_featured' => false,
                 'status' => 'published',
+            ],
+            [
+                'title' => 'Remotion Pack 01: 12 Template Intro Logo, Judul Sinematik & Broadcast',
+                'slug' => 'remotion-pack-01-intro-branding-cinema',
+                'category' => 'template',
+                'version' => 'v1.0',
+                'file_size' => '15.2 KB (ZIP)',
+                'file_path' => null,
+                'external_url' => null,
+                'demo_url' => '/berita/apa-itu-video-remotion-dan-tutorial-lengkapnya',
+                'thumbnail_url' => '/images/articles/remotion-video-tutorial-cover.jpg',
+                'extract_password' => null,
+                'summary' => 'Proyek starter Remotion siap jalan berisi 12 komponen intro logo, lower-third siaran TV, countdown 3-2-1, dan judul sinematik berbasis React + TypeScript.',
+                'description' => <<<'HTML'
+<h2>Isi Bundel Remotion Pack 01 (12 Komponen)</h2>
+<ul>
+  <li><code>CinematicTitleIntro</code>, <code>TitleSplit</code>, <code>ChapterTitle</code>, <code>LetterboxReveal</code></li>
+  <li><code>LowerThird</code>, <code>CountdownIntro</code>, <code>EndCard</code>, <code>SubscribeReminder</code></li>
+  <li><code>LogoStrokeDraw</code>, <code>LogoBlurReveal</code>, <code>LogoGlitchReveal</code>, <code>LogoBounceDrop</code></li>
+</ul>
+<h3>Cara Menjalankan</h3>
+<ol>
+  <li>Ekstrak <code>remotion-pack-01-intro-branding-cinema.zip</code> lalu jalankan <code>npm install</code>.</li>
+  <li>Buka preview di browser dengan <code>npx remotion studio</code>.</li>
+  <li>Render MP4: <code>npx remotion render CinematicTitleIntro out/intro.mp4</code>.</li>
+</ol>
+HTML,
+                'is_featured' => false,
+                'status' => 'draft',
+            ],
+            [
+                'title' => 'Remotion Pack 02: 10 Template Grafik Data & Statistik Animasi',
+                'slug' => 'remotion-pack-02-charts-data-motion',
+                'category' => 'template',
+                'version' => 'v1.0',
+                'file_size' => '18.5 KB (ZIP)',
+                'file_path' => null,
+                'external_url' => null,
+                'demo_url' => '/berita/apa-itu-video-remotion-dan-tutorial-lengkapnya',
+                'thumbnail_url' => '/images/articles/diagram-cara-kerja-remotion.jpg',
+                'extract_password' => null,
+                'summary' => 'Paket komponen video visualisasi data SVG di Remotion: Bar Chart, Line Chart, Area Chart, Pie/Donut Chart, Odometer Counter, dan Progress Steps.',
+                'description' => <<<'HTML'
+<h2>Isi Bundel Remotion Pack 02 (10 Komponen)</h2>
+<ul>
+  <li><code>ChartAnimation</code>, <code>LineChart</code>, <code>AreaChart</code>, <code>PieChart</code>, <code>DonutChart</code></li>
+  <li><code>ProgressBars</code>, <code>ProgressSteps</code>, <code>StatCounter</code>, <code>ComparisonChart</code>, <code>CircularProgress</code></li>
+</ul>
+<h3>Cara Menjalankan</h3>
+<ol>
+  <li>Ekstrak <code>remotion-pack-02-charts-data-motion.zip</code> lalu jalankan <code>npm install</code>.</li>
+  <li>Buka <code>npx remotion studio</code> atau render langsung: <code>npx remotion render ChartAnimation out/grafik.mp4</code>.</li>
+</ol>
+HTML,
+                'is_featured' => false,
+                'status' => 'draft',
+            ],
+            [
+                'title' => 'Remotion Pack 03: 12 Template Tipografi Kinetik, Audio Wave & Shorts 9:16',
+                'slug' => 'remotion-pack-03-kinetic-text-shorts-ui',
+                'category' => 'template',
+                'version' => 'v1.0',
+                'file_size' => '14.3 KB (ZIP)',
+                'file_path' => null,
+                'external_url' => null,
+                'demo_url' => '/berita/apa-itu-video-remotion-dan-tutorial-lengkapnya',
+                'thumbnail_url' => '/images/articles/remotion-video-tutorial-cover.jpg',
+                'extract_password' => null,
+                'summary' => '12 komponen animasi teks mesin tik, stabilo highlight, notifikasi pop, equalizer musik, serta efek latar Bokeh/Grid/Matrix dalam resolusi 16:9 dan 9:16 Shorts.',
+                'description' => <<<'HTML'
+<h2>Isi Bundel Remotion Pack 03 (12 Komponen + Preset Shorts 9:16)</h2>
+<ul>
+  <li><code>TypewriterSubtitle</code>, <code>AnimatedText</code>, <code>BounceText</code>, <code>GlitchText</code>, <code>TextHighlight</code>, <code>PoppingText</code></li>
+  <li><code>AnimatedList</code>, <code>NotificationPop</code>, <code>SoundWave</code>, <code>BokehCircles</code>, <code>GridPulse</code>, <code>MatrixRain</code></li>
+</ul>
+<p>Setiap komponen di <code>src/Root.tsx</code> tersedia dalam preset widescreen <code>1920x1080</code> dan vertikal <code>1080x1920</code> (akhiran <code>Shorts</code>).</p>
+HTML,
+                'is_featured' => false,
+                'status' => 'draft',
+            ],
+            [
+                'title' => 'Remotion Master Pack: 81 Komponen Animasi & Transisi Lengkap (All-in-One)',
+                'slug' => 'remotion-master-pack-81-templates',
+                'category' => 'template',
+                'version' => 'v1.0',
+                'file_size' => '89.6 KB (ZIP)',
+                'file_path' => null,
+                'external_url' => null,
+                'demo_url' => '/berita/apa-itu-video-remotion-dan-tutorial-lengkapnya',
+                'thumbnail_url' => '/images/articles/remotion-video-tutorial-cover.jpg',
+                'extract_password' => null,
+                'summary' => 'Koleksi penuh 81 komponen Remotion dari 9 kategori (Charts, Teks, UI, Backgrounds, Cinematic Effects, Transitions, Logo Reveals, Broadcast, Media Layouts) siap jalan.',
+                'description' => <<<'HTML'
+<h2>Koleksi Lengkap 81 Komponen (9 Kategori)</h2>
+<p>Berisi seluruh 81 komponen animasi murni React + Remotion yang telah didaftarkan otomatis di <code>src/Root.tsx</code> serta bebas error Next.js (termasuk versi Remotion-native untuk <code>KenBurns</code>, <code>ParallaxPan</code>, dan <code>ZoomPulse</code>).</p>
+<ul>
+  <li>Charts &amp; Data (9) + Text Kinetik (9) + UI Widgets (9)</li>
+  <li>Motion Backgrounds (9) + Cinematic Camera (9) + Transitions (9)</li>
+  <li>Logo Reveals (9) + Intro/Broadcast Overlays (9) + Image &amp; Media Layouts (9)</li>
+</ul>
+HTML,
+                'is_featured' => true,
+                'status' => 'draft',
             ],
         ];
     }

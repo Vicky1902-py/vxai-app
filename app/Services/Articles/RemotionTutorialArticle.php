@@ -312,7 +312,62 @@ import { staticFile } from 'remotion';
     </li>
 </ol>
 
-<h2>5. Catatan Penting Soal Lisensi Remotion &amp; Penutup</h2>
+<h2>5. Katalog Paket Template Remotion Siap Pakai (Gratis di Pusat Unduhan)</h2>
+<p>Memulai proyek Remotion dari lembar benar-benar kosong kadang terasa lambat ketika Anda butuh cepat menghasilkan intro logo, grafik data, atau tipografi kinetik. Untuk mempercepat proses belajar dan produksi, kami telah mengemas pustaka <strong>81 komponen animasi Remotion (React + TypeScript)</strong> ke dalam <strong>4 paket proyek siap jalan</strong> lengkap dengan <code>package.json</code>, pendaftaran <code>&lt;Composition&gt;</code> di <code>src/Root.tsx</code>, serta panduan penggunaan.</p>
+
+<p>Seluruh komponen dalam bundel ini ditulis berbasis hook frame murni (<code>useCurrentFrame()</code>, <code>spring()</code>, dan <code>interpolate()</code>) sehingga aman dirender ke MP4 1080p maupun format vertikal Shorts/Reels <code>1080&times;1920</code> tanpa masalah animasi macet. Anda dapat menelusuri paket unduhannya melalui <a href="https://vxai.online/unduhan">Pusat Unduhan Resmi VxAI</a>.</p>
+
+<div style="overflow-x:auto;margin:20px 0;">
+    <table style="width:100%;border-collapse:collapse;font-size:0.88rem;border:1px solid #cbd5e1;">
+        <thead>
+            <tr style="background:#f1f5f9;color:#0f172a;text-align:left;">
+                <th style="padding:12px 14px;border-bottom:2px solid #cbd5e1;">Nama Paket Unduhan</th>
+                <th style="padding:12px 14px;border-bottom:2px solid #cbd5e1;">Jumlah</th>
+                <th style="padding:12px 14px;border-bottom:2px solid #cbd5e1;">Daftar Komponen di Dalamnya</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><strong>Pack 01: Intro Logo &amp; Cinema Broadcast</strong><br><code style="font-size:0.8em;">remotion-pack-01-intro-branding-cinema.zip</code></td>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;white-space:nowrap;">12 Template</td>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><code>CinematicTitleIntro</code>, <code>TitleSplit</code>, <code>ChapterTitle</code>, <code>LowerThird</code>, <code>CountdownIntro</code>, <code>EndCard</code>, <code>SubscribeReminder</code>, <code>LogoStrokeDraw</code>, <code>LogoBlurReveal</code>, <code>LogoGlitchReveal</code>, <code>LogoBounceDrop</code>, <code>LetterboxReveal</code></td>
+            </tr>
+            <tr style="background:#f8fafc;">
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><strong>Pack 02: Animasi Grafik &amp; Statistik Data</strong><br><code style="font-size:0.8em;">remotion-pack-02-charts-data-motion.zip</code></td>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;white-space:nowrap;">10 Template</td>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><code>ChartAnimation</code>, <code>LineChart</code>, <code>AreaChart</code>, <code>PieChart</code>, <code>DonutChart</code>, <code>ProgressBars</code>, <code>ProgressSteps</code>, <code>StatCounter</code>, <code>ComparisonChart</code>, <code>CircularProgress</code></td>
+            </tr>
+            <tr>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><strong>Pack 03: Teks Kinetik, Audio &amp; Latar Shorts</strong><br><code style="font-size:0.8em;">remotion-pack-03-kinetic-text-shorts-ui.zip</code></td>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;white-space:nowrap;">12 Template<br><small>(16:9 &amp; 9:16)</small></td>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><code>TypewriterSubtitle</code>, <code>AnimatedText</code>, <code>BounceText</code>, <code>GlitchText</code>, <code>TextHighlight</code>, <code>PoppingText</code>, <code>AnimatedList</code>, <code>NotificationPop</code>, <code>SoundWave</code>, <code>BokehCircles</code>, <code>GridPulse</code>, <code>MatrixRain</code></td>
+            </tr>
+            <tr style="background:#f8fafc;">
+                <td style="padding:12px 14px;"><strong>Master Pack Lengkap (9 Kategori)</strong><br><code style="font-size:0.8em;">remotion-master-pack-81-templates.zip</code></td>
+                <td style="padding:12px 14px;white-space:nowrap;">81 Template</td>
+                <td style="padding:12px 14px;">Seluruh 9 kategori lengkap: Charts &amp; Data (9), Text Kinetik (9), UI Widgets (9), Motion Backgrounds (9), Cinematic Camera Effects (9), Transitions (9), Logo Reveals (9), Broadcast Intro/Outro (9), dan Image/Media Layouts (9).</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h3>Cara Pakai Template Setelah Diunduh</h3>
+<ol>
+    <li>Ekstrak salah satu arsip ZIP di atas lalu masuk ke foldernya lewat terminal.</li>
+    <li>Jalankan <code>npm install</code> untuk mengunduh dependensi Remotion dan React.</li>
+    <li>Buka <code>npx remotion studio</code> — semua template sudah muncul sebagai daftar komposisi di sidebar kiri dan siap diedit atau langsung dirender lewat <code>npx remotion render NamaKomponen out/video.mp4</code>.</li>
+</ol>
+
+<div style="background:#0b0f19;color:#f8fafc;border-radius:16px;padding:22px 26px;margin:24px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+    <div style="max-width:520px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#60a5fa;margin-bottom:6px;">Pusat Unduhan VxAI</div>
+        <div style="font-size:1.1rem;font-weight:800;margin-bottom:4px;">Unduh Starter Template Remotion &amp; Source Code Lainnya</div>
+        <div style="font-size:0.88rem;color:#94a3b8;">Akses seluruh bundel template video React dan kode pemula secara gratis.</div>
+    </div>
+    <a href="https://vxai.online/unduhan" style="display:inline-block;background:#2563eb;color:#ffffff;font-weight:700;font-size:0.9rem;padding:11px 20px;border-radius:10px;text-decoration:none;">Buka Halaman Unduhan &rarr;</a>
+</div>
+
+<h2>6. Catatan Penting Soal Lisensi Remotion &amp; Penutup</h2>
 <p>Sebelum membawa proyek ke kantor atau klien, pahami aturan lisensi resminya agar aman secara hukum. Remotion bersifat <em>source-available</em> dengan model lisensi ganda: <strong>gratis penuh</strong> untuk penggunaan pribadi, riset, edukasi, organisasi non-profit, serta perusahaan/tim kecil yang beranggotakan maksimal 3 orang. Jika dipakai secara komersial di perusahaan dengan ukuran tim lebih besar (4 orang ke atas), Remotion mewajibkan lisensi komersial berbayar per kursi pembuat/server.</p>
 
 <blockquote>"Pola pikir terbesar saat belajar Remotion bukan menghafal seluruh API-nya, melainkan membiasakan diri berpikir bahwa posisi visual di detik ke-N hanyalah fungsi matematika sederhana dari <code>useCurrentFrame()</code>."</blockquote>
