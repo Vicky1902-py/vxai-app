@@ -328,23 +328,23 @@ import { staticFile } from 'remotion';
         </thead>
         <tbody>
             <tr>
-                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><strong>Pack 01: Intro Logo &amp; Cinema Broadcast</strong><br><code style="font-size:0.8em;">remotion-pack-01-intro-branding-cinema.zip</code></td>
-                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;white-space:nowrap;">12 Template</td>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><strong><a href="https://vxai.online/unduhan/remotion-pack-01-intro-branding-cinema">Pack 01: Intro Logo &amp; Cinema Broadcast</a></strong><br><code style="font-size:0.8em;">remotion-pack-01-intro-branding-cinema.zip</code></td>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;white-space:nowrap;">12 Template<br><a href="https://vxai.online/unduhan/remotion-pack-01-intro-branding-cinema" style="font-size:0.82em;font-weight:700;">Unduh &rarr;</a></td>
                 <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><code>CinematicTitleIntro</code>, <code>TitleSplit</code>, <code>ChapterTitle</code>, <code>LowerThird</code>, <code>CountdownIntro</code>, <code>EndCard</code>, <code>SubscribeReminder</code>, <code>LogoStrokeDraw</code>, <code>LogoBlurReveal</code>, <code>LogoGlitchReveal</code>, <code>LogoBounceDrop</code>, <code>LetterboxReveal</code></td>
             </tr>
             <tr style="background:#f8fafc;">
-                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><strong>Pack 02: Animasi Grafik &amp; Statistik Data</strong><br><code style="font-size:0.8em;">remotion-pack-02-charts-data-motion.zip</code></td>
-                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;white-space:nowrap;">10 Template</td>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><strong><a href="https://vxai.online/unduhan/remotion-pack-02-charts-data-motion">Pack 02: Animasi Grafik &amp; Statistik Data</a></strong><br><code style="font-size:0.8em;">remotion-pack-02-charts-data-motion.zip</code></td>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;white-space:nowrap;">10 Template<br><a href="https://vxai.online/unduhan/remotion-pack-02-charts-data-motion" style="font-size:0.82em;font-weight:700;">Unduh &rarr;</a></td>
                 <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><code>ChartAnimation</code>, <code>LineChart</code>, <code>AreaChart</code>, <code>PieChart</code>, <code>DonutChart</code>, <code>ProgressBars</code>, <code>ProgressSteps</code>, <code>StatCounter</code>, <code>ComparisonChart</code>, <code>CircularProgress</code></td>
             </tr>
             <tr>
-                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><strong>Pack 03: Teks Kinetik, Audio &amp; Latar Shorts</strong><br><code style="font-size:0.8em;">remotion-pack-03-kinetic-text-shorts-ui.zip</code></td>
-                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;white-space:nowrap;">12 Template<br><small>(16:9 &amp; 9:16)</small></td>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><strong><a href="https://vxai.online/unduhan/remotion-pack-03-kinetic-text-shorts-ui">Pack 03: Teks Kinetik, Audio &amp; Latar Shorts</a></strong><br><code style="font-size:0.8em;">remotion-pack-03-kinetic-text-shorts-ui.zip</code></td>
+                <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;white-space:nowrap;">12 Template<br><a href="https://vxai.online/unduhan/remotion-pack-03-kinetic-text-shorts-ui" style="font-size:0.82em;font-weight:700;">Unduh &rarr;</a></td>
                 <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;"><code>TypewriterSubtitle</code>, <code>AnimatedText</code>, <code>BounceText</code>, <code>GlitchText</code>, <code>TextHighlight</code>, <code>PoppingText</code>, <code>AnimatedList</code>, <code>NotificationPop</code>, <code>SoundWave</code>, <code>BokehCircles</code>, <code>GridPulse</code>, <code>MatrixRain</code></td>
             </tr>
             <tr style="background:#f8fafc;">
-                <td style="padding:12px 14px;"><strong>Master Pack Lengkap (9 Kategori)</strong><br><code style="font-size:0.8em;">remotion-master-pack-81-templates.zip</code></td>
-                <td style="padding:12px 14px;white-space:nowrap;">81 Template</td>
+                <td style="padding:12px 14px;"><strong><a href="https://vxai.online/unduhan/remotion-master-pack-81-templates">Master Pack Lengkap (9 Kategori)</a></strong><br><code style="font-size:0.8em;">remotion-master-pack-81-templates.zip</code></td>
+                <td style="padding:12px 14px;white-space:nowrap;">81 Template<br><a href="https://vxai.online/unduhan/remotion-master-pack-81-templates" style="font-size:0.82em;font-weight:700;">Unduh &rarr;</a></td>
                 <td style="padding:12px 14px;">Seluruh 9 kategori lengkap: Charts &amp; Data (9), Text Kinetik (9), UI Widgets (9), Motion Backgrounds (9), Cinematic Camera Effects (9), Transitions (9), Logo Reveals (9), Broadcast Intro/Outro (9), dan Image/Media Layouts (9).</td>
             </tr>
         </tbody>

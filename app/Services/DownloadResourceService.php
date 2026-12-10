@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 class DownloadResourceService
 {
-    public const VERSION = '2026_12_10_remotion_packs_v2';
+    public const VERSION = '2026_12_10_remotion_packs_published_v3';
 
     public static function ensureSchema(): void
     {
@@ -75,7 +75,10 @@ class DownloadResourceService
                 $existing = DownloadResource::where('slug', $item['slug'])->first();
                 if (!$existing) {
                     DownloadResource::create($item);
-                } elseif (empty($existing->external_url) && empty($existing->file_path) && $existing->status === 'draft') {
+                } elseif (
+                    (empty($existing->external_url) && empty($existing->file_path) && $existing->status === 'draft')
+                    || ($force && str_starts_with($item['slug'], 'remotion-'))
+                ) {
                     $existing->update($item);
                 }
             }
@@ -308,7 +311,7 @@ JS,
                 'version' => 'v1.0',
                 'file_size' => '15.2 KB (ZIP)',
                 'file_path' => null,
-                'external_url' => null,
+                'external_url' => 'https://sfl.gl/vxpack01',
                 'demo_url' => '/berita/apa-itu-video-remotion-dan-tutorial-lengkapnya',
                 'thumbnail_url' => '/images/articles/remotion-video-tutorial-cover.jpg',
                 'extract_password' => null,
@@ -328,7 +331,7 @@ JS,
 </ol>
 HTML,
                 'is_featured' => false,
-                'status' => 'draft',
+                'status' => 'published',
             ],
             [
                 'title' => 'Remotion Pack 02: 10 Template Grafik Data & Statistik Animasi',
@@ -337,7 +340,7 @@ HTML,
                 'version' => 'v1.0',
                 'file_size' => '18.5 KB (ZIP)',
                 'file_path' => null,
-                'external_url' => null,
+                'external_url' => 'https://sfl.gl/vxpack02',
                 'demo_url' => '/berita/apa-itu-video-remotion-dan-tutorial-lengkapnya',
                 'thumbnail_url' => '/images/articles/diagram-cara-kerja-remotion.jpg',
                 'extract_password' => null,
@@ -355,7 +358,7 @@ HTML,
 </ol>
 HTML,
                 'is_featured' => false,
-                'status' => 'draft',
+                'status' => 'published',
             ],
             [
                 'title' => 'Remotion Pack 03: 12 Template Tipografi Kinetik, Audio Wave & Shorts 9:16',
@@ -364,7 +367,7 @@ HTML,
                 'version' => 'v1.0',
                 'file_size' => '14.3 KB (ZIP)',
                 'file_path' => null,
-                'external_url' => null,
+                'external_url' => 'https://sfl.gl/vxpack03',
                 'demo_url' => '/berita/apa-itu-video-remotion-dan-tutorial-lengkapnya',
                 'thumbnail_url' => '/images/articles/remotion-video-tutorial-cover.jpg',
                 'extract_password' => null,
@@ -378,7 +381,7 @@ HTML,
 <p>Setiap komponen di <code>src/Root.tsx</code> tersedia dalam preset widescreen <code>1920x1080</code> dan vertikal <code>1080x1920</code> (akhiran <code>Shorts</code>).</p>
 HTML,
                 'is_featured' => false,
-                'status' => 'draft',
+                'status' => 'published',
             ],
             [
                 'title' => 'Remotion Master Pack: 81 Komponen Animasi & Transisi Lengkap (All-in-One)',
@@ -387,7 +390,7 @@ HTML,
                 'version' => 'v1.0',
                 'file_size' => '89.6 KB (ZIP)',
                 'file_path' => null,
-                'external_url' => null,
+                'external_url' => 'https://sfl.gl/vxmasterpack81',
                 'demo_url' => '/berita/apa-itu-video-remotion-dan-tutorial-lengkapnya',
                 'thumbnail_url' => '/images/articles/remotion-video-tutorial-cover.jpg',
                 'extract_password' => null,
@@ -402,7 +405,7 @@ HTML,
 </ul>
 HTML,
                 'is_featured' => true,
-                'status' => 'draft',
+                'status' => 'published',
             ],
         ];
     }

@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Schema;
 class ArticleContentService
 {
     // Naikkan versi ini setiap kali konten artikel bawaan diperbarui
-    public const VERSION = '2026_12_10_remotion_video_tutorial_v2';
+    public const VERSION = '2026_12_10_remotion_video_tutorial_v3';
 
     /**
      * Daftar artikel tipis (<500 kata / terbit serentak) & berisiko kebijakan AdSense

@@ -210,5 +210,11 @@ Artisan::command('vxai:adsense-optimize', function () {
         $this->info("✓ Kurasi artikel selesai: {$published} artikel unggulan tayang publik, {$draft} artikel tipis/berisiko diamankan di draft.");
     }
 
+    \App\Services\DownloadResourceService::syncDefaultResources(true);
+    if (Schema::hasTable('download_resources')) {
+        $dlPub = DB::table('download_resources')->where('status', 'published')->count();
+        $this->info("✓ Pusat Unduhan disinkronkan: {$dlPub} paket aplikasi, source code, dan template tayang publik.");
+    }
+
     $this->info('Selesai! Situs siap untuk pemindaian ulang Google Search Console & AdSense.');
 })->purpose('Aktifkan verifikasi AdSense, bersihkan slot dummy, favicon, Base64 gambar, robots.txt, dan kurasi artikel berkualitas');
