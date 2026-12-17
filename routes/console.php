@@ -216,5 +216,39 @@ Artisan::command('vxai:adsense-optimize', function () {
         $this->info("✓ Pusat Unduhan disinkronkan: {$dlPub} paket aplikasi, source code, dan template tayang publik.");
     }
 
+    // Bersihkan pesan spam bot lama di contact_messages secara otomatis
+    if (Schema::hasTable('contact_messages')) {
+        $purgedSpam = 0;
+        $allMsgs = DB::table('contact_messages')->get(['id', 'name', 'email', 'message']);
+        foreach ($allMsgs as $m) {
+            $check = \App\Services\ContactSpamGuard::inspect((string) $m->name, (string) $m->email, (string) $m->message);
+            if ($check['is_spam']) {
+                DB::table('contact_messages')->where('id', $m->id)->delete();
+                $purgedSpam++;
+            }
+        }
+        if ($purgedSpam > 0) {
+            $this->info("✓ Berhasil membersihkan {$purgedSpam} pesan spam bot dari kotak masuk admin.");
+        }
+    }
+
+    // Normalisasi timestamp masa depan (selisih zona waktu MySQL NOW() vs Laravel UTC) pada visitor_traffic
+    if (Schema::hasTable('visitor_traffic')) {
+        $futureCount = DB::table('visitor_traffic')->where('visited_at', '>', now()->addMinutes(2))->count();
+        if ($futureCount > 0) {
+            $diffRow = DB::selectOne('SELECT TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(), NOW()) as diff_sec');
+            $diffSec = (int) ($diffRow->diff_sec ?? 0);
+            if ($diffSec > 300 && config('app.timezone') === 'UTC') {
+                DB::statement(
+                    'UPDATE visitor_traffic SET visited_at = DATE_SUB(visited_at, INTERVAL ? SECOND) WHERE visited_at > ?',
+                    [$diffSec, now()->addMinutes(2)->format('Y-m-d H:i:s')]
+                );
+            } else {
+                DB::table('visitor_traffic')->where('visited_at', '>', now())->update(['visited_at' => now()]);
+            }
+            $this->info("✓ Berhasil menormalisasi {$futureCount} log trafik yang sebelumnya berselisih zona waktu.");
+        }
+    }
+
     $this->info('Selesai! Situs siap untuk pemindaian ulang Google Search Console & AdSense.');
 })->purpose('Aktifkan verifikasi AdSense, bersihkan slot dummy, favicon, Base64 gambar, robots.txt, dan kurasi artikel berkualitas');

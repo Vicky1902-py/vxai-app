@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\ContactMessage;
 use App\Models\DownloadResource;
 use App\Services\ArticleContentService;
+use App\Services\ContactSpamGuard;
 use App\Services\DownloadResourceService;
 use App\Services\PlaygroundChallengeService;
 use Illuminate\Http\Request;
@@ -297,30 +298,67 @@ class PublicController extends Controller
         return view('public.about', compact('settings'));
     }
 
-    public function contact()
+    public function contact(Request $request)
     {
         $settings = $this->getSettings();
-        return view('public.contact', compact('settings'));
+        $captchaQuestion = ContactSpamGuard::generateChallenge($request);
+        return view('public.contact', compact('settings', 'captchaQuestion'));
     }
 
     public function storeContact(Request $request)
     {
         DownloadResourceService::ensureSchema();
+
+        // Layer 1: Honeypot tersembunyi (manusia tidak pernah mengisi kolom ini; bot otomatis pasti mengisinya)
+        if ($request->filled('vx_hp_fax')) {
+            return redirect()->route('contact')->with('success', 'Pesan Anda telah diterima. Terima kasih telah menghubungi kami.');
+        }
+
+        // Layer 2: Cek kecepatan pengiriman (bot mengirim kurang dari 3 detik sejak form dibuka)
+        if (ContactSpamGuard::isSubmittedTooFast($request, 3)) {
+            return redirect()->route('contact')
+                ->withInput($request->except(['captcha_answer', 'vx_hp_fax']))
+                ->withErrors(['message' => 'Pengiriman terlalu cepat atau sesi formulir telah kedaluwarsa. Silakan tunggu sejenak lalu kirim ulang.']);
+        }
+
         $validated = $request->validate([
-            'name' => 'required|string|max:120',
+            'name' => 'required|string|min:2|max:120',
             'email' => 'required|email|max:180',
             'topic' => 'required|string|max:120',
             'message' => 'required|string|min:10|max:3000',
+            'captcha_answer' => 'required|integer',
         ], [
             'message.min' => 'Pesan minimal 10 karakter agar pengelola dapat memahaminya dengan jelas.',
+            'captcha_answer.required' => 'Mohon isi jawaban verifikasi keamanan sederhana terlebih dahulu.',
+            'captcha_answer.integer' => 'Jawaban verifikasi keamanan harus berupa angka.',
         ]);
+
+        // Layer 3: Verifikasi hitungan matematika anti-bot
+        if (!ContactSpamGuard::verifyChallenge($request)) {
+            return redirect()->route('contact')
+                ->withInput($request->except(['captcha_answer', 'vx_hp_fax']))
+                ->withErrors(['captcha_answer' => 'Jawaban verifikasi keamanan belum tepat. Silakan hitung ulang soal terbaru.']);
+        }
+
+        $cleanName = trim(strip_tags($validated['name']));
+        $cleanEmail = trim($validated['email']);
+        $cleanTopic = trim(strip_tags($validated['topic']));
+        $cleanMessage = trim(strip_tags($validated['message']));
+
+        // Layer 4: Deteksi otomatis pesan spam / promosi bot massal
+        $spamCheck = ContactSpamGuard::inspect($cleanName, $cleanEmail, $cleanMessage);
+        if ($spamCheck['is_spam']) {
+            return redirect()->route('contact')
+                ->withInput($request->except(['captcha_answer', 'vx_hp_fax']))
+                ->withErrors(['message' => 'Pesan tidak dapat dikirim karena terdeteksi sebagai promosi otomatis/spam. Jika Anda pengunjung asli, kurangi tautan eksternal atau hubungi kami via WhatsApp resmi.']);
+        }
 
         if (Schema::hasTable('contact_messages')) {
             ContactMessage::create([
-                'name' => strip_tags($validated['name']),
-                'email' => trim($validated['email']),
-                'topic' => strip_tags($validated['topic']),
-                'message' => strip_tags($validated['message']),
+                'name' => $cleanName,
+                'email' => $cleanEmail,
+                'topic' => $cleanTopic,
+                'message' => $cleanMessage,
                 'ip_address' => $request->ip(),
                 'status' => 'unread',
             ]);

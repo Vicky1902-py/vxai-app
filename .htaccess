@@ -24,16 +24,19 @@
     RewriteRule ^(.*)$ public/$1 [L,QSA]
 </IfModule>
 
-# Blokir akses langsung ke file sensitif (KEAMANAN)
-<Files .env>
-    Order allow,deny
-    Deny from all
-</Files>
-<Files artisan>
-    Order allow,deny
-    Deny from all
-</Files>
-<Files composer.json>
-    Order allow,deny
-    Deny from all
-</Files>
+# Blokir akses langsung ke file & folder sensitif (KEAMANAN)
+<FilesMatch "^(\.env|\.git|\.cpanel\.yml|artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

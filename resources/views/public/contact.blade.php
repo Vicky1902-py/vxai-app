@@ -65,6 +65,11 @@
                 <h2 class="text-sm font-bold text-slate-950 uppercase tracking-wider">Kirim Pesan Langsung</h2>
                 <form action="{{ route('public.contact.store') }}" method="POST" class="space-y-3">
                     @csrf
+                    <!-- Kolom jebakan anti-bot (disembunyikan dari pengguna asli) -->
+                    <div class="hidden" aria-hidden="true">
+                        <label for="vx-hp-fax">Nomor Fax Perusahaan</label>
+                        <input type="text" id="vx-hp-fax" name="vx_hp_fax" value="" tabindex="-1" autocomplete="new-password">
+                    </div>
                     <div>
                         <label for="contact-name" class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
                         <input type="text" id="contact-name" name="name" value="{{ old('name') }}"
@@ -78,17 +83,24 @@
                     <div>
                         <label for="contact-topic" class="block text-xs font-semibold text-slate-600 mb-1">Topik / Keperluan</label>
                         <select id="contact-topic" name="topic" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
-                            <option value="Pertanyaan Materi & Playground">Pertanyaan Materi &amp; Playground</option>
-                            <option value="Aplikasi & Unduhan Source Code">Aplikasi &amp; Unduhan Source Code</option>
-                            <option value="Koreksi Artikel / Laporan Bug">Koreksi Artikel / Laporan Bug</option>
-                            <option value="Kerjasama Sekolah & Guru SMK">Kerjasama Sekolah &amp; Guru SMK</option>
-                            <option value="Privasi, Hak Cipta & Kemitraan">Privasi, Hak Cipta &amp; Kemitraan</option>
+                            <option value="Pertanyaan Materi & Playground" {{ old('topic') === 'Pertanyaan Materi & Playground' ? 'selected' : '' }}>Pertanyaan Materi &amp; Playground</option>
+                            <option value="Aplikasi & Unduhan Source Code" {{ old('topic') === 'Aplikasi & Unduhan Source Code' ? 'selected' : '' }}>Aplikasi &amp; Unduhan Source Code</option>
+                            <option value="Koreksi Artikel / Laporan Bug" {{ old('topic') === 'Koreksi Artikel / Laporan Bug' ? 'selected' : '' }}>Koreksi Artikel / Laporan Bug</option>
+                            <option value="Kerjasama Sekolah & Guru SMK" {{ old('topic') === 'Kerjasama Sekolah & Guru SMK' ? 'selected' : '' }}>Kerjasama Sekolah &amp; Guru SMK</option>
+                            <option value="Privasi, Hak Cipta & Kemitraan" {{ old('topic') === 'Privasi, Hak Cipta & Kemitraan' ? 'selected' : '' }}>Privasi, Hak Cipta &amp; Kemitraan</option>
                         </select>
                     </div>
                     <div>
                         <label for="contact-msg" class="block text-xs font-semibold text-slate-600 mb-1">Pesan / Masukan</label>
                         <textarea id="contact-msg" name="message" rows="3"
                                   class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" placeholder="Tuliskan pesan Anda secara jelas..." required>{{ old('message') }}</textarea>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center justify-between gap-3">
+                        <label for="contact-captcha" class="text-xs font-semibold text-slate-700">
+                            Verifikasi Anti-Bot: <span class="font-mono font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">{{ $captchaQuestion ?? '3 + 4' }} = ?</span>
+                        </label>
+                        <input type="number" id="contact-captcha" name="captcha_answer" inputmode="numeric" min="0" max="99"
+                               class="w-24 px-3 py-1.5 border border-slate-300 bg-white rounded-lg text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" placeholder="Hasil" required>
                     </div>
                     <button type="submit" class="w-full bg-slate-950 hover:bg-blue-600 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors">
                         Kirim Pesan

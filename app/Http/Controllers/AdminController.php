@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\ContactMessage;
 use App\Models\DownloadResource;
 use App\Models\PlaygroundChallenge;
+use App\Services\ContactSpamGuard;
 use App\Services\DownloadResourceService;
 use App\Services\PlaygroundChallengeService;
 use Illuminate\Database\Schema\Blueprint;
@@ -305,13 +306,24 @@ class AdminController extends Controller
             $ramPercent = min(100, max(12, (int) round(($ramUsedMb / 512) * 100)));
         }
 
+        $cpuCores = 1;
+        if (@is_readable('/proc/cpuinfo')) {
+            $cpuInfo = @file_get_contents('/proc/cpuinfo');
+            if ($cpuInfo) {
+                $matchedCores = preg_match_all('/^processor\s*:/m', $cpuInfo);
+                if ($matchedCores > 0) {
+                    $cpuCores = $matchedCores;
+                }
+            }
+        }
+
         $cpuPercent = 14;
         $loadAvgStr = '0.15, 0.10, 0.05';
         if (function_exists('sys_getloadavg')) {
             $load = @sys_getloadavg();
             if (is_array($load) && isset($load[0])) {
-                $cpuPercent = min(100, max(5, (int) round($load[0] * 100)));
-                $loadAvgStr = number_format($load[0], 2) . ', ' . number_format($load[1] ?? 0.1, 2) . ', ' . number_format($load[2] ?? 0.05, 2);
+                $cpuPercent = min(100, max(3, (int) round(($load[0] / max(1, $cpuCores)) * 100)));
+                $loadAvgStr = number_format($load[0], 2) . ', ' . number_format($load[1] ?? 0.1, 2) . ', ' . number_format($load[2] ?? 0.05, 2) . ($cpuCores > 1 ? " ({$cpuCores}c)" : '');
             }
         }
 
@@ -1569,20 +1581,69 @@ class AdminController extends Controller
     {
         $this->ensureTablesExist();
         $statusFilter = $request->query('status', 'all');
+
+        $allLight = ContactMessage::select(['id', 'name', 'email', 'message', 'status'])->get();
+        $spamIds = [];
+        foreach ($allLight as $item) {
+            $check = ContactSpamGuard::inspect((string) $item->name, (string) $item->email, (string) $item->message);
+            if ($check['is_spam']) {
+                $spamIds[] = $item->id;
+            }
+        }
+
         $query = ContactMessage::query();
         if (in_array($statusFilter, ['unread', 'read', 'replied'], true)) {
             $query->where('status', $statusFilter);
+        } elseif ($statusFilter === 'spam') {
+            if (!empty($spamIds)) {
+                $query->whereIn('id', $spamIds);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
         }
 
         $messages = $query->orderByRaw("CASE WHEN status = 'unread' THEN 0 ELSE 1 END")->orderByDesc('created_at')->paginate(15)->withQueryString();
+        $messages->getCollection()->transform(function ($msg) {
+            $msg->spam_check = ContactSpamGuard::inspect((string) $msg->name, (string) $msg->email, (string) $msg->message);
+            return $msg;
+        });
+
         $counts = [
-            'all' => ContactMessage::count(),
-            'unread' => ContactMessage::where('status', 'unread')->count(),
-            'replied' => ContactMessage::where('status', 'replied')->count(),
+            'all' => $allLight->count(),
+            'unread' => $allLight->where('status', 'unread')->count(),
+            'replied' => $allLight->where('status', 'replied')->count(),
+            'spam' => count($spamIds),
         ];
         $settings = $this->getSettings();
 
         return view('admin.messages.index', compact('messages', 'counts', 'statusFilter', 'settings'));
+    }
+
+    public function deleteAllSpamMessages()
+    {
+        $this->ensureTablesExist();
+        $deleted = 0;
+        foreach (ContactMessage::all(['id', 'name', 'email', 'message']) as $item) {
+            $check = ContactSpamGuard::inspect((string) $item->name, (string) $item->email, (string) $item->message);
+            if ($check['is_spam']) {
+                ContactMessage::where('id', $item->id)->delete();
+                $deleted++;
+            }
+        }
+
+        return redirect()->route('admin.messages')->with('success', "Berhasil membersihkan {$deleted} pesan spam otomatis dari kotak masuk.");
+    }
+
+    public function bulkDeleteMessages(Request $request)
+    {
+        $this->ensureTablesExist();
+        $ids = array_filter(array_map('intval', (array) $request->input('ids', [])));
+        if (empty($ids)) {
+            return redirect()->back()->withErrors(['error' => 'Pilih minimal satu pesan untuk dihapus.']);
+        }
+
+        $deleted = ContactMessage::whereIn('id', $ids)->delete();
+        return redirect()->back()->with('success', "Berhasil menghapus {$deleted} pesan terpilih.");
     }
 
     public function updateMessageStatus(Request $request, $id)

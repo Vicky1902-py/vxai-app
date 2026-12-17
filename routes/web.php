@@ -65,7 +65,7 @@ Route::get('/privacy-policy', [PublicController::class, 'privacyPolicy'])->name(
 Route::get('/terms', [PublicController::class, 'terms'])->name('terms');
 Route::get('/about', [PublicController::class, 'about'])->name('about');
 Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
-Route::post('/contact', [PublicController::class, 'storeContact'])->middleware('throttle:5,1')->name('public.contact.store');
+Route::post('/contact', [PublicController::class, 'storeContact'])->middleware('throttle:3,5')->name('public.contact.store');
 
 // Endpoint Resmi ads.txt (Dinamis dari Pengaturan Admin - Google AdSense)
 Route::get('/ads.txt', [PublicController::class, 'adsTxt'])->name('ads.txt');
@@ -121,6 +121,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
     // Kotak Masuk Pesan Kontak Pengunjung
     Route::get('/messages', [AdminController::class, 'messages'])->name('admin.messages');
+    Route::post('/messages/delete-spam', [AdminController::class, 'deleteAllSpamMessages'])->name('admin.messages.delete_spam');
+    Route::post('/messages/bulk-delete', [AdminController::class, 'bulkDeleteMessages'])->name('admin.messages.bulk_delete');
     Route::post('/messages/{id}/status', [AdminController::class, 'updateMessageStatus'])->name('admin.messages.status');
     Route::delete('/messages/{id}', [AdminController::class, 'deleteMessage'])->name('admin.messages.delete');
 

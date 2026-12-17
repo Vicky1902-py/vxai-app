@@ -10,6 +10,8 @@ try {
         'password' => '',
     ];
 
+    $appTimezone = 'UTC';
+
     if (file_exists($envPath)) {
         $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
         foreach ($lines as $line) {
@@ -24,9 +26,19 @@ try {
                 if ($key === 'DB_DATABASE') $dbConfig['database'] = $val;
                 if ($key === 'DB_USERNAME') $dbConfig['username'] = $val;
                 if ($key === 'DB_PASSWORD') $dbConfig['password'] = $val;
+                if ($key === 'APP_TIMEZONE' && $val !== '') $appTimezone = $val;
             }
         }
     }
+
+    try {
+        $tzObj = new DateTimeZone($appTimezone);
+    } catch (\Throwable $e) {
+        $tzObj = new DateTimeZone('UTC');
+    }
+    $nowDt = new DateTimeImmutable('now', $tzObj);
+    $nowFormatted = $nowDt->format('Y-m-d H:i:s');
+    $fiveMinAgoFormatted = $nowDt->modify('-5 minutes')->format('Y-m-d H:i:s');
 
     $dsn = "mysql:host={$dbConfig['host']};port={$dbConfig['port']};dbname={$dbConfig['database']};charset=utf8mb4";
     $pdo = new PDO($dsn, $dbConfig['username'], $dbConfig['password'], [
@@ -60,12 +72,12 @@ try {
     elseif (preg_match('/firefox/i', $userAgent)) $browser = 'Firefox';
     elseif (preg_match('/opera|opr/i', $userAgent)) $browser = 'Opera';
 
-    // Deduplikasi kunjungan per IP dalam rentang 5 menit
-    $stmt = $pdo->prepare("SELECT id FROM visitor_traffic WHERE ip_address = ? AND page_url = ? AND visited_at >= DATE_SUB(NOW(), INTERVAL 5 MINUTE) LIMIT 1");
-    $stmt->execute([$ip, $path]);
+    // Deduplikasi kunjungan per IP dalam rentang 5 menit (mengikuti APP_TIMEZONE Laravel)
+    $stmt = $pdo->prepare("SELECT id FROM visitor_traffic WHERE ip_address = ? AND page_url = ? AND visited_at >= ? LIMIT 1");
+    $stmt->execute([$ip, $path, $fiveMinAgoFormatted]);
     if (!$stmt->fetch()) {
-        $ins = $pdo->prepare("INSERT INTO visitor_traffic (ip_address, page_url, referer, device, browser, user_agent, visited_at) VALUES (?, ?, ?, ?, ?, ?, NOW())");
-        $ins->execute([$ip, $path, $referer, $device, $browser, substr($userAgent, 0, 255)]);
+        $ins = $pdo->prepare("INSERT INTO visitor_traffic (ip_address, page_url, referer, device, browser, user_agent, visited_at) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $ins->execute([$ip, $path, $referer, $device, $browser, substr($userAgent, 0, 255), $nowFormatted]);
     }
 } catch (\Throwable $e) {
     // Abaikan jika database belum siap agar halaman tetap cepat dan tampil sempurna
