@@ -277,7 +277,7 @@
         {!! $article->formatted_content !!}
     </main>
 
-    <!-- Kotak Penulis & Kredibilitas E-E-A-T -->
+    <!-- Kotak Penulis -->
     <section data-reveal class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/90 space-y-4">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div class="flex items-center gap-4">
@@ -289,34 +289,23 @@
                         <a href="{{ $article->author_url }}" class="font-bold text-slate-950 text-base hover:text-blue-600 transition-colors">
                             {{ $article->author_name ?? 'Vicky Koroh' }}
                         </a>
-                        <span class="font-mono text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/80">
-                            Penulis Terverifikasi
+                        <span class="font-mono text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200/80">
+                            Penulis
                         </span>
                     </div>
                     <p class="text-xs text-slate-500">
-                        Software Engineer, Pendidik Vokasi SMK NTT &amp; Pengembang guru.vxai.online
+                        Redaksi &amp; Pengajar {{ $settings['app_name'] ?? 'VxAI Coding Lab' }} • Diperbarui {{ $article->formatted_date }}
                     </p>
                 </div>
             </div>
             <a href="{{ $article->author_url }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-900 text-xs font-semibold transition-colors shrink-0">
-                <span>Profil &amp; Portofolio</span>
+                <span>Arsip Penulis</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
             </a>
         </div>
         <p class="text-xs text-slate-600 leading-relaxed pt-3 border-t border-slate-100">
-            Setiap materi dan contoh kode pada artikel ini ditulis melalui riset langsung dan pengujian teknis agar menyajikan panduan orisinal, akurat, dan siap dipraktikkan oleh pelajar maupun praktisi.
+            Menemukan kesalahan kode atau informasi yang sudah berubah? Kirim koreksi melalui halaman <a href="{{ route('contact') }}" class="text-blue-600 font-semibold hover:underline">Hubungi Pengelola</a> dengan menyertakan tautan artikel ini.
         </p>
-        <div class="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-500 font-medium">
-            <span class="inline-flex items-center gap-1.5 text-emerald-700">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
-                <span>Ditinjau &amp; Teruji Teknis</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5 text-slate-600">
-                <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg>
-                <span>Standar Editorial E-E-A-T</span>
-            </span>
-            <span class="text-slate-400">Diperbarui {{ $article->formatted_date }}</span>
-        </div>
     </section>
 
     <!-- Banner Praktik Langsung ke Playground -->

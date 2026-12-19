@@ -83,8 +83,8 @@
                     <!-- Minimalist Evidence Strip -->
                     <div data-reveal data-delay="240" class="pt-5 border-t border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-4">
                         <div>
-                            <div class="font-mono text-lg font-bold text-slate-950">500+</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">Pembelajar SMK</div>
+                            <div class="font-mono text-lg font-bold text-slate-950">Gratis</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Tanpa Instalasi</div>
                         </div>
                         <div>
                             <div class="font-mono text-lg font-bold text-slate-950">10 Level</div>
@@ -95,8 +95,8 @@
                             <div class="text-[11px] text-slate-500 mt-0.5">Artikel Teknis</div>
                         </div>
                         <div>
-                            <div class="font-mono text-lg font-bold text-slate-950">0 ms</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">Render di Browser</div>
+                            <div class="font-mono text-lg font-bold text-slate-950">3 Bahasa</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">HTML, CSS &amp; JS</div>
                         </div>
                     </div>
                 </div>

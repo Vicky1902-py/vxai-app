@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Kebijakan Privasi & Kepatuhan UU PDP - ' . ($settings['app_name'] ?? 'VxAI'))
+@section('disable_adsense', true)
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -12,7 +13,7 @@
                 Kepatuhan UU No. 27 Tahun 2022 (UU PDP) & Standar Keamanan Global
             </div>
             <h1 class="text-3xl md:text-4xl font-black text-gray-900 border-b pb-4">Kebijakan Privasi (Privacy Policy)</h1>
-            <p class="text-xs text-gray-400 mt-2">Terakhir diperbarui: {{ date('d F Y') }} | Berlaku untuk platform resmi <a href="{{ route('home') }}" class="text-blue-600 underline font-medium">https://vxai.online</a></p>
+            <p class="text-xs text-gray-400 mt-2">Terakhir diperbarui: 19 Desember 2026 | Berlaku untuk platform resmi <a href="{{ route('home') }}" class="text-blue-600 underline font-medium">https://vxai.online</a></p>
         </div>
 
         <p>
@@ -46,7 +47,7 @@
             {{ $settings['app_name'] ?? 'VxAI Coding Lab' }} menerapkan pencatatan berkas log sistem (<em>system logs</em>) yang mencakup alamat protokol internet (IP Address), jenis peramban (browser), perujuk situs (referer), cap waktu akses, dan agen pengguna (user-agent).
         </p>
         <p>
-            <strong>Tujuan Pencatatan IP:</strong> Alamat IP dicatat dan dipelihara secara utuh sebagai instrumen vital pemantauan keamanan siber, mitigasi serangan penolakan layanan (DDoS), penangkalan bot berbahaya, serta audit pencegahan penyalahgunaan sistem (*abuse prevention*) pada fitur Live Code Playground dan API. Data ini disimpan dalam lingkungan database terlindungi dan tidak digunakan untuk tujuan komersial di luar integritas operasional platform.
+            <strong>Tujuan Pencatatan IP:</strong> Alamat IP dicatat dan dipelihara secara utuh sebagai instrumen vital pemantauan keamanan siber, mitigasi serangan penolakan layanan (DDoS), penangkalan bot berbahaya, serta audit pencegahan penyalahgunaan sistem (<em>abuse prevention</em>) pada fitur Live Code Playground dan API. Data ini disimpan dalam lingkungan database terlindungi dan tidak digunakan untuk tujuan komersial di luar integritas operasional platform.
         </p>
 
         <!-- 3. Hak Subjek Data -->

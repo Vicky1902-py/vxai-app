@@ -236,7 +236,7 @@ class WebArticles
                 'slug' => 'panduan-membangun-asisten-belajar-rag-dokumen-javascript-python',
                 'category' => 'coding',
                 'summary' => 'Tutorial teknis komprehensif bagi siswa SMK Jurusan RPL/PPLG dan pengembang web pemula dalam merekayasa sistem pencarian materi cerdas berbasis Retrieval-Augmented Generation (RAG): memahami konsep Text Embeddings, menghitung kemiripan Cosine Similarity, serta membangun antarmuka web interaktif yang menampilkan kutipan sitasi sumber secara real-time.',
-                'content' => '<p>Di era teknologi kecerdasan buatan saat ini, banyak siswa SMK jurusan Rekayasa Perangkat Lunak (RPL/PPLG) beranggapan bahwa membangun aplikasi AI membutuhkan keahlian matematika doktor atau modal server berharga puluhan juta rupiah. Anggapan ini keliru! Salah satu teknologi AI paling dicari oleh industri saat ini—<strong>Retrieval-Augmented Generation (RAG)</strong>—dapat dibangun oleh pengembang pemula menggunakan JavaScript dan Python dasar.</p>
+                'content' => '<p>Banyak siswa SMK jurusan Rekayasa Perangkat Lunak (RPL/PPLG) mengira bahwa membangun aplikasi AI selalu membutuhkan keahlian riset tingkat lanjut atau server mahal. Padahal, salah satu pola arsitektur AI paling praktis saat ini—<strong>Retrieval-Augmented Generation (RAG)</strong>—dapat dibangun sendiri oleh pemula menggunakan JavaScript dan Python dasar.</p>
 <p>Dalam panduan edukatif ini, kita akan membongkar cara kerja arsitektur sistem seperti <em>Google NotebookLM</em> dan mempraktikkannya untuk membuat <strong>Asisten Belajar Mandiri Berbasis Dokumen Modul Ajar SMK</strong>.</p>
 
 <img src="/images/articles/rag-asisten-belajar-cover.jpg" alt="Diagram arsitektur asisten belajar RAG yang menghubungkan dokumen modul ajar dengan pencarian vektor AI dan editor kode" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
@@ -335,9 +335,25 @@ ${studentQuestion}`;</pre>
     &lt;/form&gt;
 &lt;/div&gt;</pre>
 
-<h2>6. Kesimpulan & Langkah Pengembangan Lanjutan</h2>
-<p>Dengan memahami arsitektur RAG di atas, para siswa kejuruan tidak lagi sekadar menjadi konsumen pasif teknologi kecerdasan buatan, melainkan kreator inovasi yang mampu membangun solusi nyata untuk kebutuhan sekolah masing-masing.</p>
-<p>Langkah berikutnya yang dapat dieksplorasi adalah menerapkan penyimpanan vektor lokal menggunakan <em>IndexedDB</em> di browser atau <em>SQLite-vec</em> di server sekolah sehingga asisten ajar dapat beroperasi secara cepat, hemat kuota internet, dan aman bagi privasi data seluruh civitas akademika.</p>',
+<h2>6. Troubleshooting &amp; Evaluasi Kualitas Asisten RAG</h2>
+<p>Ketika siswa pertama kali menguji prototipe RAG menggunakan modul PDF sekolah, ada beberapa kendala yang hampir pasti muncul. Daftar berikut membantu Anda mendiagnosis penyebabnya dengan cepat:</p>
+<ul>
+    <li><strong>Jawaban masih ngawur atau tidak sesuai modul:</strong> Kemungkinan ukuran potongan teks (<em>chunk size</em>) terlalu besar (misalnya 1.500 kata per potong) sehingga kalimat inti tenggelam di tengah paragraf lain. Turunkan ukuran chunk menjadi 250–400 kata dengan <em>overlap</em> 40–60 kata antar potongan agar konteks tidak terputus di tengah kalimat.</li>
+    <li><strong>Dokumen relevan tidak terpilih saat pencarian:</strong> Pengguna sering bertanya memakai istilah sehari-hari sementara modul memakai istilah formal (misal siswa menulis "ulang kode" padahal modul menulis "looping / perulangan"). Solusinya, gabungkan pencarian vektor (<em>semantic search</em>) dengan pencarian kata kunci sederhana (BM25 / LIKE SQL).</li>
+    <li><strong>Tabel dan rumus di PDF berantakan:</strong> Alat ekstraksi teks biasa sering merusak urutan kolom tabel. Ubah modul penting ke format Markdown bersih terlebih dahulu sebelum di-chunk agar setiap baris tabel tetap terbaca utuh.</li>
+    <li><strong>Skor kemiripan selalu rendah (&lt; 0.35):</strong> Terapkan ambang batas minimum (<em>threshold</em>). Jika skor chunk terbaik berada di bawah ambang tersebut, jangan paksa LLM menjawab — langsung tampilkan pesan jujur bahwa topik belum ditemukan di modul.</li>
+</ul>
+
+<h2>7. Checklist Pengujian Sebelum Dipresentasikan (UKK / Demo Kelas)</h2>
+<ol>
+    <li>Siapkan minimal 10 pertanyaan uji: 5 pertanyaan yang jawabannya ada jelas di modul, 3 pertanyaan parafrase (bahasa berbeda), dan 2 pertanyaan jebakan yang tidak ada di modul.</li>
+    <li>Pastikan 2 pertanyaan jebakan dijawab dengan penolakan sopan, bukan karangan bebas dari AI.</li>
+    <li>Periksa apakah setiap jawaban faktual menampilkan nomor halaman atau judul bagian sumber yang benar saat dicek manual.</li>
+    <li>Simpan kunci API di sisi server (backend PHP/Node/Python), jangan pernah menaruhnya langsung di file JavaScript browser publik.</li>
+</ol>
+
+<h2>8. Kesimpulan &amp; Langkah Pengembangan Lanjutan</h2>
+<p>Dengan memahami alur chunking, embedding, pencarian cosine similarity, dan pembatasan system prompt, siswa kejuruan dapat membangun asisten belajar yang benar-benar bertumpu pada materi kelas. Tahap berikutnya adalah menyimpan vektor lokal menggunakan <em>IndexedDB</em> di browser atau <em>SQLite-vec</em> di server sekolah sehingga asisten dapat dipakai dengan hemat kuota dan aman bagi privasi data sekolah.</p>',
                 'thumbnail_url' => '/images/articles/rag-asisten-belajar-cover.jpg',
                 'author_id' => 1,
                 'author_name' => 'Vicky Koroh',

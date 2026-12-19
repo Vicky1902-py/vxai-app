@@ -2,6 +2,7 @@
 
 @section('title', 'Hubungi Kami (Contact) - ' . ($settings['app_name'] ?? 'VxAI Coding Lab'))
 @section('meta_description', 'Saluran kontak resmi VxAI Coding Lab untuk pertanyaan pembelajaran koding, koreksi artikel, kolaborasi sekolah SMK, serta informasi kebijakan privasi dan kemitraan.')
+@section('disable_adsense', true)
 
 @section('content')
 @php

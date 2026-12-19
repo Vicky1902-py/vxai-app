@@ -2,6 +2,7 @@
 
 @section('title', 'Tentang Kami (About Us) - ' . ($settings['app_name'] ?? 'VxAI Coding Lab'))
 @section('meta_description', 'Profil resmi VxAI Coding Lab: visi, misi pendidikan vokasi, standar editorial teknis, pengembang platform, serta komitmen akses gratis pembelajaran koding dan AI di Indonesia.')
+@section('disable_adsense', true)
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

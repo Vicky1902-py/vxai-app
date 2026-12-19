@@ -1,13 +1,14 @@
 @extends('layouts.public')
 
 @section('title', 'Syarat dan Ketentuan (Terms of Service) - ' . ($settings['app_name'] ?? 'VxAI'))
+@section('disable_adsense', true)
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <div class="bg-white rounded-3xl p-8 md:p-12 border border-gray-200 shadow-sm space-y-6 text-gray-700 leading-relaxed text-sm">
         
         <h1 class="text-3xl font-black text-gray-900 border-b pb-4">Syarat dan Ketentuan Layanan</h1>
-        <p class="text-xs text-gray-400">Terakhir diperbarui: {{ date('d F Y') }}</p>
+        <p class="text-xs text-gray-400">Terakhir diperbarui: 19 Desember 2026</p>
 
         <p>
             Selamat datang di <strong>{{ $settings['app_name'] ?? 'VxAI Coding Lab' }}</strong>. Dengan mengakses dan menggunakan platform ini, Anda menyetujui untuk terikat oleh syarat dan ketentuan berikut. Jika Anda tidak menyetujui salah satu bagian dari ketentuan ini, Anda dilarang menggunakan platform ini.

@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Schema;
 class ArticleContentService
 {
     // Naikkan versi ini setiap kali konten artikel bawaan diperbarui
-    public const VERSION = '2026_12_10_remotion_video_tutorial_v3';
+    public const VERSION = '2026_12_19_adsense_quality_v4';
 
     /**
      * Daftar artikel tipis (<500 kata / terbit serentak) & berisiko kebijakan AdSense
@@ -29,9 +29,11 @@ class ArticleContentService
     public static function getAdsenseDraftSlugs(): array
     {
         return [
-            // Berisiko kebijakan (frasa "bebas sensor" / bypass Colab)
+            // Berisiko kebijakan (bypass langganan / root / Frida / shortlink beriklan / "bebas sensor")
+            'tips-langganan-google-ai-pro-18-bulan-seharga-0',
             'panduan-lengkap-menjalankan-comfyui-image-to-video-di-google-colab-100-gratis-bebas-sensor',
             // Artikel sangat singkat (<500 kata) & terbit massal pada tanggal yang sama
+            'proyek-nyata-pemula-memadukan-html-css-logika-koding',
             'membangun-talenta-digital-vokasi-flobamorata-ntt',
             'alarm-dari-para-ahli-perlombaan-inovasi-ai-tanpa-pengawasan-ketat-berisiko-mengancam-umat-manusia',
             'keamanan-aplikasi-android-izin-runtime-enkripsi-proteksi-apk',
@@ -423,7 +425,22 @@ SELAIN ITU:
 
 <h2>Pesan Motivasi untuk Calon Coder</h2>
 <blockquote>"Setiap programmer ahli di Google, Microsoft, atau startup unicorn pernah menghasilkan pesan error merah di layar mereka ribuan kali. Yang membedakan pemenang dan yang menyerah hanyalah rasa penasaran untuk mencari tahu mengapa kodenya belum berjalan."</blockquote>
-<p>Luangkan waktu 20 menit setiap hari untuk koding. Otakmu akan perlahan terbiasa dengan pola pikir komputasional. Selamat datang di dunia koding — dunianya para pencipta solusi!</p>',
+<p>Luangkan waktu 20 menit setiap hari untuk koding. Otakmu akan perlahan terbiasa dengan pola pikir komputasional.</p>
+
+<h2>Kesalahan Umum Pemula saat Belajar Logika Pemrograman</h2>
+<p>Di kelas maupun saat belajar mandiri, banyak pemula merasa buntu bukan karena tidak mampu, melainkan terjebak pola kebiasaan berikut:</p>
+<ul>
+    <li><strong>Langsung menulis kode tanpa menulis alur di kertas:</strong> Biasakan menulis langkah kasar (<em>pseudocode</em>) dalam bahasa Indonesia terlebih dahulu—input apa yang diterima, proses apa yang dijalankan, dan output apa yang diharapkan.</li>
+    <li><strong>Menyalin kode tanpa membaca pesan error:</strong> Saat layar menampilkan error merah, baca nomor baris dan kata kunci utamanya dulu. Mayoritas error pemula berasal dari salah ketik nama variabel, kurung yang belum tertutup, atau tanda kutip yang hilang.</li>
+    <li><strong>Mengubah terlalu banyak baris sekaligus:</strong> Ubah satu bagian kecil lalu langsung jalankan ulang. Jika langsung mengubah sepuluh baris sekaligus, Anda akan kesulitan melacak baris mana yang memicu masalah baru.</li>
+</ul>
+
+<h2>Latihan Singkat Mandiri (Tanpa Instalasi)</h2>
+<p>Coba terjemahkan dua soal logika harian ini ke dalam <em>pseudocode</em> di buku catatan sebelum menuliskannya menjadi kode JavaScript di Live Playground:</p>
+<ol>
+    <li><strong>Penentu Tarif Parkir:</strong> Jika durasi parkir kurang dari atau sama dengan 2 jam, biaya Rp2.000. Setiap jam berikutnya ditambah Rp1.000. Tampilkan total biaya berdasarkan input jam parkir.</li>
+    <li><strong>Pengecek Predikat Nilai:</strong> Terima angka nilai 0–100. Tampilkan predikat <code>A</code> (≥ 85), <code>B</code> (75–84), <code>C</code> (65–74), atau <code>Perlu Remedial</code> (&lt; 65).</li>
+</ol>',
                 'thumbnail_url' => 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80',
                 'author_id' => 1,
                 'author_name' => 'Tim Pengajar VxAI',
@@ -591,10 +608,22 @@ SELAIN ITU:
 
 <h2>3 Keuntungan Nyata Menggunakan HTML Semantik</h2>
 <ol>
-    <li><strong>Peringkat SEO Lebih Tinggi:</strong> Mesin pencari seperti Google dan Bing dapat langsung mengenali mana judul utama, mana isi artikel, dan mana menu situs, sehingga situsmu berpeluang tampil di halaman pertama hasil pencarian.</li>
-    <li><strong>Aksesibilitas Universal (Accessibility / A11y):</strong> Penyandang disabilitas yang menggunakan alat bantu pembaca layar tunanetra (Screen Reader) dapat melompat langsung ke menu navigasi atau ke artikel utama tanpa harus mendengarkan ribuan baris teks acak.</li>
-    <li><strong>Kode Jauh Lebih Mudah Dirawat (Maintainable):</strong> Ketika kamu atau rekan satu tim membuka kembali file kodingan ini 6 bulan ke depan, kalian langsung tahu fungsi setiap blok kode dalam hitungan detik.</li>
-</ol>',
+    <li><strong>Peringkat SEO Lebih Tinggi:</strong> Mesin pencari seperti Google dan Bing dapat langsung mengenali mana judul utama, mana isi artikel, dan mana menu situs, sehingga situsmu berpeluang tampil lebih relevan di hasil pencarian.</li>
+    <li><strong>Aksesibilitas Universal (Accessibility / A11y):</strong> Pengguna pembaca layar (<em>Screen Reader</em>) dapat melompat langsung ke menu navigasi atau isi artikel utama tanpa harus mendengarkan ribuan baris teks acak.</li>
+    <li><strong>Kode Jauh Lebih Mudah Dirawat (Maintainable):</strong> Ketika kamu atau rekan satu tim membuka kembali file HTML 6 bulan ke depan, fungsi setiap blok langsung terbaca jelas.</li>
+</ol>
+
+<h2>Daftar Periksa Tag Semantik Sebelum Dipublikasikan</h2>
+<p>Gunakan daftar periksa singkat ini setiap kali selesai membangun halaman web baru agar strukturnya rapi untuk browser maupun mesin pencari:</p>
+<ul>
+    <li><strong>Hanya satu <code>&lt;h1&gt;</code> per halaman:</strong> Gunakan <code>&lt;h1&gt;</code> untuk judul utama halaman, lalu susun subjudul secara berurutan (<code>&lt;h2&gt;</code> → <code>&lt;h3&gt;</code>) tanpa melompati tingkatan hanya demi mengecilkan ukuran huruf.</li>
+    <li><strong>Bungkus isi utama dengan <code>&lt;main&gt;</code>:</strong> Hindari menaruh navigasi, sidebar, dan footer di dalam <code>&lt;main&gt;</code> agar teknologi bantu tahu area bacaan inti halaman.</li>
+    <li><strong>Gunakan <code>&lt;button&gt;</code> untuk aksi, <code>&lt;a&gt;</code> untuk perpindahan halaman:</strong> Jangan membuat tombol interaktif memakai tag <code>&lt;div onclick="..."&gt;</code> karena elemen tersebut tidak dapat diakses melalui tombol <em>Tab</em> keyboard.</li>
+    <li><strong>Isi atribut <code>alt</code> pada setiap gambar informatif:</strong> Tuliskan deskripsi singkat isi gambar, bukan nama file acak seperti <code>IMG_202601.jpg</code>.</li>
+</ul>
+
+<h2>Kapan Tetap Boleh Memakai <code>&lt;div&gt;</code> dan <code>&lt;span&gt;</code>?</h2>
+<p>HTML semantik bukan berarti melarang total penggunaan <code>&lt;div&gt;</code>. Tag <code>&lt;div&gt;</code> dan <code>&lt;span&gt;</code> tetap tepat digunakan murni sebagai wadah tata letak (misalnya pembungkus CSS Grid/Flexbox, latar dekoratif, atau pengatur jarak margin) ketika elemen tersebut tidak membawa makna struktur dokumen tersendiri. Mulai saja dari satu aturan sederhana: pilih tag bermakna lebih dulu sebelum kembali ke <code>&lt;div&gt;</code>, lalu uji struktur dokumen memakai ekstensi validator HTML atau fitur <em>Accessibility Tree</em> pada DevTools browser.</p>',
                 'thumbnail_url' => 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1200&q=80',
                 'author_id' => 1,
                 'author_name' => 'Tim Riset Rekayasa Web',
@@ -659,12 +688,23 @@ sampai saya mencoba menjawabnya."</code></pre>
 Sebagai mentor, tolong berikan 3 masukan agar kode ini lebih rapi, sesuai standar 
 semantik industri, dan lebih cepat dimuat di browser."</code></pre>
 
-<h2>Aturan Emas: Hindari "Jebakan Ketergantungan AI"</h2>
+<h2>Aturan Praktis: Hindari Ketergantungan Berlebihan pada AI</h2>
 <ul>
-    <li><strong>Jangan pernah sekadar Copy-Paste buta:</strong> Jika kamu menyalin kode dari AI tanpa memahami satu baris pun artinya, kemampuan kodingmu tidak akan pernah bertumbuh.</li>
-    <li><strong>Ketik ulang kode dengan tanganmu sendiri:</strong> Mengetik manual melatih ingatan motorik (<em>muscle memory</em>) jarimu terhadap tanda kurung, titik koma, dan sintaks penting.</li>
-    <li><strong>AI adalah kopilot, kamu adalah kaptennya:</strong> Jangan biarkan AI mengambil alih seluruh proses berpikir. Gunakan AI untuk memperjelas keraguanmu, memvalidasi ide, dan mempercepat pemahaman.</li>
-</ul>',
+    <li><strong>Jangan sekadar Copy-Paste buta:</strong> Jika kamu menyalin kode dari AI tanpa memahami artinya, kemampuan debuggingmu tidak akan berkembang saat kode mengalami error di proyek nyata.</li>
+    <li><strong>Ketik ulang kode dengan tanganmu sendiri:</strong> Mengetik manual melatih ingatan motorik terhadap tanda kurung, struktur blok, dan sintaks penting.</li>
+    <li><strong>Selalu verifikasi di browser atau terminal:</strong> AI dapat menyebut nama fungsi atau atribut yang sudah usang. Biasakan menguji setiap saran kode langsung di Live Playground atau lingkungan lokalmu.</li>
+</ul>
+
+<h2>Template Prompt Siap Pakai untuk Pelajar</h2>
+<p>Simpan tiga pola prompt berikut dan sesuaikan isi di dalam tanda kurung siku sesuai proyek yang sedang kamu kerjakan:</p>
+<ol>
+    <li><strong>Mode Debugging Error:</strong> <em>"Saya sedang membuat [fitur] menggunakan [HTML/CSS/JS/Python]. Saat saya melakukan [aksi], muncul pesan error: [tempel error]. Berikut potongan kode relevan saya: [kode]. Tunjukkan penyebab utamanya dalam 2 kalimat, lalu beri tahu baris mana yang harus saya perbaiki tanpa menulis ulang seluruh proyek."</em></li>
+    <li><strong>Mode Perbandingan Dua Solusi:</strong> <em>"Bandingkan cara [pendekatan A] vs [pendekatan B] untuk kasus [masalah] pada aplikasi pemula. Jelaskan kelebihan, kekurangan, serta kapan sebaiknya memilih masing-masing dengan bahasa sederhana."</em></li>
+    <li><strong>Mode Pengujian Mandiri:</strong> <em>"Saya sudah membuat fungsi berikut: [kode]. Buat 5 skenario input ekstrem (misalnya string kosong, angka negatif, atau teks panjang) yang mungkin membuat kode saya gagal, tetapi jangan langsung berikan perbaikannya dulu."</em></li>
+</ol>
+
+<h2>Kebiasaan Aman Saat Mengirim Kode ke AI</h2>
+<p>Sebelum menempelkan kode ke layanan AI publik, selalu hapus informasi sensitif seperti kata sandi database, token API, alamat email pribadi, atau data nilai siswa asli. Ganti nilai rahasia tersebut dengan teks contoh seperti <code>API_KEY_CONTOH</code> agar privasi dan keamanan proyek tetap terjaga. Kebiasaan kecil ini penting sejak masa belajar di sekolah agar kamu terbiasa menjaga keamanan data ketika kelak bekerja menangani sistem produksi milik sekolah, instansi, atau perusahaan.</p>',
                 'thumbnail_url' => 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80',
                 'author_id' => 1,
                 'author_name' => 'Tim Riset AI VxAI',
@@ -910,6 +950,7 @@ semantik industri, dan lebih cepat dimuat di browser."</code></pre>
                 $existing = DB::table('articles')->where('slug', $item['slug'])->first();
 
                 if ($existing) {
+                    $targetFeatured = $targetStatus === 'published' ? (bool) $item['is_featured'] : false;
                     $updateData = [
                         'title' => $item['title'],
                         'category' => $item['category'],
@@ -918,8 +959,7 @@ semantik industri, dan lebih cepat dimuat di browser."</code></pre>
                         'thumbnail_url' => $item['thumbnail_url'],
                         'author_name' => $item['author_name'],
                         'status' => $targetStatus,
-                        'is_featured' => $targetStatus === 'published' ? $item['is_featured'] : false,
-                        'updated_at' => now(),
+                        'is_featured' => $targetFeatured,
                     ];
 
                     if (isset($staggeredDates[$item['slug']])) {
@@ -931,7 +971,30 @@ semantik industri, dan lebih cepat dimuat di browser."</code></pre>
                         $updateData['views_count'] = 0;
                     }
 
-                    DB::table('articles')->where('slug', $item['slug'])->update($updateData);
+                    // Hanya ubah baris & updated_at jika ada perubahan nyata (agar sitemap lastmod jujur)
+                    $hasChanges = false;
+                    foreach ($updateData as $col => $val) {
+                        $currentVal = $existing->{$col} ?? null;
+                        if ($col === 'is_featured') {
+                            if ((bool) $currentVal !== (bool) $val) {
+                                $hasChanges = true;
+                                break;
+                            }
+                        } elseif ($col === 'published_at') {
+                            if (substr((string) $currentVal, 0, 19) !== substr((string) $val, 0, 19)) {
+                                $hasChanges = true;
+                                break;
+                            }
+                        } elseif ((string) $currentVal !== (string) $val) {
+                            $hasChanges = true;
+                            break;
+                        }
+                    }
+
+                    if ($hasChanges) {
+                        $updateData['updated_at'] = now();
+                        DB::table('articles')->where('id', $existing->id)->update($updateData);
+                    }
                 } else {
                     // Insert baru dengan views_count = 0
                     $item['views_count'] = 0;

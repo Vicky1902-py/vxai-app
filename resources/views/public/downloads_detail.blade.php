@@ -3,6 +3,7 @@
 @section('title', $resource->title . ' - Pusat Unduhan ' . ($settings['app_name'] ?? 'VxAI Coding Lab'))
 @section('meta_description', $resource->summary ?: 'Unduh gratis ' . $resource->title . ' dari VxAI Coding Lab.')
 @section('og_image', $resource->safe_thumbnail)
+@section('disable_adsense', true)
 
 @push('styles')
 <style>

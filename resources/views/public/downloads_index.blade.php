@@ -2,6 +2,7 @@
 
 @section('title', 'Pusat Unduhan Aplikasi, Source Code & E-Book - ' . ($settings['app_name'] ?? 'VxAI Coding Lab'))
 @section('meta_description', 'Unduh gratis aplikasi pendidikan karya Vicky Koroh, starter source code HTML CSS JavaScript siap pakai, serta panduan PDF untuk siswa dan guru SMK.')
+@section('disable_adsense', true)
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">

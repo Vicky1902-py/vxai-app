@@ -58,33 +58,117 @@ class PublicController extends Controller
         return view('welcome', compact('settings', 'totalSubmissions', 'totalStudents', 'totalArticles', 'latestArticles'));
     }
 
-    // Halaman Profil Penulis & Inovator (E-E-A-T Google AdSense)
+    // Halaman Profil Penulis & Inovator (Profil Autentik per Penulis)
     public function authorProfile($slug = null)
     {
         ArticleContentService::syncDefaultArticles();
         $settings = $this->getSettings();
+        $email = $settings['contact_email'] ?? 'admin@vxai.online';
+        $normalizedSlug = $slug ? \Illuminate\Support\Str::slug($slug) : 'vicky-koroh';
 
-        // Data Penulis Utama / Founder
-        $author = [
-            'name' => 'Vicky Koroh',
-            'title' => 'Pendidik Vokasi Rekayasa Perangkat Lunak & Inovator AI',
-            'role' => 'Founder & Lead Developer VxAI Lab & guru.vxai.online',
-            'institution' => 'Pendidik Vokasi Kejuruan & Jaringan SMK se-Nusa Tenggara Timur (NTT)',
-            'bio' => 'Pendidik kejuruan dan full-stack software engineer berbasis di Kupang, Nusa Tenggara Timur (NTT). Berfokus pada demokratisasi pembelajaran koding dan integrasi kecerdasan artifisial untuk pendidikan vokasi di Indonesia. Berpengalaman mendampingi komunitas guru dan siswa SMK di NTT dalam penguasaan kurikulum teknologi digital, serta pengembang mandiri platform Sistem Perangkat Ajar SMK 2026 (guru.vxai.online) yang berlandaskan regulasi resmi BSKAP No. 046/H/KR/2025 dan Permendikdasmen No. 13/2025.',
-            'avatar' => !empty($settings['app_logo']) ? asset($settings['app_logo']) : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-            'skills' => ['HTML5 / CSS3 / JS', 'Laravel & PHP 8.2+', 'Kurikulum Merdeka SMK', 'Deep Learning 3M', 'Pure Expert Systems', 'Tailwind CSS'],
-            'social' => [
-                'github' => 'https://github.com/Vicky1902-py',
-                'website' => 'https://guru.vxai.online',
-                'email' => $settings['contact_email'] ?? 'admin@vxai.online',
-            ]
+        $authorRegistry = [
+            'vicky-koroh' => [
+                'slug' => 'vicky-koroh',
+                'name' => 'Vicky Koroh',
+                'initials' => 'VK',
+                'badge' => 'Founder & Pendidik Vokasi',
+                'title' => 'Pendidik Vokasi Rekayasa Perangkat Lunak & Pengembang Web',
+                'role' => 'Founder & Lead Developer VxAI Lab & guru.vxai.online',
+                'institution' => 'Jaringan Pendidikan Vokasi SMK, Kupang (NTT)',
+                'bio' => 'Pendidik kejuruan dan pengembang full-stack web berbasis di Kupang, Nusa Tenggara Timur (NTT). Fokus utama meliputi pembelajaran pemrograman web untuk siswa SMK, pengembangan aplikasi ujian CBT offline portabel, serta Sistem Perangkat Ajar SMK 2026 (guru.vxai.online) berbasis regulasi Kurikulum Merdeka BSKAP No. 046/H/KR/2025 dan Permendikdasmen No. 13/2025.',
+                'skills' => ['HTML5 / CSS3 / JS', 'Laravel & PHP 8.2+', 'Kurikulum Merdeka SMK', 'Sistem Ujian CBT Offline', 'Tailwind CSS', 'Git & GitHub Pages'],
+                'show_founder_projects' => true,
+                'social' => [
+                    'github' => 'https://github.com/Vicky1902-py',
+                    'website' => 'https://guru.vxai.online',
+                    'email' => $email,
+                ],
+            ],
+            'izak-robinson-koroh' => [
+                'slug' => 'izak-robinson-koroh',
+                'name' => 'Izak Robinson Koroh',
+                'initials' => 'IR',
+                'badge' => 'Kontributor Teknis',
+                'title' => 'Penulis & Kontributor Artikel Teknologi',
+                'role' => 'Kontributor VxAI Coding Lab',
+                'institution' => 'VxAI Coding Lab, Kupang (NTT)',
+                'bio' => 'Kontributor yang menulis panduan praktis pemrograman Python, arsitektur dan optimasi perangkat keras komputer, serta pengenalan sains komputasi modern bagi pelajar dan pembaca umum.',
+                'skills' => ['Python Dasar', 'Perangkat Keras PC', 'Linux & Produktivitas Dev', 'Komputasi Modern'],
+                'show_founder_projects' => false,
+                'social' => [
+                    'github' => null,
+                    'website' => null,
+                    'email' => $email,
+                ],
+            ],
+            'tim-pengajar-vxai' => [
+                'slug' => 'tim-pengajar-vxai',
+                'name' => 'Tim Pengajar VxAI',
+                'initials' => 'TP',
+                'badge' => 'Tim Kurikulum',
+                'title' => 'Penyusun Modul Dasar Koding & Latihan Praktik',
+                'role' => 'Tim Pengajar VxAI Coding Lab',
+                'institution' => 'VxAI Coding Lab',
+                'bio' => 'Tim pengajar dan penyusun materi pengantar pemrograman web yang merancang panduan bertahap HTML, CSS, logika algoritma, dan latihan interaktif untuk pemula serta siswa SMK.',
+                'skills' => ['HTML5 & CSS3', 'Logika Pemrograman', 'Modul Praktik SMK', 'Evaluasi Kode'],
+                'show_founder_projects' => false,
+                'social' => [
+                    'github' => null,
+                    'website' => null,
+                    'email' => $email,
+                ],
+            ],
+            'tim-riset-ai-vxai' => [
+                'slug' => 'tim-riset-ai-vxai',
+                'name' => 'Tim Riset AI VxAI',
+                'initials' => 'AI',
+                'badge' => 'Redaksi AI',
+                'title' => 'Penyusun Materi Literasi & Rekayasa AI',
+                'role' => 'Tim Riset AI VxAI Coding Lab',
+                'institution' => 'VxAI Coding Lab',
+                'bio' => 'Tim redaksi yang membahas dasar-dasar kecerdasan buatan (AI), teknik prompt engineering praktis untuk belajar koding, serta pemanfaatan AI secara etis di dunia pendidikan.',
+                'skills' => ['Dasar AI & ML', 'Prompt Engineering', 'Etika AI Pendidikan'],
+                'show_founder_projects' => false,
+                'social' => [
+                    'github' => null,
+                    'website' => null,
+                    'email' => $email,
+                ],
+            ],
+            'tim-riset-rekayasa-web' => [
+                'slug' => 'tim-riset-rekayasa-web',
+                'name' => 'Tim Riset Rekayasa Web',
+                'initials' => 'RW',
+                'badge' => 'Redaksi Web',
+                'title' => 'Penyusun Panduan Standar Web & SEO Teknis',
+                'role' => 'Tim Riset Rekayasa Web VxAI',
+                'institution' => 'VxAI Coding Lab',
+                'bio' => 'Tim redaksi yang mengulas standar HTML5 semantik, aksesibilitas web, performa halaman, dan praktik rekayasa frontend modern untuk pelajar dan pengembang pemula.',
+                'skills' => ['HTML5 Semantik', 'Aksesibilitas Web', 'SEO Teknis', 'Frontend Modern'],
+                'show_founder_projects' => false,
+                'social' => [
+                    'github' => null,
+                    'website' => null,
+                    'email' => $email,
+                ],
+            ],
         ];
+
+        if (!isset($authorRegistry[$normalizedSlug])) {
+            abort(404);
+        }
+
+        $author = $authorRegistry[$normalizedSlug];
 
         $articles = collect();
         if (Schema::hasTable('articles')) {
             $articles = Article::published()
                 ->orderBy('published_at', 'desc')
-                ->get();
+                ->get()
+                ->filter(function ($art) use ($normalizedSlug) {
+                    return \Illuminate\Support\Str::slug($art->author_name ?? 'vicky-koroh') === $normalizedSlug;
+                })
+                ->values();
         }
 
         return view('public.author_profile', compact('settings', 'author', 'articles'));
@@ -392,8 +476,12 @@ class PublicController extends Controller
             $downloads = DownloadResource::published()->orderBy('updated_at', 'desc')->get();
         }
 
-        $now = now()->toAtomString();
-        $xml = view('public.sitemap', compact('articles', 'downloads', 'now'))->render();
+        $latestArticleDate = $articles->max(fn ($a) => $a->updated_at ?? $a->published_at);
+        $latestDownloadDate = $downloads->max(fn ($d) => $d->updated_at ?? $d->created_at);
+        $homeLastMod = ($latestArticleDate ? \Carbon\Carbon::parse($latestArticleDate)->toAtomString() : '2026-12-19T00:00:00+00:00');
+        $downloadsLastMod = ($latestDownloadDate ? \Carbon\Carbon::parse($latestDownloadDate)->toAtomString() : '2026-12-10T00:00:00+00:00');
+        $staticLastMod = '2026-12-19T00:00:00+00:00';
+        $xml = view('public.sitemap', compact('articles', 'downloads', 'homeLastMod', 'downloadsLastMod', 'staticLastMod'))->render();
 
         return response($xml, 200)
             ->header('Content-Type', 'application/xml; charset=utf-8');

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 class DownloadResourceService
 {
-    public const VERSION = '2026_12_10_remotion_packs_published_v3';
+    public const VERSION = '2026_12_19_adsense_direct_drive_v4';
 
     public static function ensureSchema(): void
     {
@@ -77,9 +77,20 @@ class DownloadResourceService
                     DownloadResource::create($item);
                 } elseif (
                     (empty($existing->external_url) && empty($existing->file_path) && $existing->status === 'draft')
+                    || str_contains((string) $existing->external_url, 'sfl.gl')
                     || ($force && str_starts_with($item['slug'], 'remotion-'))
                 ) {
-                    $existing->update($item);
+                    // Hanya update & ubah updated_at jika data benar-benar berubah (jaga lastmod sitemap jujur)
+                    $changed = false;
+                    foreach ($item as $field => $val) {
+                        if ($existing->{$field} != $val) {
+                            $changed = true;
+                            break;
+                        }
+                    }
+                    if ($changed) {
+                        $existing->update($item);
+                    }
                 }
             }
 
@@ -311,7 +322,7 @@ JS,
                 'version' => 'v1.0',
                 'file_size' => '15.2 KB (ZIP)',
                 'file_path' => null,
-                'external_url' => 'https://sfl.gl/vxpack01',
+                'external_url' => 'https://drive.google.com/uc?export=download&id=1ORRvxtQfuBNYEQqRNNjwQwkkD1lhdspn',
                 'demo_url' => '/berita/apa-itu-video-remotion-dan-tutorial-lengkapnya',
                 'thumbnail_url' => '/images/articles/remotion-video-tutorial-cover.jpg',
                 'extract_password' => null,
@@ -340,7 +351,7 @@ HTML,
                 'version' => 'v1.0',
                 'file_size' => '18.5 KB (ZIP)',
                 'file_path' => null,
-                'external_url' => 'https://sfl.gl/vxpack02',
+                'external_url' => 'https://drive.google.com/uc?export=download&id=1fMNTUn_7Fk1GWQh3Ev9vUT3_2XT6UsxB',
                 'demo_url' => '/berita/apa-itu-video-remotion-dan-tutorial-lengkapnya',
                 'thumbnail_url' => '/images/articles/diagram-cara-kerja-remotion.jpg',
                 'extract_password' => null,
@@ -367,7 +378,7 @@ HTML,
                 'version' => 'v1.0',
                 'file_size' => '14.3 KB (ZIP)',
                 'file_path' => null,
-                'external_url' => 'https://sfl.gl/vxpack03',
+                'external_url' => 'https://drive.google.com/uc?export=download&id=1k2DlseUdkc23Pxxe2IcMlYRPTggOFG5A',
                 'demo_url' => '/berita/apa-itu-video-remotion-dan-tutorial-lengkapnya',
                 'thumbnail_url' => '/images/articles/remotion-video-tutorial-cover.jpg',
                 'extract_password' => null,
@@ -390,7 +401,7 @@ HTML,
                 'version' => 'v1.0',
                 'file_size' => '89.6 KB (ZIP)',
                 'file_path' => null,
-                'external_url' => 'https://sfl.gl/vxmasterpack81',
+                'external_url' => 'https://drive.google.com/uc?export=download&id=1-GJm6d51_zxwphgdR2OsxcapsvicbqqL',
                 'demo_url' => '/berita/apa-itu-video-remotion-dan-tutorial-lengkapnya',
                 'thumbnail_url' => '/images/articles/remotion-video-tutorial-cover.jpg',
                 'extract_password' => null,

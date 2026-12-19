@@ -205,6 +205,50 @@ Artisan::command('vxai:adsense-optimize', function () {
             }
         }
 
+        // Pastikan artikel manual berisiko kebijakan (bypass langganan / Frida / root / sfl.gl) diamankan ke draft
+        $riskyCount = DB::table('articles')
+            ->where('status', 'published')
+            ->where(function ($q) {
+                $q->where('slug', 'tips-langganan-google-ai-pro-18-bulan-seharga-0')
+                    ->orWhere('content', 'like', '%开通Pro试用叠加.bat%')
+                    ->orWhere('content', 'like', '%sfl.gl/VxAIPro%')
+                    ->orWhere('content', 'like', '%sfl.gl/mumuvx%');
+            })
+            ->update([
+                'status' => 'draft',
+                'is_featured' => false,
+                'updated_at' => now(),
+            ]);
+        if ($riskyCount > 0) {
+            $this->info("✓ Berhasil memindahkan {$riskyCount} artikel berisiko kebijakan ke status draft.");
+        }
+
+        // Bersihkan sisa tautan shortlink sfl.gl pada artikel CBT yang dipublikasikan
+        $cbtSflArticles = DB::table('articles')
+            ->where('content', 'like', '%sfl.gl/%')
+            ->get(['id', 'content']);
+        $cleanedSfl = 0;
+        foreach ($cbtSflArticles as $artRow) {
+            $newBody = str_replace(
+                ['https://sfl.gl/newcbtvx', 'https://sfl.gl/panduan'],
+                [
+                    'https://drive.google.com/uc?export=download&id=1T2__2er8SYW_FedGOmM_aJSZcdTXEzFq',
+                    '/downloads/PANDUAN_CBT_OFFLINE_VICKY_KOROH.pdf',
+                ],
+                (string) $artRow->content
+            );
+            if ($newBody !== $artRow->content) {
+                DB::table('articles')->where('id', $artRow->id)->update([
+                    'content' => $newBody,
+                    'updated_at' => now(),
+                ]);
+                $cleanedSfl++;
+            }
+        }
+        if ($cleanedSfl > 0) {
+            $this->info("✓ Berhasil mengganti tautan shortlink sfl.gl menjadi link langsung Google Drive/PDF pada {$cleanedSfl} artikel.");
+        }
+
         $published = DB::table('articles')->where('status', 'published')->count();
         $draft = DB::table('articles')->where('status', 'draft')->count();
         $this->info("✓ Kurasi artikel selesai: {$published} artikel unggulan tayang publik, {$draft} artikel tipis/berisiko diamankan di draft.");

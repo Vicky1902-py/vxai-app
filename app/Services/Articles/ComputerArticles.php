@@ -158,7 +158,15 @@ class ComputerArticles
     </tbody>
 </table>
 
-<p>Memahami arsitektur hardware memungkinkan programmer menulis kode yang lebih efisien dengan memanfaatkan akselerasi perangkat keras yang tepat untuk setiap jenis masalah komputasi.</p>',
+<p>Memahami perbedaan antara CPU, GPU, TPU, dan NPU membantu programmer memilih perangkat kerja yang tepat serta menulis kode yang lebih efisien sesuai karakteristik komputasi masing-masing prosesor.</p>
+
+<h2>Panduan Praktis Memilih Perangkat untuk Kebutuhan Belajar &amp; Kerja</h2>
+<ul>
+    <li><strong>Belajar Web Dasar (HTML, CSS, JavaScript, PHP/Laravel):</strong> Fokus utama ada pada kecepatan single-core CPU, RAM minimal 16 GB, dan SSD NVMe. GPU diskrit belum diperlukan.</li>
+    <li><strong>Pengembangan Aplikasi Mobile &amp; Kontainer Docker:</strong> Prioritaskan CPU multi-core (minimal 6 core / 12 thread) dan RAM 16–32 GB agar emulator Android dan kontainer database tidak saling berebut memori.</li>
+    <li><strong>Praktik Machine Learning &amp; Video AI Lokal:</strong> Utamakan GPU dengan VRAM besar (minimal 8–12 GB) serta ekosistem driver stabil; bila dana terbatas, gunakan akselerator cloud GPU sesuai jam pakai saja.</li>
+    <li><strong>Pemrosesan AI Ringan Harian (Transkripsi, Blur Kamera, Ringkasan Lokal):</strong> Laptop generasi baru yang sudah dilengkapi NPU mampu menangani beban inferensi ringan tersebut jauh lebih hemat baterai dibanding memaksa GPU bekerja penuh.</li>
+</ul>',
                 'thumbnail_url' => 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80',
                 'author_id' => 1,
                 'author_name' => 'Vicky Koroh',
@@ -212,7 +220,16 @@ swap=4GB</pre>
 </ol>
 
 <h2>4. Manajemen Panas (Thermal Throttling)</h2>
-<p>Saat laptop mencapai suhu 95°C ke atas, prosesor secara otomatis memangkas clock speed untuk melindungi komponen dari kerusakan fisik. Lakukan pembersihan debu pada kipas ventilasi setiap 6 bulan sekali dan ganti pasta termal jika perangkat Anda telah berusia lebih dari 2 tahun. Gunakan dudukan laptop (*laptop stand*) berventilasi agar udara dingin dapat terserap leluasa dari bagian bawah casing.</p>',
+<p>Saat laptop mencapai suhu 95°C ke atas, prosesor secara otomatis memangkas clock speed untuk melindungi komponen dari kerusakan fisik. Lakukan pembersihan debu pada kipas ventilasi setiap 6 bulan sekali dan ganti pasta termal jika perangkat Anda telah berusia lebih dari 2 tahun. Gunakan dudukan laptop (*laptop stand*) berventilasi agar udara dingin dapat terserap leluasa dari bagian bawah casing.</p>
+
+<h2>5. Checklist Pemeliharaan Rutin Bulanan untuk Programmer</h2>
+<p>Agar laptop koding tetap gesit sepanjang semester tanpa harus sering instal ulang sistem operasi, jadwalkan pemeriksaan ringan 10 menit setiap akhir bulan:</p>
+<ul>
+    <li><strong>Bersihkan cache build dan dependensi lama:</strong> Folder <code>node_modules</code>, cache Docker (<code>docker system prune</code>), dan cache composer/npm pada proyek lama sering menumpuk puluhan gigabyte tanpa disadari.</li>
+    <li><strong>Periksa kesehatan SSD (S.M.A.R.T.):</strong> Gunakan utilitas seperti CrystalDiskInfo (Windows) atau <code>smartctl</code> (Linux) untuk memantau persentase umur sisa SSD dan suhu kerja saat menyalin file besar.</li>
+    <li><strong>Audit aplikasi startup:</strong> Matikan layanan yang tidak selalu dipakai setiap kali laptop menyala (seperti updater berat atau database server yang hanya dibutuhkan pada mata pelajaran tertentu).</li>
+    <li><strong>Verifikasi cadangan kode (backup):</strong> Pastikan proyek penting sudah di-push ke repositori Git jarak jauh atau disalin ke penyimpanan eksternal agar pergantian partisi dual-boot maupun kerusakan SSD mendadak tidak menghilangkan tugas sekolah.</li>
+</ul>',
                 'thumbnail_url' => 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1200&q=80',
                 'author_id' => 1,
                 'author_name' => 'Izak Robinson Koroh',

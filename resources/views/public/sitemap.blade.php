@@ -3,64 +3,64 @@
     <!-- Halaman Utama & Fitur Unggulan -->
     <url>
         <loc>{{ url('/') }}</loc>
-        <lastmod>{{ $now }}</lastmod>
-        <changefreq>daily</changefreq>
+        <lastmod>{{ $homeLastMod }}</lastmod>
+        <changefreq>weekly</changefreq>
         <priority>1.0</priority>
     </url>
     <url>
         <loc>{{ route('public.playground') }}</loc>
-        <lastmod>{{ $now }}</lastmod>
-        <changefreq>weekly</changefreq>
+        <lastmod>2026-12-08T00:00:00+00:00</lastmod>
+        <changefreq>monthly</changefreq>
         <priority>0.9</priority>
     </url>
     <url>
         <loc>{{ route('public.learning') }}</loc>
-        <lastmod>{{ $now }}</lastmod>
-        <changefreq>weekly</changefreq>
+        <lastmod>2026-12-08T00:00:00+00:00</lastmod>
+        <changefreq>monthly</changefreq>
         <priority>0.9</priority>
     </url>
     <url>
         <loc>{{ route('public.author') }}</loc>
-        <lastmod>{{ $now }}</lastmod>
+        <lastmod>{{ $staticLastMod }}</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>{{ route('public.news') }}</loc>
-        <lastmod>{{ $now }}</lastmod>
-        <changefreq>daily</changefreq>
+        <lastmod>{{ $homeLastMod }}</lastmod>
+        <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>
     <url>
         <loc>{{ route('public.downloads') }}</loc>
-        <lastmod>{{ $now }}</lastmod>
-        <changefreq>weekly</changefreq>
+        <lastmod>{{ $downloadsLastMod }}</lastmod>
+        <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
 
-    <!-- Halaman Legalitas & Informasi Resmi (AdSense & Transparansi) -->
+    <!-- Halaman Legalitas & Informasi Resmi -->
     <url>
         <loc>{{ route('about') }}</loc>
-        <lastmod>{{ $now }}</lastmod>
-        <changefreq>monthly</changefreq>
+        <lastmod>2026-12-08T00:00:00+00:00</lastmod>
+        <changefreq>yearly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>{{ route('contact') }}</loc>
-        <lastmod>{{ $now }}</lastmod>
-        <changefreq>monthly</changefreq>
+        <lastmod>2026-12-17T00:00:00+00:00</lastmod>
+        <changefreq>yearly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>{{ route('privacy') }}</loc>
-        <lastmod>{{ $now }}</lastmod>
-        <changefreq>monthly</changefreq>
+        <lastmod>{{ $staticLastMod }}</lastmod>
+        <changefreq>yearly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>{{ route('terms') }}</loc>
-        <lastmod>{{ $now }}</lastmod>
-        <changefreq>monthly</changefreq>
+        <lastmod>{{ $staticLastMod }}</lastmod>
+        <changefreq>yearly</changefreq>
         <priority>0.5</priority>
     </url>
 
@@ -68,8 +68,8 @@
     @foreach($articles as $art)
     <url>
         <loc>{{ route('public.news.detail', $art->slug) }}</loc>
-        <lastmod>{{ $art->updated_at ? $art->updated_at->toAtomString() : $now }}</lastmod>
-        <changefreq>weekly</changefreq>
+        <lastmod>{{ ($art->updated_at ?? $art->published_at ?? $art->created_at)?->toAtomString() ?? $homeLastMod }}</lastmod>
+        <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     @endforeach
@@ -79,9 +79,9 @@
         @foreach($downloads as $dl)
         <url>
             <loc>{{ route('public.downloads.detail', $dl->slug) }}</loc>
-            <lastmod>{{ $dl->updated_at ? $dl->updated_at->toAtomString() : $now }}</lastmod>
+            <lastmod>{{ ($dl->updated_at ?? $dl->created_at)?->toAtomString() ?? $downloadsLastMod }}</lastmod>
             <changefreq>monthly</changefreq>
-            <priority>0.7</priority>
+            <priority>0.6</priority>
         </url>
         @endforeach
     @endif

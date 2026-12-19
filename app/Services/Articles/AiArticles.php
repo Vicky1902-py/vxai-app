@@ -34,7 +34,7 @@ class AiArticles
     <li><strong>Reinforcement Learning from Logic (RL):</strong> Dilatih menggunakan algoritma pembelajaran penguatan berskala besar untuk memaksimalkan validitas bukti logis, bukan sekadar gaya bahasa yang terdengar meyakinkan.</li>
 </ul>
 
-<h2>2. Dampak Revolusioner pada Rekayasa Perangkat Lunak</h2>
+<h2>2. Dampak Nyata pada Pekerjaan Rekayasa Perangkat Lunak</h2>
 <p>Bagi para software engineer dan programmer, kehadiran reasoning models mengubah AI dari sekadar alat bantu ketik autocomplete (seperti GitHub Copilot generasi awal) menjadi <strong>Staff Engineer Digital</strong> yang mampu mendesain arsitektur sistem end-to-end.</p>
 
 <ol>
@@ -54,14 +54,55 @@ class AiArticles
 
 <img src="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=1200&q=80" alt="Programmer menelaah kode logika tingkat tinggi di terminal modern" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
 
-<h2>3. Tips Prompting Terbaik untuk Memanfaatkan Reasoning Models</h2>
+<h2>3. Panduan Menyusun Prompt untuk Reasoning Models</h2>
 <p>Karena arsitektur reasoning models telah memiliki mekanisme pemikiran mandiri, teknik prompt engineering juga harus disesuaikan:</p>
 <ul>
     <li><strong>Jangan Paksa Menuliskan "Pikirkan Langkah Demi Langkah":</strong> Model penalaran telah secara otomatis melakukannya di tingkat arsitektur. Memaksakan instruksi CoT manual justru sering kali membatasi keleluasaan eksplorasi internal AI.</li>
     <li><strong>Berikan Batasan Masalah (Constraints) yang Ketat:</strong> Jelaskan secara spesifik apa yang TIDAK boleh dilakukan, batas kompleksitas waktu (Big O Notation), dan format output yang diharapkan.</li>
     <li><strong>Gunakan Sebagai Sparring Partner Logika:</strong> Minta model untuk menantang asumsi arsitektur Anda dengan pertanyaan seperti: <em>"Bedah potensi kegagalan sistem ini jika beban transaksi melonjak 100 kali lipat."</em></li>
 </ul>
-<p>Dengan menguasai cara kerja model penalaran cerdas ini, Anda selangkah lebih maju dalam memimpin transformasi industri perangkat lunak masa depan.</p>',
+<p>Dengan menguasai cara kerja model penalaran bertahap ini, tim pengembang dapat memaksimalkan ketelitian analisis kode tanpa mengorbankan peninjauan manusia.</p>
+
+<h2>4. Kapan Perlu Memakai Reasoning Model vs Model Cepat Biasa?</h2>
+<p>Tidak semua tugas pemrograman membutuhkan model penalaran yang lambat dan berbiaya token lebih tinggi. Berikut panduan praktis memilih jenis model sesuai kebutuhan harian di kelas maupun proyek nyata:</p>
+<table>
+    <thead>
+        <tr>
+            <th>Jenis Tugas</th>
+            <th>Model yang Disarankan</th>
+            <th>Alasan Praktis</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Menulis boilerplate HTML/CSS, rename variabel, membuat komentar fungsi</td>
+            <td>Model cepat (non-reasoning / Flash)</td>
+            <td>Respons instan, biaya rendah, dan akurasi sudah sangat memadai untuk pola standar.</td>
+        </tr>
+        <tr>
+            <td>Debugging race condition, query SQL lambat, atau bug lintas banyak file</td>
+            <td>Reasoning Model</td>
+            <td>Mampu menelusuri alur eksekusi bertahap dan memeriksa asumsi sebelum memberi patch.</td>
+        </tr>
+        <tr>
+            <td>Merancang skema database, aturan keamanan akses, atau migrasi arsitektur</td>
+            <td>Reasoning Model</td>
+            <td>Membantu memetakan risiko tepi (<em>edge case</em>) dan konflik dependensi sejak awal.</td>
+        </tr>
+        <tr>
+            <td>Latihan siswa SMK (menjelaskan konsep dasar &amp; sintaks error)</td>
+            <td>Model cepat</td>
+            <td>Lebih hemat kuota dan jawaban langsung to-the-point tanpa jeda tunggu panjang.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>5. Kesalahan Umum saat Menggunakan Reasoning Models</h2>
+<ul>
+    <li><strong>Menyalin solusi tanpa menulis ulang pengujian:</strong> Model penalaran tetap bisa membuat asumsi keliru tentang versi framework atau konfigurasi server lokal Anda. Selalu jalankan uji unit dan cek log error secara langsung.</li>
+    <li><strong>Memberi konteks kode setengah-setengah:</strong> Jika Anda hanya menempelkan satu potongan fungsi tanpa definisi tipe data atau pesan error lengkap, model akan menebak kontrak data dan sering meleset.</li>
+    <li><strong>Mengabaikan batasan performa:</strong> Jelaskan apakah aplikasi berjalan di shared hosting, laptop RAM 8 GB, atau server cloud besar agar solusi yang disarankan realistis untuk diimplementasikan.</li>
+</ul>',
                 'thumbnail_url' => 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=80',
                 'author_id' => 1,
                 'author_name' => 'Vicky Koroh',
