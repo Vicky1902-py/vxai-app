@@ -2,31 +2,28 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Live Code Playground - {{ $settings['app_name'] ?? 'VxAI Coding Lab' }}</title>
-    <meta name="description" content="Editor HTML, CSS, dan JavaScript interaktif dengan pratinjau langsung. Terbuka gratis untuk publik dan pelajar.">
-    
-    <!-- Favicon -->
+    <meta name="description" content="Editor HTML5, CSS3, dan JavaScript interaktif dengan Live Console, Uji Responsif HP/Tablet, Pemeriksa Tugas Otomatis, dan Tutor Cerdas. Gratis untuk pelajar dan publik.">
+
     @php
         $faviconRel = !empty($settings['app_favicon']) ? ltrim($settings['app_favicon'], '/') : '';
         $faviconHref = ($faviconRel !== '' && file_exists(public_path($faviconRel))) ? asset($faviconRel) : asset('favicon.ico');
         $canonicalPlayground = preg_replace('#^https?://(?:www\.)?vxai\.online#i', 'https://vxai.online', url()->current());
+        $adsenseClient = !empty($settings['adsense_client_id']) ? trim($settings['adsense_client_id']) : 'ca-pub-3916810451792947';
     @endphp
     <link rel="icon" href="{{ $faviconHref }}">
+    <link rel="canonical" href="{{ $canonicalPlayground }}">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    
-    <!-- CodeMirror CSS -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css">
-    
-    <!-- URL Kanonikal SEO -->
-    <link rel="canonical" href="{{ $canonicalPlayground }}">
 
-    <!-- Google Search Console & Webmaster Verification -->
+    <!-- CodeMirror 5 Core + Theme -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+
     @if(!empty($settings['google_site_verification']))
         @if(\Illuminate\Support\Str::startsWith(trim($settings['google_site_verification']), '<meta'))
             {!! $settings['google_site_verification'] !!}
@@ -39,991 +36,1505 @@
         {!! $settings['custom_meta_tags'] !!}
     @endif
 
-    <!-- Google AdSense Verification Meta (Tanpa skrip iklan pada layar editor alat interaktif) -->
-    @php
-        $adsenseClient = !empty($settings['adsense_client_id']) ? trim($settings['adsense_client_id']) : 'ca-pub-3916810451792947';
-    @endphp
+    <!-- Verifikasi AdSense tanpa script iklan di layar editor alat interaktif -->
     @if(!empty($adsenseClient))
         <meta name="google-adsense-account" content="{{ $adsenseClient }}">
     @endif
 
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        code, pre, .font-mono, .CodeMirror { font-family: 'JetBrains Mono', monospace !important; font-size: 13.5px; }
-        .CodeMirror { height: 100%; position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+        :root {
+            --cm-font-size: 13px;
+        }
+        html, body {
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+            background: #020617;
+        }
+        code, pre, .font-mono, .CodeMirror {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace !important;
+        }
+        .CodeMirror {
+            height: 100%;
+            position: absolute;
+            inset: 0;
+            font-size: var(--cm-font-size);
+            line-height: 1.6;
+            background: #0B1120 !important;
+        }
+        .CodeMirror-gutters {
+            background: #080E1A !important;
+            border-right: 1px solid rgba(51, 65, 85, 0.55) !important;
+        }
+        .CodeMirror-activeline-background {
+            background: rgba(56, 189, 248, 0.06) !important;
+        }
+        .CodeMirror-matchingbracket {
+            outline: 1px solid rgba(56, 189, 248, 0.65);
+            color: #F8FAFC !important;
+            background: rgba(56, 189, 248, 0.14);
+        }
+        .CodeMirror-matchingtag {
+            background: rgba(251, 146, 60, 0.18);
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 7px; height: 7px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.65); border-radius: 9999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.85); }
+        .preview-stage-wrap {
+            background-image: radial-gradient(rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        .preview-device-frame {
+            transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 220ms ease, box-shadow 220ms ease;
+        }
         @media (max-width: 767px) {
             .mobile-hidden { display: none !important; }
             .mobile-flex { display: flex !important; }
         }
-        .modal-enter { animation: modalFadeIn 0.3s ease-out forwards; }
+        .modal-enter { animation: modalFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
         @keyframes modalFadeIn {
-            from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+            from { opacity: 0; transform: scale(0.96) translateY(-8px); }
             to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .inline-chip {
+            background: rgba(30, 41, 59, 0.95);
+            color: #7DD3FC;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 0.06rem 0.35rem;
+            border-radius: 0.3rem;
+            font-size: 0.88em;
         }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased h-screen flex flex-col overflow-hidden relative">
+<body class="bg-slate-950 text-slate-100 antialiased h-screen flex flex-col overflow-hidden">
 
-    <!-- Header Navigation -->
-    <header class="h-16 shrink-0 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-4 md:px-6 z-20">
-        <div class="flex items-center gap-3">
-            <a href="{{ route('home') }}" class="text-slate-400 hover:text-white transition flex items-center gap-1 text-xs font-bold bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl">
-                <span>←</span> <span class="hidden sm:inline">Beranda</span>
-            </a>
-            
-            <a href="{{ route('public.tutorials') }}" target="_blank" class="hidden md:inline-flex items-center gap-1 text-xs font-bold text-slate-300 hover:text-blue-400 transition bg-slate-800/80 px-3 py-1.5 rounded-xl">
-                <span>📖</span> <span>Buka Panduan</span>
+    <!-- ======================================================== -->
+    <!-- HEADER NAVIGASI IDE MODERN                               -->
+    <!-- ======================================================== -->
+    <header class="h-14 shrink-0 bg-slate-900/95 backdrop-blur border-b border-slate-800/90 flex items-center justify-between px-3 md:px-4 gap-2 z-20">
+        <div class="flex items-center gap-2 min-w-0">
+            <a href="{{ route('home') }}" class="text-slate-300 hover:text-white transition inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-700/80 shrink-0" title="Kembali ke Beranda">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
+                <span class="hidden sm:inline">Beranda</span>
             </a>
 
-            <h1 class="text-sm md:text-base font-black text-blue-400 flex items-center gap-1.5 ml-1">
-                <span>⚡</span> <span>Playground</span>
-            </h1>
-            
-            @auth
-                <span class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-900/40 text-blue-300 text-xs font-semibold border border-blue-800">
-                    👤 {{ Auth::user()->name }} (Lvl {{ Auth::user()->level }} • {{ Auth::user()->xp }} XP)
+            <div class="flex items-center gap-2 min-w-0 ml-1">
+                <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-xs font-black shrink-0 shadow-sm">
+                    &lt;/&gt;
                 </span>
-            @else
-                <span class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs border border-slate-700">
-                    🌐 Mode Publik (Tamu)
+                <div class="min-w-0">
+                    <h1 class="text-xs md:text-sm font-extrabold text-white tracking-tight leading-none truncate">
+                        VxAI Playground
+                    </h1>
+                    <div id="autosave-status" class="hidden sm:block text-[10px] text-slate-400 font-mono leading-tight mt-0.5 truncate">
+                        Siap menulis kode
+                    </div>
+                </div>
+            </div>
+
+            @auth
+                <span class="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-950/70 text-blue-300 text-[11px] font-semibold border border-blue-800/70 ml-2 shrink-0">
+                    <span>{{ Auth::user()->name }}</span>
+                    <span class="text-blue-500">•</span>
+                    <span class="font-mono">Lvl {{ Auth::user()->level }} · {{ Auth::user()->xp }} XP</span>
                 </span>
             @endauth
         </div>
 
-        <div class="flex items-center gap-2 md:gap-3">
-            <!-- Tombol Asisten Cerdas VxAI Code Tutor -->
-            <button onclick="openAiTutorModal()" class="bg-gradient-to-r from-purple-600 via-indigo-600 to-sky-600 hover:from-purple-500 hover:to-sky-500 text-white px-3 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-extrabold shadow-md shadow-purple-600/30 flex items-center gap-1.5 transition active:scale-95 group">
-                <span class="group-hover:rotate-12 transition">🤖</span> 
-                <span>VxAI Tutor</span>
-                <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-mono">AI Active</span>
+        <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
+            <!-- Tombol Pilih Modul Tantangan + Progress -->
+            <button type="button" onclick="openChallengeModal()" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 px-2.5 md:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+                <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12"/></svg>
+                <span class="hidden sm:inline">Latihan</span>
+                <span id="header-progress-pill" class="px-1.5 py-0.5 rounded bg-blue-600/30 text-blue-200 border border-blue-500/30 text-[10px] font-mono">0/{{ count($challenges ?? []) }}</span>
             </button>
 
-            <!-- Tombol Pilih Tingkatan & Latihan -->
-            <button onclick="openChallengeModal()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-3 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-extrabold shadow-md shadow-blue-600/30 flex items-center gap-1.5 transition active:scale-95">
-                <span>🎯</span> <span class="hidden sm:inline">Tingkatan</span> Koding
-                <span class="hidden md:inline-block px-1.5 py-0.5 rounded bg-white/20 text-[10px]">10 Latihan</span>
+            <!-- Tombol Tutor Cerdas -->
+            <button type="button" onclick="openAiTutorModal()" class="bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white px-2.5 md:px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm flex items-center gap-1.5 transition active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"/></svg>
+                <span>Tutor</span>
+                <span id="header-tutor-badge" class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-mono">Audit</span>
             </button>
 
-            <!-- Tombol Sertifikat 10 Level -->
-            <a href="{{ route('public.certificate') }}" target="_blank" class="hidden xl:inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-3 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-bold transition">
-                <span>📜</span> <span>Sertifikat</span>
-            </a>
+            <!-- Kamus Kode Interaktif -->
+            <button type="button" onclick="openHintModal()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition active:scale-95" title="Kamus Sintaksis & Snippet Siap Pakai">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg>
+                <span class="hidden lg:inline">Kamus</span>
+            </button>
 
             @auth
-                <!-- Tombol Nilai & Catatan Guru (Khusus Siswa Login) -->
-                <button onclick="openMyGradesModal()" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-3 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-bold flex items-center gap-1.5 transition active:scale-95" title="Lihat Nilai & Catatan Guru">
-                    <span>📊</span> <span class="hidden md:inline">Nilai Saya</span>
+                <button type="button" onclick="openMyGradesModal()" class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition active:scale-95" title="Lihat Nilai & Catatan Guru">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>
+                    <span class="hidden xl:inline">Nilai</span>
                 </button>
             @endauth
 
-            <!-- Tombol Petunjuk Kode -->
-            <button onclick="openHintModal()" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 px-3 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-bold flex items-center gap-1.5 transition active:scale-95">
-                <span>💡</span> <span class="hidden md:inline">Kamus Kode</span>
+            <!-- Pengaturan Ukuran Font Editor -->
+            <div class="hidden xl:flex items-center bg-slate-800 border border-slate-700 rounded-lg overflow-hidden text-[11px] font-mono">
+                <button type="button" onclick="changeEditorFontSize(-1)" class="px-2 py-1.5 text-slate-300 hover:bg-slate-700 hover:text-white transition" title="Perkecil font editor">A-</button>
+                <button type="button" onclick="toggleLineWrap()" id="btn-wrap-toggle" class="px-2 py-1.5 text-slate-400 hover:bg-slate-700 hover:text-white border-x border-slate-700 transition" title="Aktifkan/matikan pembungkus baris (Word Wrap)">Wrap</button>
+                <button type="button" onclick="changeEditorFontSize(1)" class="px-2 py-1.5 text-slate-300 hover:bg-slate-700 hover:text-white transition" title="Perbesar font editor">A+</button>
+            </div>
+
+            <!-- Unduh HTML -->
+            <button type="button" onclick="downloadProjectHtml()" class="hidden sm:inline-flex bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-bold items-center gap-1 transition active:scale-95" title="Unduh proyek sebagai file .html">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                <span class="hidden 2xl:inline">Unduh</span>
             </button>
 
-            <!-- Tombol Unduh HTML Lengkap -->
-            <button type="button" onclick="downloadProjectHtml()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-bold flex items-center gap-1.5 transition active:scale-95" title="Unduh proyek menjadi file HTML tunggal">
-                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-                <span class="hidden xl:inline">Unduh HTML</span>
-            </button>
-            
-            <!-- Tombol Kirim / Uji Kode -->
-            <button id="btn-submit" onclick="kirimKode()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-bold shadow-md shadow-emerald-600/20 active:scale-95 transition flex items-center gap-1.5">
-                <span>🚀</span> <span>Kirim / Simpan</span>
+            <!-- Kirim / Simpan -->
+            <button id="btn-submit" type="button" onclick="kirimKode()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm active:scale-95 transition inline-flex items-center gap-1.5" title="Simpan & kirim kode (Ctrl+S)">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg>
+                <span>Kirim</span>
             </button>
 
             @guest
-                <a href="{{ route('login') }}" class="text-xs text-blue-400 hover:text-blue-300 hidden lg:inline ml-1 font-semibold">
-                    Masuk ➔
-                </a>
+                <a href="{{ route('login') }}" class="text-xs text-sky-400 hover:text-sky-300 hidden md:inline font-semibold px-1.5">Masuk</a>
             @endguest
         </div>
     </header>
 
-    <!-- Bar Banner Tantangan Aktif (Jika Sedang Mengerjakan Latihan) -->
-    <div id="challenge-banner" class="hidden shrink-0 bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between text-xs z-10 transition">
-        <div class="flex items-center gap-2.5 overflow-hidden">
-            <span id="challenge-banner-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0"></span>
-            <div class="truncate">
-                <span id="challenge-banner-title" class="font-extrabold text-white text-xs"></span>
-                <span class="text-slate-400 hidden md:inline ml-2 text-[11px]" id="challenge-banner-desc"></span>
+    <!-- ======================================================== -->
+    <!-- BAR TANTANGAN AKTIF + SKOR KRITERIA LIVE                 -->
+    <!-- ======================================================== -->
+    <div id="challenge-banner" class="hidden shrink-0 bg-slate-900/90 border-b border-slate-800 px-3 md:px-4 py-2 flex items-center justify-between gap-2 text-xs z-10">
+        <div class="flex items-center gap-2 min-w-0">
+            <span id="challenge-banner-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0"></span>
+            <div class="min-w-0 truncate">
+                <span id="challenge-banner-title" class="font-bold text-white text-xs"></span>
+                <span class="text-slate-400 hidden lg:inline ml-2 text-[11px]" id="challenge-banner-desc"></span>
             </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0 ml-3">
-            <button onclick="openChallengeInstructions()" class="bg-slate-800 hover:bg-slate-700 text-blue-400 px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
-                <span>📋</span> <span>Lihat Instruksi</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openDockTab('checks')" id="banner-rubric-pill" class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-slate-800 text-amber-300 border border-slate-700 hover:border-slate-500 transition" title="Lihat ceklis kriteria tugas secara langsung">
+                0/0 Kriteria
             </button>
-            <button onclick="resetCurrentChallenge()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition" title="Reset ke kode awal tantangan ini">
-                ↺ Reset
+            <button type="button" onclick="openChallengeInstructions()" class="bg-slate-800 hover:bg-slate-700 text-sky-300 px-2.5 py-1 rounded-md text-[11px] font-semibold transition border border-slate-700">
+                Instruksi
             </button>
-            <button onclick="closeChallengeBanner()" class="text-slate-500 hover:text-slate-300 font-bold px-1 text-sm leading-none" title="Sembunyikan Banner">&times;</button>
+            <button type="button" onclick="resetCurrentChallenge()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-md text-[11px] font-semibold transition border border-slate-700" title="Reset ke kode awal & hapus draft lokal">
+                Reset
+            </button>
+            <button type="button" onclick="closeChallengeBanner()" class="text-slate-500 hover:text-slate-300 font-bold px-1 text-base leading-none" title="Sembunyikan banner">&times;</button>
         </div>
     </div>
 
-    <!-- Area Kerja Utama -->
-    <main class="flex-1 flex flex-col md:grid md:grid-cols-2 md:gap-3 md:p-3 relative overflow-hidden">
-        
+    <!-- ======================================================== -->
+    <!-- AREA KERJA UTAMA (EDITOR + PREVIEW + SMART DOCK)         -->
+    <!-- ======================================================== -->
+    <main class="flex-1 flex flex-col md:grid md:grid-cols-2 md:gap-2.5 md:p-2.5 relative overflow-hidden min-h-0">
+
         <!-- Mobile Tab Navigation -->
-        <div class="md:hidden flex shrink-0 bg-slate-900 border-b border-slate-800 z-10">
-            <button onclick="switchTab('html', this)" class="tab-btn flex-1 py-2.5 text-orange-400 border-b-2 border-orange-400 bg-slate-850 text-xs font-bold transition">HTML</button>
-            <button onclick="switchTab('css', this)" class="tab-btn flex-1 py-2.5 text-slate-400 border-b-2 border-transparent text-xs font-bold transition">CSS</button>
-            <button onclick="switchTab('js', this)" class="tab-btn flex-1 py-2.5 text-slate-400 border-b-2 border-transparent text-xs font-bold transition">JS</button>
-            <button onclick="switchTab('preview', this)" class="tab-btn flex-1 py-2.5 text-slate-400 border-b-2 border-transparent text-xs font-bold flex items-center justify-center gap-1 transition">
-                Preview <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <div class="md:hidden flex shrink-0 bg-slate-900 border-b border-slate-800 z-10 text-xs font-bold">
+            <button type="button" onclick="switchTab('html', this)" class="tab-btn flex-1 py-2.5 text-orange-400 border-b-2 border-orange-400 bg-slate-800/50 transition">HTML</button>
+            <button type="button" onclick="switchTab('css', this)" class="tab-btn flex-1 py-2.5 text-slate-400 border-b-2 border-transparent transition">CSS</button>
+            <button type="button" onclick="switchTab('js', this)" class="tab-btn flex-1 py-2.5 text-slate-400 border-b-2 border-transparent transition">JS</button>
+            <button type="button" onclick="switchTab('preview', this)" class="tab-btn flex-1 py-2.5 text-slate-400 border-b-2 border-transparent flex items-center justify-center gap-1 transition">
+                <span>Hasil</span>
+                <span id="mobile-error-dot" class="hidden w-2 h-2 rounded-full bg-rose-500"></span>
+                <span id="mobile-ok-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
             </button>
         </div>
 
-        <!-- Panel Kiri: Editor HTML, CSS, JS -->
-        <div class="flex-1 flex flex-col md:gap-3 h-full relative z-0 min-h-0">
-            <div id="pane-html" class="pane mobile-flex md:flex flex-col flex-1 bg-slate-900 md:rounded-2xl overflow-hidden border-0 md:border border-slate-800 relative">
-                <div class="hidden md:flex justify-between items-center px-4 py-2 bg-slate-950 text-xs font-bold text-orange-400 border-b border-slate-800">
-                    <span class="flex items-center gap-1.5">
+        <!-- Panel Kiri: Editor HTML / CSS / JS -->
+        <div class="flex-1 flex flex-col md:gap-2.5 h-full relative z-0 min-h-0">
+            <!-- HTML Editor Pane -->
+            <div id="pane-html" class="pane mobile-flex md:flex flex-col flex-1 bg-slate-900 md:rounded-xl overflow-hidden border-0 md:border border-slate-800 relative min-h-0">
+                <div class="flex justify-between items-center px-3 py-1.5 bg-slate-950/95 text-[11px] border-b border-slate-800/90 shrink-0">
+                    <span class="flex items-center gap-1.5 font-bold text-orange-400">
                         <span class="w-2 h-2 rounded-full bg-orange-500"></span>
                         <span>HTML5</span>
+                        <span class="text-[10px] text-slate-500 font-mono font-normal hidden sm:inline">index.html</span>
                     </span>
-                    <span class="text-[10px] text-slate-500 font-mono">index.html</span>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="formatEditor('html')" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Rapikan indentasi HTML (Shift+Alt+F)">Rapikan</button>
+                        <button type="button" onclick="copyEditorCode('html')" class="px-2 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Salin kode HTML">Salin</button>
+                    </div>
                 </div>
-                <div class="flex-1 relative"><textarea id="html-code"></textarea></div>
+                <div class="flex-1 relative min-h-0"><textarea id="html-code"></textarea></div>
             </div>
 
-            <div id="wrapper-css-js" class="pane mobile-hidden md:flex flex-1 md:grid md:grid-cols-2 md:gap-3 relative min-h-0">
-                <div id="pane-css" class="pane mobile-hidden md:flex flex-col flex-1 bg-slate-900 md:rounded-2xl overflow-hidden border-0 md:border border-slate-800 relative h-full">
-                    <div class="hidden md:flex justify-between items-center px-4 py-2 bg-slate-950 text-xs font-bold text-blue-400 border-b border-slate-800">
-                        <span class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+            <!-- CSS & JS Editor Split -->
+            <div id="wrapper-css-js" class="pane mobile-hidden md:flex flex-1 md:grid md:grid-cols-2 md:gap-2.5 relative min-h-0">
+                <div id="pane-css" class="pane mobile-hidden md:flex flex-col flex-1 bg-slate-900 md:rounded-xl overflow-hidden border-0 md:border border-slate-800 relative h-full min-h-0">
+                    <div class="flex justify-between items-center px-3 py-1.5 bg-slate-950/95 text-[11px] border-b border-slate-800/90 shrink-0">
+                        <span class="flex items-center gap-1.5 font-bold text-sky-400">
+                            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
                             <span>CSS3</span>
+                            <span class="text-[10px] text-slate-500 font-mono font-normal hidden lg:inline">style.css</span>
                         </span>
-                        <span class="text-[10px] text-slate-500 font-mono">style.css</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="formatEditor('css')" class="px-1.5 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Rapikan CSS">Rapikan</button>
+                            <button type="button" onclick="copyEditorCode('css')" class="px-1.5 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition">Salin</button>
+                        </div>
                     </div>
-                    <div class="flex-1 relative"><textarea id="css-code"></textarea></div>
+                    <div class="flex-1 relative min-h-0"><textarea id="css-code"></textarea></div>
                 </div>
-                <div id="pane-js" class="pane mobile-hidden md:flex flex-col flex-1 bg-slate-900 md:rounded-2xl overflow-hidden border-0 md:border border-slate-800 relative h-full">
-                    <div class="hidden md:flex justify-between items-center px-4 py-2 bg-slate-950 text-xs font-bold text-yellow-400 border-b border-slate-800">
-                        <span class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
-                            <span>JavaScript</span>
+
+                <div id="pane-js" class="pane mobile-hidden md:flex flex-col flex-1 bg-slate-900 md:rounded-xl overflow-hidden border-0 md:border border-slate-800 relative h-full min-h-0">
+                    <div class="flex justify-between items-center px-3 py-1.5 bg-slate-950/95 text-[11px] border-b border-slate-800/90 shrink-0">
+                        <span class="flex items-center gap-1.5 font-bold text-yellow-400">
+                            <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+                            <span>JS</span>
+                            <span class="text-[10px] text-slate-500 font-mono font-normal hidden lg:inline">script.js</span>
                         </span>
-                        <span class="text-[10px] text-slate-500 font-mono">script.js</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="formatEditor('js')" class="px-1.5 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Rapikan JS">Rapikan</button>
+                            <button type="button" onclick="copyEditorCode('js')" class="px-1.5 py-0.5 rounded text-[10px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition">Salin</button>
+                        </div>
                     </div>
-                    <div class="flex-1 relative"><textarea id="js-code"></textarea></div>
+                    <div class="flex-1 relative min-h-0"><textarea id="js-code"></textarea></div>
                 </div>
             </div>
         </div>
 
-        <!-- Panel Kanan: Live Preview -->
-        <div id="pane-preview" class="pane mobile-hidden md:flex flex-col bg-white md:rounded-2xl shadow-2xl overflow-hidden border-0 md:border border-slate-800 relative z-0 h-full w-full">
-            <div class="hidden md:flex px-4 py-2 bg-slate-100 text-xs font-bold text-slate-700 border-b border-slate-200 justify-between items-center">
-                <span class="flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                    <span class="ml-2 font-mono text-[11px] text-slate-600 font-semibold">Tampilan Hasil Langsung (Live Output)</span>
-                </span>
-                <span class="text-emerald-600 font-bold text-[11px] flex items-center gap-1">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Real-time</span>
-                </span>
+        <!-- Panel Kanan: Live Preview + Smart Console / Cek Tugas / Tutor Dock -->
+        <div id="pane-preview" class="pane mobile-hidden md:flex flex-col gap-2.5 h-full w-full min-h-0">
+
+            <!-- Card Live Preview -->
+            <div class="flex-1 flex flex-col bg-slate-900 md:rounded-xl overflow-hidden border-0 md:border border-slate-800 min-h-0 shadow-2xl">
+                <!-- Preview Toolbar: Viewport Switcher + Run Controls -->
+                <div class="px-3 py-1.5 bg-slate-950/95 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 text-[11px]">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="updatePreview(true)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30 font-bold transition" title="Jalankan ulang pratinjau (Ctrl+Enter)">
+                            <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            <span>Run</span>
+                        </button>
+                        <label class="hidden sm:inline-flex items-center gap-1 text-[10px] text-slate-400 cursor-pointer select-none ml-1">
+                            <input type="checkbox" id="toggle-autorun" checked class="rounded border-slate-600 bg-slate-800 text-blue-500 focus:ring-0 w-3 h-3">
+                            <span>Auto</span>
+                        </label>
+                    </div>
+
+                    <!-- Responsive Viewport Switcher -->
+                    <div class="hidden sm:flex items-center bg-slate-900 border border-slate-800 rounded-md p-0.5 font-mono text-[10px]">
+                        <button type="button" data-vp="desktop" onclick="setViewport('desktop', this)" class="vp-btn px-2 py-0.5 rounded bg-slate-700 text-white font-semibold transition" title="Layar penuh desktop">Desktop</button>
+                        <button type="button" data-vp="tablet" onclick="setViewport('tablet', this)" class="vp-btn px-2 py-0.5 rounded text-slate-400 hover:text-white transition" title="Simulasi tablet 768px">768px</button>
+                        <button type="button" data-vp="mobile" onclick="setViewport('mobile', this)" class="vp-btn px-2 py-0.5 rounded text-slate-400 hover:text-white transition" title="Simulasi ponsel 375px">375px</button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <span id="preview-render-ms" class="text-[10px] font-mono text-slate-500 hidden lg:inline">ready</span>
+                        <button type="button" onclick="openPreviewNewTab()" class="px-2 py-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition text-[10px] font-semibold" title="Buka hasil di tab baru">
+                            ↗ Tab Baru
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preview Stage -->
+                <div class="preview-stage-wrap flex-1 bg-slate-800/40 flex items-stretch justify-center overflow-auto min-h-0">
+                    <div id="preview-frame-shell" class="preview-device-frame w-full h-full bg-white flex flex-col">
+                        <iframe id="preview-frame" title="Pratinjau langsung kode" class="w-full h-full bg-white border-0" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+                    </div>
+                </div>
             </div>
-            <iframe id="preview-frame" class="w-full flex-1 bg-white" sandbox="allow-scripts allow-modals"></iframe>
+
+            <!-- Smart Bottom Dock: Console / Cek Tugas / Tutor Cerdas -->
+            <div id="smart-dock" class="shrink-0 bg-slate-900 md:rounded-xl border border-slate-800 overflow-hidden flex flex-col transition-all" style="height: 196px;">
+                <div class="flex items-center justify-between px-2.5 bg-slate-950/95 border-b border-slate-800 text-[11px] shrink-0">
+                    <div class="flex items-center gap-0.5">
+                        <button type="button" id="dock-tab-console" onclick="switchDockTab('console')" class="dock-tab-btn px-3 py-2 font-bold text-sky-400 border-b-2 border-sky-400 transition inline-flex items-center gap-1.5">
+                            <span>Console</span>
+                            <span id="console-count-badge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600/90 text-white text-[10px] font-mono leading-tight">0</span>
+                        </button>
+                        <button type="button" id="dock-tab-checks" onclick="switchDockTab('checks')" class="dock-tab-btn px-3 py-2 font-bold text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition inline-flex items-center gap-1.5">
+                            <span>Cek Tugas</span>
+                            <span id="dock-checks-badge" class="px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 text-[10px] font-mono leading-tight">0/0</span>
+                        </button>
+                        <button type="button" id="dock-tab-tutor" onclick="switchDockTab('tutor')" class="dock-tab-btn px-3 py-2 font-bold text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition inline-flex items-center gap-1.5">
+                            <span>Audit Live</span>
+                            <span id="dock-audit-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-950 text-emerald-300 text-[10px] font-mono leading-tight">100</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="clearConsole()" id="btn-clear-console" class="px-2 py-1 rounded text-[10px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition">Bersihkan</button>
+                        <button type="button" onclick="toggleDockCollapse()" id="btn-toggle-dock" class="px-2 py-1 rounded text-[10px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Ciutkan / lebarkan panel bawah">▾</button>
+                    </div>
+                </div>
+
+                <div id="dock-body" class="flex-1 overflow-y-auto p-2.5 text-[11px] font-mono custom-scrollbar bg-[#080E1A]">
+                    <!-- Panel 1: Console Output -->
+                    <div id="dock-panel-console" class="space-y-1.5">
+                        <div class="text-slate-500 text-[11px]">Console siap. Gunakan <code class="text-sky-300">console.log(...)</code> di tab JS untuk melihat output &amp; error runtime di sini.</div>
+                    </div>
+
+                    <!-- Panel 2: Cek Tugas Live -->
+                    <div id="dock-panel-checks" class="hidden space-y-2 font-sans"></div>
+
+                    <!-- Panel 3: Audit Live / Smart Coaching -->
+                    <div id="dock-panel-tutor" class="hidden space-y-1.5 font-sans"></div>
+                </div>
+            </div>
         </div>
     </main>
 
     <!-- ======================================================== -->
-    <!-- MODAL KATALOG TINGKATAN & MODUL LATIHAN KODING (FITUR BARU) -->
+    <!-- MODAL KATALOG TINGKATAN & MODUL LATIHAN                  -->
     <!-- ======================================================== -->
     <div id="modal-challenges" class="fixed inset-0 bg-slate-950/85 z-[100] hidden flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-slate-900 text-slate-100 rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col border border-slate-800 modal-enter overflow-hidden">
-            
-            <!-- Modal Header -->
-            <div class="p-6 border-b border-slate-800 bg-slate-950/80 flex justify-between items-center shrink-0">
-                <div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-blue-900/60 text-blue-400 text-[11px] font-extrabold uppercase tracking-wider border border-blue-800">
+        <div class="bg-slate-900 text-slate-100 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col border border-slate-800 modal-enter overflow-hidden">
+            <div class="p-5 border-b border-slate-800 bg-slate-950/90 flex justify-between items-start gap-4 shrink-0">
+                <div class="space-y-1.5 flex-1">
+                    <span class="px-2.5 py-0.5 rounded-full bg-blue-950 text-blue-300 text-[10px] font-bold uppercase tracking-wider border border-blue-800/80">
                         Kurikulum Koding Berjenjang
                     </span>
-                    <h2 class="text-xl font-black text-white mt-1.5 flex items-center gap-2">
-                        <span>🎯</span> <span>Pilih Modul & Tingkat Pelatihan Koding</span>
-                    </h2>
-                    <p class="text-xs text-slate-400 mt-0.5">Pilih tingkat kesulitan dan muat latihan langsung ke dalam editor interaktif</p>
+                    <h2 class="text-lg sm:text-xl font-black text-white">Pilih Modul &amp; Level Latihan</h2>
+                    <div class="flex items-center gap-3 pt-1">
+                        <div class="flex-1 max-w-xs h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="modal-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                        <span id="modal-progress-label" class="text-[11px] font-mono text-slate-300">0 / {{ count($challenges ?? []) }} selesai</span>
+                    </div>
                 </div>
-                <button onclick="closeChallengeModal()" class="text-slate-400 hover:text-white text-3xl font-bold leading-none p-1 transition">&times;</button>
+                <button type="button" onclick="closeChallengeModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none p-1 transition">&times;</button>
             </div>
 
-            <!-- Tab Filter Tingkatan -->
-            <div class="p-4 bg-slate-850 border-b border-slate-800 flex items-center gap-2 overflow-x-auto shrink-0">
-                <button onclick="filterChallengeTab('all', this)" class="challenge-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white transition">
-                    Semua ({{ count($challenges ?? []) }} Latihan)
+            <div class="px-5 py-3 bg-slate-900 border-b border-slate-800 flex items-center gap-2 overflow-x-auto shrink-0">
+                <button type="button" onclick="filterChallengeTab('all', this)" class="challenge-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition shrink-0">
+                    Semua ({{ count($challenges ?? []) }})
                 </button>
-                <button onclick="filterChallengeTab('pemula', this)" class="challenge-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-400 hover:text-white transition">
-                    🟢 Tingkat 1: Pemula (HTML)
+                <button type="button" onclick="filterChallengeTab('pemula', this)" class="challenge-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition shrink-0">
+                    Pemula (HTML5)
                 </button>
-                <button onclick="filterChallengeTab('menengah', this)" class="challenge-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-400 hover:text-white transition">
-                    🔵 Tingkat 2: Menengah (CSS3)
+                <button type="button" onclick="filterChallengeTab('menengah', this)" class="challenge-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition shrink-0">
+                    Menengah (CSS3)
                 </button>
-                <button onclick="filterChallengeTab('mahir', this)" class="challenge-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-400 hover:text-white transition">
-                    🟣 Tingkat 3: Mahir (JS & Logic)
+                <button type="button" onclick="filterChallengeTab('mahir', this)" class="challenge-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition shrink-0">
+                    Mahir (JavaScript)
                 </button>
             </div>
-            
-            <!-- List Kartu Latihan -->
-            <div class="p-6 overflow-y-auto space-y-4 flex-1 custom-scrollbar" id="challenge-list-container">
-                <!-- Di-render dinamis oleh JavaScript -->
-            </div>
-            
-            <!-- Modal Footer -->
-            <div class="p-4 border-t border-slate-800 bg-slate-950/80 flex justify-between items-center shrink-0">
-                <a href="{{ route('public.tutorials') }}" target="_blank" class="text-xs font-bold text-blue-400 hover:underline flex items-center gap-1">
-                    <span>📖 Buka Panduan Teori Lengkap</span> <span>↗</span>
-                </a>
-                <button onclick="closeChallengeModal()" class="bg-slate-800 hover:bg-slate-700 px-5 py-2 rounded-xl text-xs font-bold text-slate-300 transition">
-                    Tutup
-                </button>
+
+            <div class="p-5 overflow-y-auto space-y-3 flex-1 custom-scrollbar" id="challenge-list-container"></div>
+
+            <div class="p-4 border-t border-slate-800 bg-slate-950/90 flex flex-wrap justify-between items-center gap-2 shrink-0 text-xs">
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('public.tutorials') }}" target="_blank" class="font-bold text-blue-400 hover:underline">Buka Panduan Teori ↗</a>
+                    <a href="{{ route('public.certificate') }}" target="_blank" class="font-bold text-emerald-400 hover:underline">Cek Sertifikat ↗</a>
+                </div>
+                <button type="button" onclick="closeChallengeModal()" class="bg-slate-800 hover:bg-slate-700 px-4 py-1.5 rounded-lg font-bold text-slate-200 transition">Tutup</button>
             </div>
         </div>
     </div>
 
     <!-- ======================================================== -->
-    <!-- MODAL VXAI CODE TUTOR (AI-POWERED INTERACTIVE ASSISTANT) -->
+    <!-- MODAL TUTOR CERDAS (ANALISIS STATIS + RUNTIME + HINTS)   -->
     <!-- ======================================================== -->
     <div id="modal-ai-tutor" class="fixed inset-0 bg-slate-950/80 z-[120] hidden flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-slate-900 text-slate-100 rounded-3xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col border border-slate-700/80 modal-enter overflow-hidden">
-            <!-- Header Modal -->
-            <div class="p-5 border-b border-slate-800 bg-slate-950 flex justify-between items-center">
+        <div class="bg-slate-900 text-slate-100 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col border border-slate-700/80 modal-enter overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-800 bg-slate-950 flex justify-between items-center gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-sky-500 flex items-center justify-center text-xl shadow-lg shadow-purple-500/30">
-                        🤖
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-sky-500 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/20">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"/></svg>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
-                            <h3 class="font-black text-sm md:text-base text-white">VxAI Interactive Code Tutor</h3>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-900/60 text-purple-300 border border-purple-700">v2.6 Aktif</span>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="font-black text-sm sm:text-base text-white">Tutor Cerdas VxAI</h3>
+                            <span id="tutor-quality-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-700">Skor Kualitas: 100</span>
                         </div>
-                        <p class="text-[11px] text-slate-400">Asisten cerdas analisis kode, deteksi error sintaks, dan petunjuk logika</p>
+                        <p class="text-[11px] text-slate-400">Pemeriksa sintaks, error runtime, aksesibilitas, keamanan dasar &amp; petunjuk bertahap</p>
                     </div>
                 </div>
-                <button onclick="closeAiTutorModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none p-1">&times;</button>
+                <button type="button" onclick="closeAiTutorModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none p-1">&times;</button>
             </div>
 
-            <!-- Tab Nav AI Tutor -->
             <div class="flex border-b border-slate-800 bg-slate-950/60 px-4 text-xs font-bold">
-                <button onclick="switchAiTab('inspect')" id="tab-ai-inspect" class="py-3 px-4 text-sky-400 border-b-2 border-sky-400 transition flex items-center gap-1.5">
-                    <span>🔍</span> <span>Audit & Analisis Kode</span>
-                </button>
-                <button onclick="switchAiTab('hint')" id="tab-ai-hint" class="py-3 px-4 text-slate-400 border-b-2 border-transparent transition flex items-center gap-1.5">
-                    <span>💡</span> <span>Petunjuk Tantangan</span>
-                </button>
-                <button onclick="switchAiTab('best-practice')" id="tab-ai-best-practice" class="py-3 px-4 text-slate-400 border-b-2 border-transparent transition flex items-center gap-1.5">
-                    <span>✨</span> <span>Rekomendasi Clean Code</span>
-                </button>
+                <button type="button" onclick="switchAiTab('inspect')" id="tab-ai-inspect" class="py-2.5 px-3.5 text-sky-400 border-b-2 border-sky-400 transition">Audit Kode</button>
+                <button type="button" onclick="switchAiTab('hint')" id="tab-ai-hint" class="py-2.5 px-3.5 text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition">Petunjuk Bertahap</button>
+                <button type="button" onclick="switchAiTab('best-practice')" id="tab-ai-best-practice" class="py-2.5 px-3.5 text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition">Pintasan &amp; Tips</button>
             </div>
 
-            <!-- Body Modal -->
-            <div class="p-6 overflow-y-auto space-y-4 text-xs custom-scrollbar flex-1 bg-slate-900">
-                <!-- Tab Content 1: Audit & Analisis Kode -->
-                <div id="ai-content-inspect" class="space-y-4">
-                    <div class="flex items-center justify-between bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span class="text-slate-300 font-semibold">Status Analisis Real-Time:</span>
-                        </div>
-                        <button onclick="runAiInspection()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-3 py-1.5 rounded-xl transition text-[11px] flex items-center gap-1">
-                            <span>🔄</span> <span>Pindai Ulang Kode</span>
-                        </button>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs custom-scrollbar flex-1">
+                <div id="ai-content-inspect" class="space-y-3">
+                    <div class="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800">
+                        <span class="text-slate-300 font-semibold">Hasil analisis langsung dari editor &amp; console:</span>
+                        <button type="button" onclick="runAiInspection()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-3 py-1 rounded-lg transition text-[11px]">Pindai Ulang</button>
                     </div>
+                    <div id="ai-inspection-results" class="space-y-2.5"></div>
+                </div>
 
-                    <div id="ai-inspection-results" class="space-y-3">
-                        <!-- Populated by JS runAiInspection() -->
+                <div id="ai-content-hint" class="space-y-3 hidden">
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+                        <h4 class="font-bold text-amber-300 text-sm" id="ai-hint-challenge-title">Tantangan Aktif</h4>
+                        <p class="text-slate-300 leading-relaxed" id="ai-hint-challenge-body">Pilih latihan terlebih dahulu untuk membuka petunjuk langkah demi langkah.</p>
+                        <div id="ai-hint-progressive-container" class="space-y-2 pt-2 border-t border-slate-800"></div>
                     </div>
                 </div>
 
-                <!-- Tab Content 2: Petunjuk Tantangan -->
-                <div id="ai-content-hint" class="space-y-4 hidden">
-                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3">
-                        <h4 class="font-bold text-amber-400 text-xs flex items-center gap-1.5">
-                            <span>🎯</span> <span id="ai-hint-challenge-title">Tantangan Aktif</span>
-                        </h4>
-                        <p class="text-slate-300 leading-relaxed text-xs" id="ai-hint-challenge-body">
-                            Pilih latihan terlebih dahulu untuk mendapatkan bimbingan langkah demi langkah dari AI Tutor.
-                        </p>
-                        <div id="ai-hint-progressive-container" class="space-y-2 pt-2 border-t border-slate-800">
-                            <!-- Hints generated dynamically -->
+                <div id="ai-content-best-practice" class="space-y-3 hidden">
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2.5">
+                        <h4 class="font-bold text-sky-300 text-xs uppercase tracking-wider">Pintasan Keyboard Editor</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                            <div class="flex justify-between items-center bg-slate-900 px-3 py-2 rounded-lg border border-slate-800"><span>Jalankan Preview</span><kbd class="font-mono text-sky-300">Ctrl + Enter</kbd></div>
+                            <div class="flex justify-between items-center bg-slate-900 px-3 py-2 rounded-lg border border-slate-800"><span>Kirim / Simpan</span><kbd class="font-mono text-emerald-300">Ctrl + S</kbd></div>
+                            <div class="flex justify-between items-center bg-slate-900 px-3 py-2 rounded-lg border border-slate-800"><span>Rapikan Kode</span><kbd class="font-mono text-amber-300">Shift + Alt + F</kbd></div>
+                            <div class="flex justify-between items-center bg-slate-900 px-3 py-2 rounded-lg border border-slate-800"><span>Tutup Modal</span><kbd class="font-mono text-slate-300">Esc</kbd></div>
                         </div>
                     </div>
-                </div>
-
-                <!-- Tab Content 3: Rekomendasi Clean Code -->
-                <div id="ai-content-best-practice" class="space-y-4 hidden">
-                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3">
-                        <h4 class="font-bold text-purple-400 text-xs flex items-center gap-1.5">
-                            <span>✨</span> <span>Standar Rekayasa Web Modern (W3C & Industry Standards)</span>
-                        </h4>
-                        <ul class="space-y-2 text-slate-300 leading-relaxed" id="ai-best-practice-list">
-                            <li class="flex items-start gap-2">
-                                <span class="text-emerald-400 font-bold">✓</span>
-                                <span><strong>HTML5 Semantik:</strong> Gunakan tag bermakna seperti <code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;footer&gt;</code> daripada membungkus semua konten dengan <code>&lt;div&gt;</code> biasa.</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="text-emerald-400 font-bold">✓</span>
-                                <span><strong>Aksesibilitas (a11y):</strong> Selalu cantumkan atribut <code>alt="..."</code> pada tag gambar <code>&lt;img&gt;</code> agar ramah bagi pembaca layar tuna netra.</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="text-emerald-400 font-bold">✓</span>
-                                <span><strong>CSS Mobile-First:</strong> Rancang tata letak fleksibel menggunakan Flexbox atau CSS Grid agar tampilan tetap rapi di smartphone siswa.</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="text-emerald-400 font-bold">✓</span>
-                                <span><strong>JavaScript Aman:</strong> Gunakan <code>const</code> dan <code>let</code> ketimbang <code>var</code>, serta manfaatkan <code>addEventListener</code> untuk menangani interaksi pengguna.</span>
-                            </li>
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                        <h4 class="font-bold text-emerald-300 text-xs uppercase tracking-wider">Standar Clean Code yang Diaudit Otomatis</h4>
+                        <ul class="space-y-1.5 text-slate-300 leading-relaxed list-disc list-inside">
+                            <li>Struktur HTML5 semantik (<code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;footer&gt;</code>) dan atribut <code>alt</code> pada gambar.</li>
+                            <li>Keseimbangan kurung kurawal CSS &amp; tanda kurung JavaScript, serta penggunaan <code>const</code>/<code>let</code>.</li>
+                            <li>Peringatan keamanan dasar bila memakai <code>innerHTML</code> dengan input pengguna atau fungsi <code>eval()</code>.</li>
+                            <li>Deteksi error runtime JavaScript secara langsung dengan penjelasan bahasa Indonesia.</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
-            <!-- Footer Modal -->
-            <div class="p-4 border-t border-slate-800 bg-slate-950 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-                <div class="flex items-center gap-2 text-slate-400 text-[11px]">
-                    <span>📜 Telah menyelesaikan 10 level?</span>
-                    <a href="{{ route('public.certificate') }}" target="_blank" class="text-emerald-400 font-bold hover:underline flex items-center gap-0.5">
-                        <span>Cetak Sertifikat Digital</span> ➔
-                    </a>
-                </div>
-                <button onclick="closeAiTutorModal()" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 px-5 py-2 rounded-xl font-bold text-white transition">
-                    Tutup Asisten
-                </button>
+            <div class="p-4 border-t border-slate-800 bg-slate-950 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-400 text-[11px]">Draft kode Anda otomatis tersimpan di browser perangkat ini.</span>
+                <button type="button" onclick="closeAiTutorModal()" class="bg-slate-800 hover:bg-slate-700 px-4 py-1.5 rounded-lg font-bold text-white transition">Tutup</button>
             </div>
         </div>
     </div>
 
     <!-- ======================================================== -->
-    <!-- MODAL INSTRUKSI DETAIL TANTANGAN AKTIF                   -->
+    <!-- MODAL INSTRUKSI DETAIL TANTANGAN                         -->
     <!-- ======================================================== -->
     <div id="modal-instructions" class="fixed inset-0 bg-slate-950/80 z-[110] hidden flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-slate-900 text-slate-100 rounded-3xl shadow-2xl w-full max-w-xl max-h-[85vh] flex flex-col border border-slate-800 modal-enter overflow-hidden">
+        <div class="bg-slate-900 text-slate-100 rounded-2xl shadow-2xl w-full max-w-xl max-h-[85vh] flex flex-col border border-slate-800 modal-enter overflow-hidden">
             <div class="p-5 border-b border-slate-800 bg-slate-950 flex justify-between items-center">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">📋</span>
-                    <div>
-                        <h3 class="font-extrabold text-sm text-white" id="instruction-modal-title">Instruksi Tantangan</h3>
-                        <span id="instruction-modal-badge" class="text-[10px] font-bold"></span>
-                    </div>
-                </div>
-                <button onclick="closeChallengeInstructions()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
-            </div>
-            <div class="p-6 overflow-y-auto space-y-4 text-xs">
                 <div>
-                    <h4 class="font-bold text-blue-400 uppercase tracking-wider mb-1 text-[11px]">Tujuan Pembelajaran:</h4>
+                    <h3 class="font-extrabold text-sm sm:text-base text-white" id="instruction-modal-title">Instruksi Tantangan</h3>
+                    <span id="instruction-modal-badge" class="text-[11px] font-bold text-sky-400"></span>
+                </div>
+                <button type="button" onclick="closeChallengeInstructions()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs custom-scrollbar">
+                <div>
+                    <h4 class="font-bold text-sky-400 uppercase tracking-wider mb-1 text-[10px]">Tujuan Pembelajaran</h4>
                     <p class="text-slate-300 leading-relaxed" id="instruction-modal-desc"></p>
                 </div>
                 <div>
-                    <h4 class="font-bold text-emerald-400 uppercase tracking-wider mb-2 text-[11px]">Langkah & Tugas yang Harus Dikerjakan:</h4>
-                    <ul class="space-y-2 list-decimal list-inside text-slate-300 leading-relaxed bg-slate-950 p-4 rounded-2xl border border-slate-800" id="instruction-modal-steps">
-                    </ul>
+                    <h4 class="font-bold text-emerald-400 uppercase tracking-wider mb-2 text-[10px]">Langkah yang Harus Dikerjakan</h4>
+                    <ol class="space-y-2 list-decimal list-inside text-slate-200 leading-relaxed bg-slate-950 p-4 rounded-xl border border-slate-800" id="instruction-modal-steps"></ol>
                 </div>
-                <div class="p-3 bg-blue-950/50 border border-blue-900/80 rounded-xl text-blue-300 text-[11px]">
-                    💡 <strong>Tips:</strong> Lihat hasil kode Anda secara langsung di panel pratinjau sebelah kanan. Setelah selesai, klik tombol <strong>"🚀 Kirim / Simpan"</strong> untuk dievaluasi oleh guru!
+                <div class="p-3 bg-blue-950/40 border border-blue-900/70 rounded-xl text-blue-200 text-[11px]">
+                    Cek tab <strong>Cek Tugas</strong> dan <strong>Console</strong> di bawah layar pratinjau untuk melihat progres setiap kriteria secara langsung sebelum menekan tombol <strong>Kirim</strong>.
                 </div>
             </div>
-            <div class="p-4 border-t border-slate-800 bg-slate-950 text-right">
-                <button onclick="closeChallengeInstructions()" class="bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded-xl text-xs font-bold text-white transition">
-                    Mulai Kerjakan
-                </button>
+            <div class="p-4 border-t border-slate-800 bg-slate-950 flex justify-end gap-2">
+                <button type="button" onclick="closeChallengeInstructions(); openDockTab('checks');" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-lg text-xs font-bold text-slate-200 transition">Lihat Cek Tugas</button>
+                <button type="button" onclick="closeChallengeInstructions()" class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg text-xs font-bold text-white transition">Mulai Kerjakan</button>
             </div>
         </div>
     </div>
 
     <!-- ======================================================== -->
-    <!-- MODAL KAMUS SINTAKSIS CEPAT (CHEAT SHEET)                -->
+    <!-- MODAL KAMUS SINTAKSIS INTERAKTIF (+ SISIPKAN 1-KLIK)     -->
     <!-- ======================================================== -->
     <div id="hint-modal" class="fixed inset-0 bg-slate-950/80 z-[100] hidden flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-slate-900 text-slate-200 rounded-3xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col border border-slate-800 modal-enter overflow-hidden">
-            
-            <div class="p-5 border-b border-slate-800 flex justify-between items-center bg-slate-950">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">💡</span>
-                    <div>
-                        <h2 class="text-base font-extrabold text-amber-400">Kamus & Referensi Sintaksis Cepat</h2>
-                        <p class="text-[11px] text-slate-400">Panduan kilat atribut HTML, CSS, dan metode JavaScript</p>
-                    </div>
+        <div class="bg-slate-900 text-slate-200 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col border border-slate-800 modal-enter overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex justify-between items-center bg-slate-950 gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-amber-300">Kamus Kode &amp; Snippet Cepat</h2>
+                    <p class="text-[11px] text-slate-400">Cari sintaks HTML, CSS, atau JS lalu klik <strong>Sisipkan</strong> untuk memasukkannya langsung ke editor</p>
                 </div>
-                <button onclick="closeHintModal()" class="text-slate-400 hover:text-white text-3xl font-bold leading-none">&times;</button>
+                <button type="button" onclick="closeHintModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
             </div>
-            
-            <div class="p-6 overflow-y-auto space-y-6 flex-1 text-sm custom-scrollbar">
-                <!-- HTML -->
-                <div>
-                    <h3 class="font-bold text-orange-400 mb-2.5 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                        <span>1. Tag HTML5 Utama</span>
-                    </h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono"><code>&lt;h1&gt;..&lt;/h1&gt;</code> <span class="text-slate-400 text-[11px] font-sans block mt-0.5">Judul utama halaman</span></div>
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono"><code>&lt;p&gt;..&lt;/p&gt;</code> <span class="text-slate-400 text-[11px] font-sans block mt-0.5">Paragraf teks biasa</span></div>
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono"><code>&lt;a href="..."&gt;</code> <span class="text-slate-400 text-[11px] font-sans block mt-0.5">Tautan hyperlink ke halaman lain</span></div>
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono"><code>&lt;img src="..."&gt;</code> <span class="text-slate-400 text-[11px] font-sans block mt-0.5">Menyisipkan file gambar</span></div>
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono"><code>&lt;input type="..."&gt;</code> <span class="text-slate-400 text-[11px] font-sans block mt-0.5">Kotak isian form pengguna</span></div>
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono"><code>&lt;button&gt;..&lt;/button&gt;</code> <span class="text-slate-400 text-[11px] font-sans block mt-0.5">Tombol klik aksi</span></div>
-                    </div>
-                </div>
 
-                <!-- CSS -->
-                <div>
-                    <h3 class="font-bold text-blue-400 mb-2.5 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                        <span>2. Properti CSS3 Populer</span>
-                    </h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono"><code>display: flex;</code> <span class="text-slate-400 text-[11px] font-sans block mt-0.5">Mengaktifkan tata letak fleksibel</span></div>
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono"><code>justify-content: center;</code> <span class="text-slate-400 text-[11px] font-sans block mt-0.5">Penyelarasan horizontal</span></div>
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono"><code>align-items: center;</code> <span class="text-slate-400 text-[11px] font-sans block mt-0.5">Penyelarasan vertikal</span></div>
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono"><code>border-radius: 1rem;</code> <span class="text-slate-400 text-[11px] font-sans block mt-0.5">Lengkungan sudut elemen</span></div>
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono"><code>transition: all 0.3s;</code> <span class="text-slate-400 text-[11px] font-sans block mt-0.5">Animasi perpindahan halus</span></div>
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono"><code>box-shadow: 0 10px 25px;</code> <span class="text-slate-400 text-[11px] font-sans block mt-0.5">Efek bayangan kedalaman</span></div>
-                    </div>
-                </div>
-
-                <!-- JS -->
-                <div>
-                    <h3 class="font-bold text-yellow-400 mb-2.5 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                        <span>3. Metode JavaScript (DOM)</span>
-                    </h3>
-                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono text-slate-300 leading-relaxed">
-                        <code>// Menangkap elemen & mendengar klik</code><br>
-                        const tombol = document.getElementById("btn-id");<br>
-                        tombol.addEventListener("click", function() {<br>
-                        &nbsp;&nbsp;document.getElementById("output").innerText = "Halo Dunia!";<br>
-                        });
-                    </div>
+            <div class="px-5 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap gap-2 items-center">
+                <input type="text" id="cheatsheet-search" oninput="renderCheatsheet()" placeholder="Cari tag, properti, atau fungsi (misal: flex, grid, form, fetch)..."
+                       class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                <div class="flex gap-1 text-[11px] font-bold">
+                    <button type="button" onclick="setCheatsheetLang('all', this)" class="cs-lang-btn px-2.5 py-1.5 rounded-lg bg-blue-600 text-white">Semua</button>
+                    <button type="button" onclick="setCheatsheetLang('html', this)" class="cs-lang-btn px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300">HTML</button>
+                    <button type="button" onclick="setCheatsheetLang('css', this)" class="cs-lang-btn px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300">CSS</button>
+                    <button type="button" onclick="setCheatsheetLang('js', this)" class="cs-lang-btn px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300">JS</button>
                 </div>
             </div>
-            
+
+            <div id="cheatsheet-list" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 text-xs custom-scrollbar"></div>
+
             <div class="p-4 border-t border-slate-800 bg-slate-950 text-right">
-                <button onclick="closeHintModal()" class="bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded-xl text-xs font-bold text-white transition">Tutup Kamus</button>
+                <button type="button" onclick="closeHintModal()" class="bg-slate-800 hover:bg-slate-700 px-4 py-1.5 rounded-lg text-xs font-bold text-white transition">Tutup Kamus</button>
             </div>
         </div>
     </div>
 
     <!-- ======================================================== -->
-    <!-- 1. MODAL SUKSES SUBMISI & PROGRESI 10 LEVEL             -->
+    <!-- MODAL SUKSES SUBMISI, NEXT LEVEL, OVERWRITE & NILAI      -->
     <!-- ======================================================== -->
     <div id="modal-submission-success" class="fixed inset-0 bg-slate-950/85 z-[130] hidden flex items-center justify-center p-4 backdrop-blur-md">
-        <div class="bg-slate-900 text-slate-100 rounded-3xl shadow-2xl w-full max-w-lg flex flex-col border border-emerald-500/40 modal-enter overflow-hidden">
-            
-            <!-- Header Animasi & Gamifikasi -->
+        <div class="bg-slate-900 text-slate-100 rounded-2xl shadow-2xl w-full max-w-lg flex flex-col border border-emerald-500/40 modal-enter overflow-hidden">
             <div class="p-6 text-center border-b border-slate-800 bg-gradient-to-b from-emerald-950/40 to-slate-900">
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white text-3xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-emerald-500/30">
-                    🎉
-                </div>
-                <h3 class="text-xl font-black text-white">Tugas Koding Berhasil Disimpan!</h3>
-                <p class="text-xs text-slate-300 mt-1 max-w-sm mx-auto" id="success-modal-message">
-                    Hasil kodingan Anda telah masuk ke sistem dan siap dievaluasi oleh guru.
-                </p>
-                
-                <!-- Gamifikasi Badge (XP / Level) -->
-                <div id="success-xp-badge-container" class="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/80 text-emerald-300 text-xs font-black border border-emerald-700 shadow-inner">
-                    <span>⭐ +25 XP Diperoleh!</span>
-                </div>
+                <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white text-2xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-emerald-600/30">✓</div>
+                <h3 class="text-lg font-black text-white">Tugas Koding Berhasil Disimpan!</h3>
+                <p class="text-xs text-slate-300 mt-1 max-w-sm mx-auto" id="success-modal-message">Hasil kodingan Anda telah masuk ke sistem.</p>
+                <div id="success-xp-badge-container" class="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/80 text-emerald-300 text-xs font-bold border border-emerald-700"></div>
             </div>
-
-            <!-- Konten Latihan Berikutnya -->
-            <div class="p-6 space-y-4 text-xs bg-slate-900">
-                <!-- Info Tantangan Selesai -->
-                <div class="p-3.5 bg-slate-950 rounded-2xl border border-slate-800 flex items-center justify-between">
+            <div class="p-5 space-y-3 text-xs">
+                <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
                     <div>
-                        <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Tantangan Diselesaikan:</span>
-                        <span class="font-extrabold text-white text-xs" id="success-current-challenge-title">-</span>
+                        <span class="text-[10px] text-slate-400 font-bold uppercase block">Tantangan Diselesaikan</span>
+                        <span class="font-bold text-white" id="success-current-challenge-title">-</span>
                     </div>
-                    <span class="text-emerald-400 font-black text-xs">✓ Lolos</span>
+                    <span class="text-emerald-400 font-bold shrink-0">✓ Tersimpan</span>
                 </div>
-
-                <!-- Kartu Tantangan Berikutnya (Jika Ada) -->
-                <div id="success-next-level-card" class="p-4 bg-gradient-to-br from-blue-950/60 to-indigo-950/40 rounded-2xl border border-blue-800/80 space-y-2">
+                <div id="success-next-level-card" class="p-4 bg-blue-950/40 rounded-xl border border-blue-800/80 space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white font-black text-[10px] uppercase tracking-wider" id="success-next-level-badge">
-                            Level Berikutnya
-                        </span>
-                        <span class="text-blue-300 text-[11px] font-bold">Siap Dikerjakan ➔</span>
+                        <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold text-[10px] uppercase" id="success-next-level-badge">Level Berikutnya</span>
+                        <span class="text-blue-300 text-[11px] font-semibold">Siap Dikerjakan</span>
                     </div>
-                    <h4 class="font-black text-white text-sm" id="success-next-level-title">-</h4>
+                    <h4 class="font-bold text-white text-sm" id="success-next-level-title">-</h4>
                     <p class="text-slate-300 text-[11px] leading-relaxed" id="success-next-level-desc">-</p>
                 </div>
-
-                <!-- Kartu Selamat Selesai 10 Level (Jika Level 10 Selesai) -->
-                <div id="success-all-completed-card" class="hidden p-5 bg-gradient-to-br from-amber-950/60 to-yellow-950/40 rounded-2xl border border-amber-600/80 text-center space-y-3">
-                    <span class="text-4xl block">🏆</span>
-                    <h4 class="font-black text-amber-300 text-base">LUAR BIASA! 10 LEVEL SELESAI</h4>
-                    <p class="text-slate-300 text-xs leading-relaxed">
-                        Anda telah menuntaskan seluruh kurikulum koding dari dasar hingga mahir. Anda berhak mendapatkan Sertifikat Digital Resmi!
-                    </p>
-                    <a href="{{ route('public.certificate') }}" target="_blank" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 transition">
-                        <span>🎓</span> <span>Klaim & Cetak Sertifikat Kelulusan</span>
-                    </a>
+                <div id="success-all-completed-card" class="hidden p-5 bg-amber-950/40 rounded-xl border border-amber-600/70 text-center space-y-2.5">
+                    <h4 class="font-black text-amber-300 text-base">Seluruh 10 Level Selesai!</h4>
+                    <p class="text-slate-300 text-xs">Anda telah menuntaskan seluruh latihan. Cek halaman sertifikat untuk melihat status kelulusan Anda.</p>
+                    <a href="{{ route('public.certificate') }}" target="_blank" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition">Lihat Sertifikat ↗</a>
                 </div>
             </div>
-
-            <!-- Modal Footer Aksi -->
-            <div class="p-4 border-t border-slate-800 bg-slate-950 flex flex-col sm:flex-row items-center justify-end gap-2.5">
-                <button type="button" onclick="closeSubmissionSuccessModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
-                    Tetap di Level Ini
-                </button>
-                <button type="button" id="btn-next-level-action" onclick="onLanjutNextLevelClicked()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-1.5">
-                    <span>🚀</span> <span id="btn-next-level-text">Lanjut ke Level Berikutnya</span>
+            <div class="p-4 border-t border-slate-800 bg-slate-950 flex flex-col sm:flex-row justify-end gap-2">
+                <button type="button" onclick="closeSubmissionSuccessModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">Tetap di Level Ini</button>
+                <button type="button" id="btn-next-level-action" onclick="onLanjutNextLevelClicked()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition">
+                    <span id="btn-next-level-text">Lanjut ke Level Berikutnya</span>
                 </button>
             </div>
-
         </div>
     </div>
 
-    <!-- ======================================================== -->
-    <!-- 2. MODAL KONFIRMASI NEXT LEVEL: LANJUT ATAU BACA PANDUAN -->
-    <!-- ======================================================== -->
     <div id="modal-confirm-next-level" class="fixed inset-0 bg-slate-950/85 z-[140] hidden flex items-center justify-center p-4 backdrop-blur-md">
-        <div class="bg-slate-900 text-slate-100 rounded-3xl shadow-2xl w-full max-w-md flex flex-col border border-blue-500/50 modal-enter overflow-hidden">
-            
+        <div class="bg-slate-900 text-slate-100 rounded-2xl shadow-2xl w-full max-w-md border border-blue-500/50 modal-enter overflow-hidden">
             <div class="p-5 border-b border-slate-800 bg-slate-950 flex justify-between items-center">
-                <div class="flex items-center gap-2.5">
-                    <span class="text-2xl">🎯</span>
-                    <div>
-                        <h3 class="font-black text-sm text-white">Konfirmasi Memulai Latihan</h3>
-                        <span class="text-[10px] text-blue-400 font-bold" id="confirm-next-badge">Level Berikutnya</span>
-                    </div>
+                <div>
+                    <h3 class="font-black text-sm text-white">Mulai Latihan Berikutnya</h3>
+                    <span class="text-[10px] text-blue-400 font-bold" id="confirm-next-badge">Level Berikutnya</span>
                 </div>
-                <button onclick="closeConfirmNextLevelModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none p-1 transition">&times;</button>
+                <button type="button" onclick="closeConfirmNextLevelModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
             </div>
-
-            <div class="p-6 space-y-4 text-xs bg-slate-900">
-                <div class="text-center space-y-1.5">
-                    <h4 class="text-base font-black text-white" id="confirm-next-title">-</h4>
-                    <p class="text-slate-400 text-xs" id="confirm-next-desc">-</p>
-                </div>
-
-                <div class="p-3.5 bg-blue-950/40 border border-blue-900/60 rounded-2xl text-blue-200 text-center leading-relaxed">
-                    Bagaimana Anda ingin memulai level ini? Anda dapat <strong>langsung menulis kode</strong> atau <strong>membaca panduan & instruksi terlebih dahulu</strong>.
+            <div class="p-5 space-y-3 text-xs text-center">
+                <h4 class="text-base font-black text-white" id="confirm-next-title">-</h4>
+                <p class="text-slate-400" id="confirm-next-desc">-</p>
+                <div class="p-3 bg-blue-950/40 border border-blue-900/60 rounded-xl text-blue-200 leading-relaxed">
+                    Pilih langsung menulis kode atau buka instruksi terlebih dahulu.
                 </div>
             </div>
-
-            <div class="p-4 border-t border-slate-800 bg-slate-950 flex flex-col sm:flex-row items-center gap-2.5">
-                <button type="button" onclick="actionConfirmNextDirect()" class="w-full flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-md shadow-blue-600/30 transition flex items-center justify-center gap-1.5">
-                    <span>🚀</span> <span>Lanjut Koding</span>
-                </button>
-                <button type="button" onclick="actionConfirmNextWithGuide()" class="w-full flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow-md shadow-indigo-600/30 transition flex items-center justify-center gap-1.5">
-                    <span>📖</span> <span>Baca Panduan</span>
-                </button>
+            <div class="p-4 border-t border-slate-800 bg-slate-950 flex gap-2">
+                <button type="button" onclick="actionConfirmNextDirect()" class="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition">Lanjut Koding</button>
+                <button type="button" onclick="actionConfirmNextWithGuide()" class="flex-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition">Baca Panduan</button>
             </div>
-
         </div>
     </div>
 
-    <!-- ======================================================== -->
-    <!-- 2B. MODAL KONFIRMASI TIMPA / RESET LEVEL SUDAH DIKERJAKAN -->
-    <!-- ======================================================== -->
-    <div id="modal-confirm-overwrite-level" class="fixed inset-0 bg-slate-950/85 z-[145] hidden flex items-center justify-center p-3 sm:p-4 backdrop-blur-md">
-        <div class="bg-slate-900 text-slate-100 rounded-3xl shadow-2xl w-full max-w-lg flex flex-col border border-amber-500/60 modal-enter overflow-hidden">
-            
+    <div id="modal-confirm-overwrite-level" class="fixed inset-0 bg-slate-950/85 z-[145] hidden flex items-center justify-center p-4 backdrop-blur-md">
+        <div class="bg-slate-900 text-slate-100 rounded-2xl shadow-2xl w-full max-w-lg border border-amber-500/60 modal-enter overflow-hidden">
             <div class="p-5 border-b border-slate-800 bg-slate-950 flex justify-between items-center">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl font-bold border border-amber-500/40 shadow-inner">
-                        🔁
-                    </div>
-                    <div>
-                        <h3 class="font-black text-sm sm:text-base text-white">Level Ini Sudah Pernah Dikerjakan!</h3>
-                        <span class="text-[11px] text-amber-400 font-bold" id="overwrite-modal-badge">Pemberitahuan Pendobelan Tugas</span>
-                    </div>
+                <div>
+                    <h3 class="font-black text-sm text-white">Level Ini Sudah Pernah Dikerjakan</h3>
+                    <span class="text-[11px] text-amber-400 font-semibold" id="overwrite-modal-badge">Konfirmasi Pembaruan Tugas</span>
                 </div>
-                <button onclick="closeConfirmOverwriteModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none p-1 transition">&times;</button>
+                <button type="button" onclick="closeConfirmOverwriteModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
             </div>
-
-            <div class="p-5 sm:p-6 space-y-4 text-xs bg-slate-900">
-                <div class="space-y-1">
-                    <p class="text-slate-300 leading-relaxed">
-                        Halo <strong class="text-white">{{ Auth::check() ? Auth::user()->name : 'Siswa' }}</strong>, Anda sebelumnya telah mengirimkan tugas untuk level:
-                    </p>
-                    <h4 class="text-sm sm:text-base font-black text-amber-300" id="overwrite-modal-title">-</h4>
-                </div>
-
-                <!-- Kartu Status Nilai Sebelumnya -->
-                <div class="p-3.5 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+            <div class="p-5 space-y-3 text-xs">
+                <p class="text-slate-300">Halo <strong class="text-white">{{ Auth::check() ? Auth::user()->name : 'Siswa' }}</strong>, Anda sudah pernah mengirim tugas:</p>
+                <h4 class="text-sm font-black text-amber-300" id="overwrite-modal-title">-</h4>
+                <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
                     <div class="flex items-center justify-between">
                         <div>
-                            <span class="text-[10px] text-slate-400 font-bold uppercase block">Nilai Saat Ini:</span>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase block">Nilai Saat Ini</span>
                             <span class="text-sm font-black text-white" id="overwrite-modal-score">-</span>
                         </div>
                         <div class="text-right">
-                            <span class="text-[10px] text-slate-400 font-bold uppercase block">Status Tugas:</span>
-                            <span class="text-xs font-black text-emerald-400" id="overwrite-modal-status">Tersimpan di Guru</span>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase block">Status</span>
+                            <span class="text-xs font-bold text-emerald-400" id="overwrite-modal-status">Tersimpan</span>
                         </div>
                     </div>
-                    <div id="overwrite-modal-feedback-box" class="hidden p-2.5 bg-blue-950/40 border border-blue-900/60 rounded-xl text-xs text-blue-200">
-                        <span class="text-[10px] font-bold text-blue-300 uppercase block">Catatan Guru:</span>
+                    <div id="overwrite-modal-feedback-box" class="hidden p-2.5 bg-blue-950/40 border border-blue-900/60 rounded-lg text-blue-200">
+                        <span class="text-[10px] font-bold text-blue-300 uppercase block">Catatan Guru</span>
                         <p class="text-slate-200 text-[11px] mt-0.5" id="overwrite-modal-feedback-text">-</p>
                     </div>
                 </div>
-
-                <!-- Box Peringatan / Aturan Reset -->
-                <div class="p-4 bg-amber-950/40 border border-amber-700/60 rounded-2xl text-amber-200 text-xs space-y-2 leading-relaxed">
-                    <div class="flex items-center gap-1.5 font-black text-amber-300">
-                        <span>⚠️</span> <span>Ketentuan Memulai Ulang & Ganti Hasil:</span>
-                    </div>
-                    <ul class="list-disc list-inside space-y-1 text-slate-300 text-[11px]">
-                        <li>Jika memilih <strong>Ganti Hasil Lama</strong>, kode lama Anda akan ditimpa dengan kode baru ini.</li>
-                        <li><strong>Nilai dan catatan guru akan di-reset ke 0</strong>, sehingga guru akan melakukan evaluasi dan penilaian baru.</li>
-                        <li>Poin XP tidak akan diduplikasi demi menjaga keadilan leaderboard siswa.</li>
-                    </ul>
+                <div class="p-3.5 bg-amber-950/40 border border-amber-700/60 rounded-xl text-amber-200 text-[11px] leading-relaxed">
+                    Jika Anda memilih <strong>Ganti Hasil Lama</strong>, kode lama akan ditimpa dan nilai di-reset ke 0 untuk dinilai ulang oleh guru (XP tidak diduplikasi).
                 </div>
             </div>
-
-            <!-- Footer Pilihan Aksi -->
-            <div class="p-4 border-t border-slate-800 bg-slate-950 flex flex-col sm:flex-row items-center gap-2.5">
-                <button type="button" onclick="actionSwitchToNextIncomplete()" class="w-full sm:flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-md shadow-blue-600/30 transition flex items-center justify-center gap-1.5 order-2 sm:order-1">
-                    <span>🎯</span> <span>Beralih ke Level Belum Dikerjakan</span>
-                </button>
-                <button type="button" onclick="actionConfirmOverwrite()" class="w-full sm:flex-1 py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs shadow-md shadow-amber-600/30 transition flex items-center justify-center gap-1.5 order-1 sm:order-2">
-                    <span>🔄</span> <span>Ganti Hasil Lama & Reset Nilai</span>
-                </button>
+            <div class="p-4 border-t border-slate-800 bg-slate-950 flex flex-col sm:flex-row gap-2">
+                <button type="button" onclick="actionConfirmOverwrite()" class="flex-1 py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition">Ganti Hasil Lama &amp; Reset Nilai</button>
+                <button type="button" onclick="actionSwitchToNextIncomplete()" class="flex-1 py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition">Beralih ke Level Belum Selesai</button>
             </div>
-
         </div>
     </div>
 
-    <!-- ======================================================== -->
-    <!-- 3. MODAL NILAI & CATATAN GURU SISWA (FITUR 2)            -->
-    <!-- ======================================================== -->
-    <div id="modal-my-grades" class="fixed inset-0 bg-slate-950/85 z-[125] hidden flex items-center justify-center p-3 sm:p-5 backdrop-blur-md">
-        <div class="bg-slate-900 text-slate-100 rounded-3xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col border border-slate-700 modal-enter overflow-hidden">
-            
+    <div id="modal-my-grades" class="fixed inset-0 bg-slate-950/85 z-[125] hidden flex items-center justify-center p-4 backdrop-blur-md">
+        <div class="bg-slate-900 text-slate-100 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col border border-slate-700 modal-enter overflow-hidden">
             <div class="p-5 border-b border-slate-800 bg-slate-950 flex justify-between items-center shrink-0">
-                <div class="flex items-center gap-3">
-                    <span class="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-lg font-bold shadow-md shadow-blue-500/20">
-                        📊
-                    </span>
-                    <div>
-                        <h3 class="font-black text-sm sm:text-base text-white">Nilai & Evaluasi Guru Anda</h3>
-                        <p class="text-[11px] text-slate-400">Pantau perkembangan nilai tugas koding dan catatan bimbingan guru</p>
-                    </div>
+                <div>
+                    <h3 class="font-black text-sm sm:text-base text-white">Nilai &amp; Evaluasi Guru Anda</h3>
+                    <p class="text-[11px] text-slate-400">Riwayat pengiriman kode, skor, dan umpan balik guru</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="refreshMyGrades()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-blue-400 text-xs font-bold transition" title="Muat Ulang Nilai">
-                        🔄
-                    </button>
-                    <button onclick="closeMyGradesModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none p-1 transition">&times;</button>
+                    <button type="button" onclick="refreshMyGrades()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 text-xs font-bold transition">Muat Ulang</button>
+                    <button type="button" onclick="closeMyGradesModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
                 </div>
             </div>
-
-            <!-- Konten Daftar Nilai -->
-            <div class="p-5 overflow-y-auto space-y-3.5 flex-1 custom-scrollbar" id="my-grades-list-container">
-                <!-- Di-render dinamis oleh JavaScript -->
+            <div class="p-5 overflow-y-auto space-y-3 flex-1 custom-scrollbar" id="my-grades-list-container"></div>
+            <div class="p-4 border-t border-slate-800 bg-slate-950 flex justify-between items-center text-xs">
+                <a href="{{ route('siswa.dashboard') }}" class="text-blue-400 hover:underline font-bold">Buka Dashboard Siswa ↗</a>
+                <button type="button" onclick="closeMyGradesModal()" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition">Tutup</button>
             </div>
-
-            <div class="p-4 border-t border-slate-800 bg-slate-950 flex justify-between items-center shrink-0 text-xs">
-                <a href="{{ route('siswa.dashboard') }}" class="text-blue-400 hover:underline font-bold flex items-center gap-1">
-                    <span>🏠 Buka Dashboard Siswa</span> ➔
-                </a>
-                <button onclick="closeMyGradesModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition">
-                    Tutup
-                </button>
-            </div>
-
         </div>
     </div>
 
-    <!-- ======================================================== -->
-    <!-- 4. CUSTOM ALERT MODAL (PENGGANTI ALERT BROWSER)         -->
-    <!-- ======================================================== -->
     <div id="modal-custom-alert" class="fixed inset-0 bg-slate-950/85 z-[150] hidden flex items-center justify-center p-4 backdrop-blur-md">
-        <div class="bg-slate-900 text-slate-100 rounded-3xl shadow-2xl w-full max-w-sm flex flex-col border border-slate-700 modal-enter overflow-hidden text-center p-6">
-            <div id="custom-alert-icon" class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-3"></div>
+        <div class="bg-slate-900 text-slate-100 rounded-2xl shadow-2xl w-full max-w-sm border border-slate-700 modal-enter p-6 text-center">
+            <div id="custom-alert-icon" class="w-12 h-12 rounded-xl mx-auto flex items-center justify-center text-xl mb-3"></div>
             <h3 class="font-black text-base text-white" id="custom-alert-title">-</h3>
             <p class="text-xs text-slate-300 mt-1.5 leading-relaxed" id="custom-alert-message">-</p>
-            <div class="mt-5">
-                <button type="button" onclick="closeCustomAlert()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs transition">
-                    OK, Mengerti
-                </button>
-            </div>
+            <button type="button" onclick="closeCustomAlert()" class="mt-5 w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition">OK, Mengerti</button>
         </div>
     </div>
 
-    <!-- ======================================================== -->
-    <!-- 5. CUSTOM CONFIRM MODAL (PENGGANTI CONFIRM BROWSER)       -->
-    <!-- ======================================================== -->
     <div id="modal-custom-confirm" class="fixed inset-0 bg-slate-950/85 z-[150] hidden flex items-center justify-center p-4 backdrop-blur-md">
-        <div class="bg-slate-900 text-slate-100 rounded-3xl shadow-2xl w-full max-w-sm flex flex-col border border-slate-700 modal-enter overflow-hidden p-6 text-center">
-            <div class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-3 bg-amber-950/60 text-amber-400 border border-amber-800">
-                ⚠️
-            </div>
+        <div class="bg-slate-900 text-slate-100 rounded-2xl shadow-2xl w-full max-w-sm border border-slate-700 modal-enter p-6 text-center">
             <h3 class="font-black text-base text-white" id="custom-confirm-title">Konfirmasi</h3>
             <p class="text-xs text-slate-300 mt-1.5 leading-relaxed" id="custom-confirm-message">-</p>
             <div class="mt-5 flex gap-2">
-                <button type="button" onclick="resolveCustomConfirm(false)" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
-                    Batal
-                </button>
-                <button type="button" onclick="resolveCustomConfirm(true)" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs transition">
-                    Ya, Lanjutkan
-                </button>
+                <button type="button" onclick="resolveCustomConfirm(false)" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">Batal</button>
+                <button type="button" onclick="resolveCustomConfirm(true)" class="flex-1 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition">Ya, Lanjutkan</button>
             </div>
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[160] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- CodeMirror Scripts -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/xml/xml.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/css/css.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js"></script>
+    <!-- CodeMirror 5 Core + Smart Addons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/xml-fold.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchtags.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
 
     <script>
         // ========================================================
-        // DATABASE TANTANGAN KODING BERJENJANG (DINAMIS DARI DATABASE)
+        // DATA SERVER & STATE
         // ========================================================
         const codingChallenges = @json($challenges ?? []);
         let completedChallengeMap = @json($completedChallengeMap ?? []);
         let nextIncompleteChallengeId = @json($nextIncompleteChallengeId ?? 'html_struktur');
+        let studentSubmissions = @json($userSubmissions ?? []);
+        const starterResourceData = @json($starterResource ?? null);
         const isLoggedIn = @json((bool) $user);
-        let duplicateDetectedData = null;
 
-        // ========================================================
-        // KONTROL EDITOR CODEMIRROR & TAMPILAN
-        // ========================================================
         let activeChallenge = null;
+        let duplicateDetectedData = null;
+        let pendingNextChallenge = null;
+        let customConfirmCallback = null;
+        let consoleEntries = [];
+        let runtimeErrors = [];
+        let activeDockTab = 'console';
+        let dockCollapsed = false;
+        let editorFontSize = 13;
+        let lineWrapEnabled = false;
+        let cheatsheetLang = 'all';
+        let isApplyingProgrammaticChange = false;
+        let activePreviewChannel = 'vxai_' + Math.random().toString(36).slice(2, 10);
+        let revealedHintLevel = 1;
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatInlineTicks(text) {
+            return escapeHtml(text).replace(/`([^`]+)`/g, '<code class="inline-chip font-mono">$1</code>');
+        }
 
         // ========================================================
-        // KONTROL VXAI INTERACTIVE CODE TUTOR
+        // INISIALISASI CODEMIRROR 5 DENGAN FITUR IDE MODERN
+        // ========================================================
+        const sharedKeyMap = {
+            'Ctrl-Enter': () => updatePreview(true),
+            'Cmd-Enter': () => updatePreview(true),
+            'Ctrl-S': () => { kirimKode(); },
+            'Cmd-S': () => { kirimKode(); },
+            'Shift-Alt-F': (cm) => formatEditor(cm === htmlEditor ? 'html' : (cm === cssEditor ? 'css' : 'js')),
+        };
+
+        const editorBase = {
+            theme: 'dracula',
+            lineNumbers: true,
+            tabSize: 2,
+            indentUnit: 2,
+            autoCloseBrackets: true,
+            matchBrackets: true,
+            styleActiveLine: true,
+            lineWrapping: false,
+            extraKeys: sharedKeyMap,
+        };
+
+        const htmlEditor = CodeMirror.fromTextArea(document.getElementById('html-code'), {
+            ...editorBase,
+            mode: 'htmlmixed',
+            autoCloseTags: true,
+            matchTags: { bothTags: true },
+        });
+        const cssEditor = CodeMirror.fromTextArea(document.getElementById('css-code'), {
+            ...editorBase,
+            mode: 'css',
+        });
+        const jsEditor = CodeMirror.fromTextArea(document.getElementById('js-code'), {
+            ...editorBase,
+            mode: 'javascript',
+        });
+
+        function changeEditorFontSize(delta) {
+            editorFontSize = Math.min(18, Math.max(11, editorFontSize + delta));
+            document.documentElement.style.setProperty('--cm-font-size', editorFontSize + 'px');
+            htmlEditor.refresh(); cssEditor.refresh(); jsEditor.refresh();
+        }
+
+        function toggleLineWrap() {
+            lineWrapEnabled = !lineWrapEnabled;
+            [htmlEditor, cssEditor, jsEditor].forEach(ed => ed.setOption('lineWrapping', lineWrapEnabled));
+            const btn = document.getElementById('btn-wrap-toggle');
+            if (btn) {
+                btn.classList.toggle('bg-blue-600/30', lineWrapEnabled);
+                btn.classList.toggle('text-sky-300', lineWrapEnabled);
+            }
+        }
+
+        function getEditorByLang(lang) {
+            if (lang === 'css') return cssEditor;
+            if (lang === 'js') return jsEditor;
+            return htmlEditor;
+        }
+
+        function copyEditorCode(lang) {
+            const code = getEditorByLang(lang).getValue();
+            if (!navigator.clipboard) {
+                showToast('Browser tidak mendukung salin otomatis.', 'error');
+                return;
+            }
+            navigator.clipboard.writeText(code)
+                .then(() => showToast(`Kode ${lang.toUpperCase()} disalin ke clipboard!`, 'success'))
+                .catch(() => showToast('Gagal menyalin kode.', 'error'));
+        }
+
+        function formatEditor(lang) {
+            const cm = getEditorByLang(lang);
+            const raw = cm.getValue();
+            let formatted = raw;
+            if (lang === 'html') formatted = simpleFormatHtml(raw);
+            else formatted = simpleFormatBraces(raw);
+            if (formatted !== raw) {
+                const cursor = cm.getCursor();
+                cm.setValue(formatted);
+                cm.setCursor(cursor);
+            }
+            showToast(`Kode ${lang.toUpperCase()} dirapikan.`, 'info');
+        }
+
+        function simpleFormatBraces(src) {
+            const lines = src.replace(/\r\n/g, '\n').split('\n');
+            let indent = 0;
+            return lines.map(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return '';
+                if (/^[}\])]/.test(trimmed)) indent = Math.max(0, indent - 1);
+                const out = '  '.repeat(indent) + trimmed;
+                const opens = (trimmed.match(/\{/g) || []).length;
+                const closes = (trimmed.match(/\}/g) || []).length;
+                const leadingClose = /^[}\]]/.test(trimmed) ? 1 : 0;
+                indent = Math.max(0, indent + opens - closes + leadingClose);
+                return out;
+            }).join('\n');
+        }
+
+        function simpleFormatHtml(src) {
+            const voidTags = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/i;
+            const tokens = src.replace(/>\s+</g, '>\n<').replace(/\r\n/g, '\n').split('\n');
+            let indent = 0;
+            return tokens.map(line => {
+                const t = line.trim();
+                if (!t) return '';
+                if (/^<\//.test(t)) indent = Math.max(0, indent - 1);
+                const out = '  '.repeat(indent) + t;
+                const openMatch = t.match(/^<([a-zA-Z0-9-]+)(\s|>)/);
+                const isSelfClosing = /\/>$/.test(t) || /^<!/.test(t) || (openMatch && voidTags.test(openMatch[1]));
+                const closesSameLine = openMatch && new RegExp(`</${openMatch[1]}>\\s*$`, 'i').test(t);
+                if (openMatch && !isSelfClosing && !closesSameLine) indent++;
+                return out;
+            }).join('\n');
+        }
+
+        // ========================================================
+        // AUTO-SAVE DRAFT LOKAL (localStorage)
+        // ========================================================
+        function draftKeyFor(challengeId) {
+            return 'vxai_pg_draft_' + (challengeId || 'free');
+        }
+
+        function saveDraftLocally() {
+            if (isApplyingProgrammaticChange || starterResourceData) return;
+            try {
+                const key = draftKeyFor(activeChallenge ? activeChallenge.id : 'free');
+                localStorage.setItem(key, JSON.stringify({
+                    html: htmlEditor.getValue(),
+                    css: cssEditor.getValue(),
+                    js: jsEditor.getValue(),
+                    savedAt: Date.now(),
+                }));
+                const status = document.getElementById('autosave-status');
+                if (status) {
+                    const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    status.textContent = `Draft lokal tersimpan (${nowTime})`;
+                }
+            } catch (e) {}
+        }
+
+        function readDraftLocally(challengeId) {
+            try {
+                const raw = localStorage.getItem(draftKeyFor(challengeId));
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function clearDraftLocally(challengeId) {
+            try { localStorage.removeItem(draftKeyFor(challengeId)); } catch (e) {}
+        }
+
+        // ========================================================
+        // SANDBOX LIVE PREVIEW + CONSOLE INTERCEPTOR
+        // ========================================================
+        function buildPreviewDocument(htmlRaw, cssRaw, jsRaw, channelId) {
+            const safeJs = jsRaw.replace(/<\/script>/gi, '<\\/script>');
+            const safeCss = cssRaw.replace(/<\/style>/gi, '<\\/style>');
+            const consoleBridge = `<script>
+(function(){
+  const CH = ${JSON.stringify(channelId)};
+  function fmt(val){
+    if (val === undefined) return 'undefined';
+    if (val === null) return 'null';
+    if (typeof val === 'string') return val;
+    if (val instanceof Error) return val.name + ': ' + val.message;
+    try { return JSON.stringify(val, null, 2); } catch(e) { return String(val); }
+  }
+  function send(level, args, meta){
+    try {
+      window.parent.postMessage({ source: 'vxai-playground', channel: CH, level: level, message: Array.from(args).map(fmt).join(' '), meta: meta || null }, '*');
+    } catch(e) {}
+  }
+  ['log','info','warn','error'].forEach(function(fn){
+    const orig = console[fn];
+    console[fn] = function(){
+      send(fn, arguments);
+      if (typeof orig === 'function') orig.apply(console, arguments);
+    };
+  });
+  window.addEventListener('error', function(ev){
+    const lineInfo = ev.lineno ? (' (baris ' + ev.lineno + ')') : '';
+    send('error', [(ev.message || 'Kesalahan runtime') + lineInfo], { type: 'runtime' });
+  });
+  window.addEventListener('unhandledrejection', function(ev){
+    const reason = ev.reason ? (ev.reason.message || String(ev.reason)) : 'Promise ditolak';
+    send('error', ['Unhandled Promise: ' + reason], { type: 'runtime' });
+  });
+})();
+<\/script>`;
+
+            const hasFullDoc = /<!DOCTYPE\s+html|<html[\s>]/i.test(htmlRaw);
+            if (hasFullDoc) {
+                let doc = htmlRaw;
+                if (/<head[^>]*>/i.test(doc)) {
+                    doc = doc.replace(/<head[^>]*>/i, (m) => `${m}\n${consoleBridge}\n<style>${safeCss}</style>`);
+                } else {
+                    doc = consoleBridge + `<style>${safeCss}</style>` + doc;
+                }
+                if (/<\/body>/i.test(doc)) {
+                    doc = doc.replace(/<\/body>/i, `<script>${safeJs}<\/script>\n</body>`);
+                } else {
+                    doc += `\n<script>${safeJs}<\/script>`;
+                }
+                return doc;
+            }
+
+            return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">${consoleBridge}<style>${safeCss}</style></head><body>${htmlRaw}<script>${safeJs}<\/script></body></html>`;
+        }
+
+        function updatePreview(manual = false) {
+            const t0 = performance.now();
+            activePreviewChannel = 'vxai_' + Math.random().toString(36).slice(2, 10);
+            consoleEntries = [];
+            runtimeErrors = [];
+            renderConsole();
+
+            const doc = buildPreviewDocument(htmlEditor.getValue(), cssEditor.getValue(), jsEditor.getValue(), activePreviewChannel);
+            document.getElementById('preview-frame').srcdoc = doc;
+
+            const ms = Math.max(1, Math.round(performance.now() - t0));
+            const msEl = document.getElementById('preview-render-ms');
+            if (msEl) msEl.textContent = `${ms} ms`;
+
+            refreshLiveChecksAndAudit();
+            if (manual) showToast('Pratinjau diperbarui!', 'info');
+        }
+
+        window.addEventListener('message', (ev) => {
+            const d = ev.data;
+            if (!d || d.source !== 'vxai-playground' || d.channel !== activePreviewChannel) return;
+            const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            consoleEntries.push({ level: d.level || 'log', message: String(d.message ?? ''), time, meta: d.meta || null });
+            if (d.level === 'error') {
+                runtimeErrors.push(String(d.message ?? ''));
+            }
+            if (consoleEntries.length > 80) consoleEntries.shift();
+            renderConsole();
+            if (d.level === 'error') refreshLiveChecksAndAudit();
+        });
+
+        function renderConsole() {
+            const panel = document.getElementById('dock-panel-console');
+            const badge = document.getElementById('console-count-badge');
+            const mobileErrDot = document.getElementById('mobile-error-dot');
+            const mobileOkDot = document.getElementById('mobile-ok-dot');
+            const errCount = consoleEntries.filter(e => e.level === 'error').length;
+
+            if (badge) {
+                badge.textContent = errCount;
+                badge.classList.toggle('hidden', errCount === 0);
+            }
+            if (mobileErrDot && mobileOkDot) {
+                mobileErrDot.classList.toggle('hidden', errCount === 0);
+                mobileOkDot.classList.toggle('hidden', errCount > 0);
+            }
+
+            if (!panel) return;
+            if (consoleEntries.length === 0) {
+                panel.innerHTML = '<div class="text-slate-500 text-[11px]">Tidak ada log atau error runtime. Gunakan <code class="text-sky-300">console.log(...)</code> untuk debug JavaScript.</div>';
+                return;
+            }
+
+            panel.innerHTML = consoleEntries.map(e => {
+                let cls = 'text-slate-200 border-slate-800/80 bg-slate-900/60';
+                let tag = 'LOG';
+                if (e.level === 'error') { cls = 'text-rose-300 border-rose-800/70 bg-rose-950/35'; tag = 'ERR'; }
+                else if (e.level === 'warn') { cls = 'text-amber-300 border-amber-800/70 bg-amber-950/30'; tag = 'WARN'; }
+                else if (e.level === 'info') { cls = 'text-sky-300 border-sky-800/70 bg-sky-950/30'; tag = 'INFO'; }
+                const hint = e.level === 'error' ? explainJsError(e.message) : '';
+                return `<div class="px-2.5 py-1.5 rounded-lg border ${cls} break-words">
+                    <div class="flex items-start gap-2">
+                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/30 shrink-0">${tag}</span>
+                        <span class="whitespace-pre-wrap flex-1">${escapeHtml(e.message)}</span>
+                        <span class="text-[9px] text-slate-500 shrink-0">${escapeHtml(e.time)}</span>
+                    </div>
+                    ${hint ? `<div class="mt-1 pt-1 border-t border-rose-800/40 text-[10px] font-sans text-rose-200">Petunjuk: ${escapeHtml(hint)}</div>` : ''}
+                </div>`;
+            }).join('');
+            panel.scrollTop = panel.scrollHeight;
+        }
+
+        function explainJsError(msg) {
+            const m = String(msg || '');
+            if (/is not defined/i.test(m)) return 'Variabel atau fungsi belum dideklarasikan, atau ada salah ketik huruf besar/kecil pada namanya.';
+            if (/Cannot read properties of null/i.test(m)) return 'Elemen HTML tidak ditemukan (biasanya id di getElementById tidak cocok dengan atribut id di HTML).';
+            if (/Cannot read properties of undefined/i.test(m)) return 'Anda mencoba membaca properti dari variabel/array yang masih kosong atau undefined.';
+            if (/Unexpected token|Unexpected end/i.test(m)) return 'Ada tanda kurung (), {}, tanda kutip, atau koma yang kurang atau kelebihan.';
+            if (/is not a function/i.test(m)) return 'Yang Anda panggil bukan fungsi — cek kembali nama metode atau tipe datanya.';
+            return 'Periksa kembali baris yang disebut pada pesan error, terutama penulisan nama variabel dan tanda kurung.';
+        }
+
+        function clearConsole() {
+            consoleEntries = [];
+            runtimeErrors = [];
+            renderConsole();
+            refreshLiveChecksAndAudit();
+        }
+
+        function setViewport(mode, btn) {
+            const shell = document.getElementById('preview-frame-shell');
+            if (!shell) return;
+            document.querySelectorAll('.vp-btn').forEach(b => {
+                b.classList.remove('bg-slate-700', 'text-white', 'font-semibold');
+                b.classList.add('text-slate-400');
+            });
+            if (btn) {
+                btn.classList.add('bg-slate-700', 'text-white', 'font-semibold');
+                btn.classList.remove('text-slate-400');
+            }
+            if (mode === 'mobile') {
+                shell.style.width = '375px';
+                shell.className = 'preview-device-frame h-full bg-white flex flex-col border-x-2 border-slate-700 shadow-2xl mx-auto';
+            } else if (mode === 'tablet') {
+                shell.style.width = '768px';
+                shell.className = 'preview-device-frame h-full bg-white flex flex-col border-x-2 border-slate-700 shadow-2xl mx-auto';
+            } else {
+                shell.style.width = '100%';
+                shell.className = 'preview-device-frame w-full h-full bg-white flex flex-col';
+            }
+        }
+
+        function openPreviewNewTab() {
+            const html = buildPreviewDocument(htmlEditor.getValue(), cssEditor.getValue(), jsEditor.getValue(), 'ext');
+            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank', 'noopener,noreferrer');
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+        }
+
+        // ========================================================
+        // DOCK TAB CONTROLS
+        // ========================================================
+        function switchDockTab(tab) {
+            activeDockTab = tab;
+            ['console', 'checks', 'tutor'].forEach(t => {
+                const btn = document.getElementById('dock-tab-' + t);
+                const panel = document.getElementById('dock-panel-' + t);
+                const active = (t === tab);
+                btn.classList.toggle('text-sky-400', active);
+                btn.classList.toggle('border-sky-400', active);
+                btn.classList.toggle('text-slate-400', !active);
+                btn.classList.toggle('border-transparent', !active);
+                panel.classList.toggle('hidden', !active);
+            });
+            const clearBtn = document.getElementById('btn-clear-console');
+            if (clearBtn) clearBtn.classList.toggle('hidden', tab !== 'console');
+            if (dockCollapsed) toggleDockCollapse();
+        }
+
+        function openDockTab(tab) {
+            if (window.innerWidth < 768) {
+                const previewBtn = Array.from(document.querySelectorAll('.tab-btn'))[3];
+                if (previewBtn) switchTab('preview', previewBtn);
+            }
+            switchDockTab(tab);
+        }
+
+        function toggleDockCollapse() {
+            dockCollapsed = !dockCollapsed;
+            const dock = document.getElementById('smart-dock');
+            const body = document.getElementById('dock-body');
+            const btn = document.getElementById('btn-toggle-dock');
+            if (dockCollapsed) {
+                dock.style.height = '38px';
+                body.classList.add('hidden');
+                btn.textContent = '▴';
+            } else {
+                dock.style.height = '196px';
+                body.classList.remove('hidden');
+                btn.textContent = '▾';
+            }
+        }
+
+        // ========================================================
+        // PEMERIKSA KRITERIA LIVE UNTUK SEMUA 10 SLUG DATABASE
+        // ========================================================
+        function evaluateChallengeCriteria(chId, html, css, js) {
+            const h = String(html || '');
+            const c = String(css || '');
+            const j = String(js || '');
+            let jsValid = true;
+            if (j.trim() !== '') { try { new Function(j); } catch (e) { jsValid = false; } }
+
+            const rules = {
+                html_struktur: [
+                    { label: 'Ada judul utama <h1>', ok: /<h1[\s>]/i.test(h) && /<\/h1>/i.test(h) },
+                    { label: 'Ada paragraf <p>', ok: /<p[\s>]/i.test(h) },
+                    { label: 'Memakai <strong> dan <em>', ok: /<strong[\s>]/i.test(h) && /<em[\s>]/i.test(h) },
+                    { label: 'Ada tautan <a href="...">', ok: /<a[^>]*href\s*=\s*["'][^"']+["']/i.test(h) },
+                ],
+                html_formulir: [
+                    { label: 'Ada elemen <form>', ok: /<form[\s>]/i.test(h) },
+                    { label: 'Ada input teks & email', ok: /type\s*=\s*["']text["']/i.test(h) && /type\s*=\s*["']email["']/i.test(h) },
+                    { label: 'Validasi atribut required terpasang', ok: /\brequired\b/i.test(h) },
+                    { label: 'Ada tombol submit & logika JS', ok: /<button[^>]*type\s*=\s*["']submit["']/i.test(h) && /addEventListener/i.test(j) },
+                ],
+                html_tabel: [
+                    { label: 'Ada struktur <table>, <thead>/<tr>', ok: /<table[\s>]/i.test(h) && /<tr[\s>]/i.test(h) },
+                    { label: 'Header tabel memakai <th>', ok: /<th[\s>]/i.test(h) },
+                    { label: 'Minimal 3 baris data <td>', ok: (h.match(/<td[\s>]/gi) || []).length >= 3 },
+                    { label: 'Styling CSS rapi (border/padding)', ok: /border|padding/i.test(c) },
+                ],
+                css_flexbox: [
+                    { label: 'Mengaktifkan display: flex', ok: /display\s*:\s*flex/i.test(c) },
+                    { label: 'Mengatur perataan (justify-content / align-items)', ok: /justify-content|align-items/i.test(c) },
+                    { label: 'Memberi jarak antar item (gap)', ok: /\bgap\s*:/i.test(c) },
+                    { label: 'Ada elemen container & item HTML', ok: /<(nav|div|section|ul)[\s>]/i.test(h) },
+                ],
+                css_grid: [
+                    { label: 'Mengaktifkan display: grid', ok: /display\s*:\s*grid/i.test(c) },
+                    { label: 'Mengatur kolom (grid-template-columns)', ok: /grid-template-columns/i.test(c) },
+                    { label: 'Memberi jarak grid (gap)', ok: /\bgap\s*:/i.test(c) },
+                    { label: 'Minimal 3 kartu / elemen grid', ok: (h.match(/<(article|div|section)[^>]*class=/gi) || []).length >= 3 },
+                ],
+                css_animation: [
+                    { label: 'Ada efek blur / glassmorphism (backdrop-filter)', ok: /backdrop-filter|rgba\(/i.test(c) },
+                    { label: 'Ada transisi halus (transition)', ok: /transition\s*:/i.test(c) },
+                    { label: 'Ada efek interaksi :hover', ok: /:hover/i.test(c) },
+                    { label: 'Transformasi / animasi (@keyframes atau transform)', ok: /transform\s*:|@keyframes/i.test(c) },
+                ],
+                js_counter_theme: [
+                    { label: 'Sintaks JavaScript valid', ok: jsValid },
+                    { label: 'Menangani klik tombol (addEventListener)', ok: /addEventListener/i.test(j) },
+                    { label: 'Memperbarui nilai angka (counter)', ok: /(\+\+|--|\+=\s*1|-=\s*1|textContent|innerText)/i.test(j) },
+                    { label: 'Pengalih tema (classList.toggle / data-theme)', ok: /classList\.(toggle|add|remove)|data-theme/i.test(j) },
+                ],
+                js_todolist: [
+                    { label: 'Sintaks JavaScript valid', ok: jsValid },
+                    { label: 'Menambah elemen DOM (createElement / appendChild)', ok: /createElement|appendChild|insertAdjacentHTML/i.test(j) },
+                    { label: 'Menangani form / tombol tambah', ok: /addEventListener/i.test(j) },
+                    { label: 'Ada fitur hapus / tandai selesai', ok: /remove\(|classList\.toggle|filter\(/i.test(j) },
+                ],
+                js_kalkulator: [
+                    { label: 'Sintaks JavaScript valid', ok: jsValid },
+                    { label: 'Konversi angka (Number / parseFloat / parseInt)', ok: /Number\(|parseFloat|parseInt/i.test(j) },
+                    { label: 'Operasi matematika / Math.random()', ok: /Math\.random|[+\-*/]/i.test(j) },
+                    { label: 'Menampilkan hasil ke halaman', ok: /textContent|innerText|innerHTML/i.test(j) },
+                ],
+                js_ai_bot: [
+                    { label: 'Sintaks JavaScript valid', ok: jsValid },
+                    { label: 'Membaca input pengguna (.value)', ok: /\.value/i.test(j) },
+                    { label: 'Percabangan respons (if / switch / includes)', ok: /\bif\s*\(|switch\s*\(|\.includes\(/i.test(j) },
+                    { label: 'Menampilkan balasan ke area chat', ok: /createElement|appendChild|innerHTML|textContent/i.test(j) },
+                ],
+            };
+
+            return rules[chId] || [];
+        }
+
+        // ========================================================
+        // MESIN AUDIT CERDAS (SATU SUMBER UNTUK DOCK & MODAL)
+        // ========================================================
+        function analyzeCode() {
+            const html = htmlEditor.getValue();
+            const css = cssEditor.getValue();
+            const js = jsEditor.getValue();
+            const findings = [];
+            let score = 100;
+
+            if (!html.trim()) {
+                findings.push({ type: 'warning', title: 'Editor HTML Masih Kosong', detail: 'Mulai dengan menuliskan struktur dasar seperti <h1>Judul</h1> dan <p>Paragraf</p>.' });
+                score -= 25;
+            } else {
+                if (/<img(?![^>]*\balt=)[^>]*>/i.test(html)) {
+                    findings.push({ type: 'tip', title: 'Aksesibilitas Gambar (alt)', detail: 'Tambahkan atribut alt="deskripsi" pada tag <img> agar ramah screen reader & SEO.' });
+                    score -= 6;
+                }
+                if (/<input(?![^>]*\b(aria-label|id)=)[^>]*>/i.test(html)) {
+                    findings.push({ type: 'tip', title: 'Label Input Form', detail: 'Beri id dan pasangan <label for="..."> pada input agar form lebih mudah diakses.' });
+                    score -= 5;
+                }
+                if (/<(header|nav|main|footer|section|article|figure)/i.test(html)) {
+                    findings.push({ type: 'success', title: 'HTML5 Semantik Bagus', detail: 'Sudah memakai elemen bermakna untuk struktur halaman yang bersih.' });
+                } else if (html.length > 160) {
+                    findings.push({ type: 'tip', title: 'Pertimbangkan Tag Semantik', detail: 'Gunakan <main>, <section>, atau <article> dibanding menumpuk <div>.' });
+                    score -= 4;
+                }
+            }
+
+            if (css.trim()) {
+                const ob = (css.match(/\{/g) || []).length;
+                const cb = (css.match(/\}/g) || []).length;
+                if (ob !== cb) {
+                    findings.push({ type: 'error', title: 'Kurung Kurawal CSS Tidak Seimbang', detail: `Ada ${ob} tanda '{' dan ${cb} tanda '}'. Periksa blok CSS yang belum ditutup.` });
+                    score -= 20;
+                } else {
+                    findings.push({ type: 'success', title: 'Kurung Kurawal CSS Valid', detail: 'Semua blok selektor CSS tertutup dengan benar.' });
+                }
+                if (/display\s*:\s*(flex|grid)/i.test(css)) {
+                    findings.push({ type: 'success', title: 'Layout CSS Modern Aktif', detail: 'Bagus! Sudah memakai Flexbox atau CSS Grid untuk tata letak responsif.' });
+                }
+                if (/!important/i.test(css)) {
+                    findings.push({ type: 'tip', title: 'Kurangi !important', detail: 'Hindari penggunaan !important berlebihan agar stylesheet mudah dirawat.' });
+                    score -= 4;
+                }
+            }
+
+            if (js.trim()) {
+                try {
+                    new Function(js);
+                    findings.push({ type: 'success', title: 'Sintaks JavaScript Valid', detail: 'Tidak ditemukan kesalahan sintaks saat parsing kode JS.' });
+                } catch (err) {
+                    findings.push({ type: 'error', title: 'Error Sintaks JavaScript', detail: `${err.message} — ${explainJsError(err.message)}` });
+                    score -= 30;
+                }
+                if (/\bvar\s+[a-zA-Z_$]/.test(js)) {
+                    findings.push({ type: 'tip', title: 'Gunakan const / let (ES6)', detail: 'Ganti "var" dengan "const" (tetap) atau "let" (berubah) agar cakupan variabel lebih aman.' });
+                    score -= 5;
+                }
+                if (/\beval\s*\(/.test(js)) {
+                    findings.push({ type: 'warning', title: 'Peringatan Keamanan: eval()', detail: 'Hindari eval() karena berisiko mengeksekusi kode berbahaya dari input pengguna.' });
+                    score -= 15;
+                }
+                if (/\.innerHTML\s*=/.test(js)) {
+                    findings.push({ type: 'tip', title: 'Tips Keamanan DOM (innerHTML)', detail: 'Jika menampilkan teks dari input pengguna, pertimbangkan textContent agar aman dari XSS.' });
+                }
+                if (/addEventListener/.test(js)) {
+                    findings.push({ type: 'success', title: 'Event Listener Modern', detail: 'Sudah memisahkan logika interaksi dengan addEventListener.' });
+                }
+            }
+
+            if (runtimeErrors.length > 0) {
+                findings.unshift({
+                    type: 'error',
+                    title: `${runtimeErrors.length} Error Runtime Terdeteksi`,
+                    detail: `${runtimeErrors[0]} — ${explainJsError(runtimeErrors[0])}`
+                });
+                score -= Math.min(35, runtimeErrors.length * 18);
+            }
+
+            const criteria = activeChallenge ? evaluateChallengeCriteria(activeChallenge.id, html, css, js) : [];
+            const passedCount = criteria.filter(c => c.ok).length;
+
+            if (activeChallenge && criteria.length > 0 && passedCount === criteria.length && runtimeErrors.length === 0) {
+                findings.unshift({
+                    type: 'congrats',
+                    title: `Semua Kriteria "${activeChallenge.title}" Terpenuhi!`,
+                    detail: `Lolos ${passedCount}/${criteria.length} cek otomatis tanpa error runtime. Klik tombol Kirim untuk menyimpan hasil & XP.`
+                });
+            }
+
+            score = Math.max(0, Math.min(100, score));
+            return { findings, score, criteria, passedCount };
+        }
+
+        function refreshLiveChecksAndAudit() {
+            const { findings, score, criteria, passedCount } = analyzeCode();
+
+            // Update header & banner badges
+            const checkBadge = document.getElementById('dock-checks-badge');
+            const bannerPill = document.getElementById('banner-rubric-pill');
+            const auditBadge = document.getElementById('dock-audit-badge');
+            const tutorPill = document.getElementById('tutor-quality-pill');
+
+            if (checkBadge) {
+                checkBadge.textContent = criteria.length ? `${passedCount}/${criteria.length}` : 'Bebas';
+                checkBadge.className = 'px-1.5 py-0.2 rounded-full text-[10px] font-mono leading-tight ' +
+                    (criteria.length && passedCount === criteria.length ? 'bg-emerald-900/90 text-emerald-300' : 'bg-slate-800 text-slate-300');
+            }
+            if (bannerPill) {
+                bannerPill.textContent = criteria.length ? `${passedCount}/${criteria.length} Kriteria` : 'Mode Bebas';
+                bannerPill.className = 'px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border transition ' +
+                    (criteria.length && passedCount === criteria.length
+                        ? 'bg-emerald-950 text-emerald-300 border-emerald-700'
+                        : 'bg-slate-800 text-amber-300 border-slate-700 hover:border-slate-500');
+            }
+            if (auditBadge) {
+                auditBadge.textContent = score;
+                auditBadge.className = 'px-1.5 py-0.2 rounded-full text-[10px] font-mono leading-tight ' +
+                    (score >= 85 ? 'bg-emerald-950 text-emerald-300' : (score >= 60 ? 'bg-amber-950 text-amber-300' : 'bg-rose-950 text-rose-300'));
+            }
+            if (tutorPill) {
+                tutorPill.textContent = `Skor Kualitas: ${score}/100`;
+            }
+
+            // Render Cek Tugas dock panel
+            const checksPanel = document.getElementById('dock-panel-checks');
+            if (checksPanel) {
+                if (!activeChallenge || criteria.length === 0) {
+                    checksPanel.innerHTML = '<div class="text-slate-400 p-2">Pilih salah satu latihan dari menu <strong>Latihan</strong> di atas untuk mengaktifkan pemeriksa kriteria otomatis.</div>';
+                } else {
+                    const pct = Math.round((passedCount / criteria.length) * 100);
+                    checksPanel.innerHTML = `
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full transition-all duration-300 ${pct === 100 ? 'bg-emerald-400' : 'bg-blue-500'}" style="width:${pct}%"></div>
+                            </div>
+                            <span class="text-[10px] font-mono ${pct === 100 ? 'text-emerald-300' : 'text-slate-300'} font-bold">${pct}%</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            ${criteria.map(c => `
+                                <div class="px-2.5 py-1.5 rounded-lg border flex items-center gap-2 ${c.ok ? 'bg-emerald-950/35 border-emerald-800/70 text-emerald-200' : 'bg-slate-900 border-slate-800 text-slate-300'}">
+                                    <span class="font-bold shrink-0">${c.ok ? '✓' : '○'}</span>
+                                    <span class="leading-tight">${escapeHtml(c.label)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+            }
+
+            // Render Audit Live dock panel
+            const tutorPanel = document.getElementById('dock-panel-tutor');
+            if (tutorPanel) {
+                tutorPanel.innerHTML = findings.slice(0, 6).map(f => renderFindingCardHtml(f, true)).join('');
+            }
+        }
+
+        function renderFindingCardHtml(f, compact = false) {
+            let borderClass = 'border-slate-800 bg-slate-900/70';
+            let tag = 'INFO';
+            let titleColor = 'text-white';
+            if (f.type === 'congrats') { borderClass = 'border-emerald-600 bg-emerald-950/40'; tag = 'SIAP'; titleColor = 'text-emerald-300'; }
+            else if (f.type === 'success') { borderClass = 'border-emerald-900/80 bg-slate-900/70'; tag = 'OK'; titleColor = 'text-emerald-400'; }
+            else if (f.type === 'error') { borderClass = 'border-rose-800/90 bg-rose-950/30'; tag = 'ERR'; titleColor = 'text-rose-300'; }
+            else if (f.type === 'warning') { borderClass = 'border-amber-800/80 bg-amber-950/25'; tag = 'CEK'; titleColor = 'text-amber-300'; }
+            else if (f.type === 'tip') { borderClass = 'border-sky-900/80 bg-slate-900/70'; tag = 'TIP'; titleColor = 'text-sky-300'; }
+
+            return `<div class="${compact ? 'p-2.5' : 'p-3.5'} rounded-xl border ${borderClass} flex items-start gap-2.5">
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-black/30 ${titleColor} shrink-0 mt-0.5">${tag}</span>
+                <div class="flex-1 min-w-0">
+                    <h4 class="font-bold text-xs ${titleColor}">${escapeHtml(f.title)}</h4>
+                    <p class="text-slate-300 text-[11px] leading-relaxed mt-0.5">${escapeHtml(f.detail)}</p>
+                </div>
+            </div>`;
+        }
+
+        function runAiInspection() {
+            const { findings } = analyzeCode();
+            const container = document.getElementById('ai-inspection-results');
+            if (container) {
+                container.innerHTML = findings.map(f => renderFindingCardHtml(f, false)).join('');
+            }
+        }
+
+        // ========================================================
+        // MODAL TUTOR, PETUNJUK BERTAHAP & KAMUS INTERAKTIF
         // ========================================================
         function openAiTutorModal() {
             document.getElementById('modal-ai-tutor').classList.remove('hidden');
             runAiInspection();
             setupAiChallengeHints();
         }
-
-        function closeAiTutorModal() {
-            document.getElementById('modal-ai-tutor').classList.add('hidden');
-        }
+        function closeAiTutorModal() { document.getElementById('modal-ai-tutor').classList.add('hidden'); }
 
         function switchAiTab(tabName) {
-            const tabs = ['inspect', 'hint', 'best-practice'];
-            tabs.forEach(t => {
+            ['inspect', 'hint', 'best-practice'].forEach(t => {
                 const btn = document.getElementById('tab-ai-' + t);
                 const content = document.getElementById('ai-content-' + t);
-                if (t === tabName) {
-                    btn.classList.add('text-sky-400', 'border-sky-400');
-                    btn.classList.remove('text-slate-400', 'border-transparent');
-                    content.classList.remove('hidden');
-                } else {
-                    btn.classList.remove('text-sky-400', 'border-sky-400');
-                    btn.classList.add('text-slate-400', 'border-transparent');
-                    content.classList.add('hidden');
-                }
+                const active = (t === tabName);
+                btn.classList.toggle('text-sky-400', active);
+                btn.classList.toggle('border-sky-400', active);
+                btn.classList.toggle('text-slate-400', !active);
+                btn.classList.toggle('border-transparent', !active);
+                content.classList.toggle('hidden', !active);
             });
         }
 
         function setupAiChallengeHints() {
             const titleEl = document.getElementById('ai-hint-challenge-title');
             const bodyEl = document.getElementById('ai-hint-challenge-body');
-            const hintsContainer = document.getElementById('ai-hint-progressive-container');
+            const box = document.getElementById('ai-hint-progressive-container');
+            box.innerHTML = '';
 
-            if (activeChallenge) {
-                titleEl.innerText = activeChallenge.title + ' (' + activeChallenge.levelBadge + ')';
-                bodyEl.innerText = activeChallenge.desc;
-                hintsContainer.innerHTML = '';
+            if (!activeChallenge) {
+                titleEl.textContent = 'Belum Ada Tantangan Aktif';
+                bodyEl.textContent = 'Buka menu "Latihan" untuk memilih level HTML, CSS, atau JavaScript agar mendapatkan petunjuk bertahap.';
+                return;
+            }
 
-                const hints = [
-                    { level: 'Level 1: Konsep Dasar', text: 'Periksa instruksi utama: ' + (activeChallenge.instructions[0] || 'Tuliskan elemen HTML sesuai instruksi.') },
-                    { level: 'Level 2: Sintaks yang Dibutuhkan', text: 'Gunakan struktur yang tepat. ' + (activeChallenge.instructions[1] || 'Pastikan tag penutup berpasangan dengan benar.') },
-                    { level: 'Level 3: Uji Coba & Verifikasi', text: (activeChallenge.instructions[2] || 'Pastikan hasil pratinjau di panel kanan berubah sebelum mengirim/menyimpan kode.') }
-                ];
+            titleEl.textContent = `${activeChallenge.title} (${activeChallenge.levelBadge})`;
+            bodyEl.textContent = activeChallenge.desc;
 
-                hints.forEach(h => {
-                    const d = document.createElement('div');
-                    d.className = 'bg-slate-900 p-3 rounded-xl border border-slate-800 text-xs';
-                    d.innerHTML = `<span class="font-bold text-amber-300 block mb-1">💡 ${h.level}:</span><span class="text-slate-300">${h.text}</span>`;
-                    hintsContainer.appendChild(d);
-                });
-            } else {
-                titleEl.innerText = 'Pilih Tantangan Koding';
-                bodyEl.innerText = 'Buka menu "10 Level Latihan" untuk memilih latihan HTML, CSS, atau JavaScript, lalu kembali ke asisten ini untuk petunjuk khusus.';
-                hintsContainer.innerHTML = '';
+            const steps = Array.isArray(activeChallenge.instructions) ? activeChallenge.instructions : [];
+            const visibleCount = Math.min(steps.length, revealedHintLevel);
+            for (let i = 0; i < visibleCount; i++) {
+                const d = document.createElement('div');
+                d.className = 'bg-slate-900 p-3 rounded-xl border border-slate-800 text-xs';
+                d.innerHTML = `<span class="font-bold text-amber-300 block mb-1">Petunjuk ${i + 1}</span><span class="text-slate-200 leading-relaxed">${formatInlineTicks(steps[i])}</span>`;
+                box.appendChild(d);
+            }
+
+            if (visibleCount < steps.length) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'mt-1 px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 border border-amber-500/40 font-bold text-[11px] transition';
+                btn.textContent = `Buka Petunjuk ${visibleCount + 1} dari ${steps.length}`;
+                btn.onclick = () => { revealedHintLevel++; setupAiChallengeHints(); };
+                box.appendChild(btn);
             }
         }
 
-        function runAiInspection() {
-            const html = htmlEditor.getValue();
-            const css = cssEditor.getValue();
-            const js = jsEditor.getValue();
+        const cheatsheetItems = [
+            { lang: 'html', title: 'Judul & Paragraf', desc: 'Struktur teks utama halaman', code: '<header>\n  <h1>Judul Utama</h1>\n  <p>Tulis paragraf pembuka di sini.</p>\n</header>' },
+            { lang: 'html', title: 'Gambar Aksesibel', desc: 'Tag img dengan alt deskriptif', code: '<img src="https://placehold.co/600x320" alt="Deskripsi gambar" width="600" height="320">' },
+            { lang: 'html', title: 'Form Input + Label', desc: 'Kolom input dengan validasi required', code: '<label for="nama">Nama Lengkap</label>\n<input id="nama" type="text" placeholder="Ketik nama..." required>' },
+            { lang: 'html', title: 'Tabel Data', desc: 'Struktur tabel rapi dengan header', code: '<table>\n  <thead><tr><th>Nama</th><th>Nilai</th></tr></thead>\n  <tbody><tr><td>Budi</td><td>90</td></tr></tbody>\n</table>' },
+            { lang: 'css', title: 'Flexbox Center', desc: 'Tengahkan elemen secara horizontal & vertikal', code: '.center {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  gap: 1rem;\n}' },
+            { lang: 'css', title: 'CSS Grid Responsif', desc: 'Kolom otomatis tanpa banyak media query', code: '.grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n  gap: 1rem;\n}' },
+            { lang: 'css', title: 'Efek Hover Halus', desc: 'Animasi naik sedikit saat diarahkan kursor', code: '.card {\n  border-radius: 12px;\n  transition: transform 0.25s ease, box-shadow 0.25s ease;\n}\n.card:hover {\n  transform: translateY(-4px);\n}' },
+            { lang: 'js', title: 'Event Listener Klik', desc: 'Menjalankan aksi saat tombol ditekan', code: 'const btn = document.getElementById("tombol");\nif (btn) {\n  btn.addEventListener("click", () => {\n    console.log("Tombol diklik!");\n  });\n}' },
+            { lang: 'js', title: 'Validasi Input Form', desc: 'Cegah reload & cek nilai kosong', code: 'const form = document.querySelector("form");\nif (form) {\n  form.addEventListener("submit", (e) => {\n    e.preventDefault();\n    console.log("Form terkirim aman!");\n  });\n}' },
+            { lang: 'js', title: 'Manipulasi Teks Aman', desc: 'Ubah isi elemen tanpa risiko XSS', code: 'const output = document.getElementById("output");\nif (output) {\n  output.textContent = "Halo dari JavaScript!";\n}' },
+        ];
 
-            const container = document.getElementById('ai-inspection-results');
-            container.innerHTML = '';
-
-            const findings = [];
-
-            // 1. Audit HTML
-            if (!html || html.trim() === '') {
-                findings.push({
-                    type: 'warning',
-                    title: 'Editor HTML Masih Kosong',
-                    detail: 'Tuliskan setidaknya satu tag HTML seperti <h1>, <p>, atau <button> untuk memulai tampilan.'
-                });
-            } else {
-                if (/<img(?![^>]*\balt=)[^>]*>/i.test(html)) {
-                    findings.push({
-                        type: 'tip',
-                        title: 'Aksesibilitas Gambar (a11y)',
-                        detail: 'Terdapat tag <img> tanpa atribut alt. Tambahkan atribut alt="deskripsi" agar ramah mesin pencari dan screen reader.'
-                    });
-                }
-
-                const hasSemantic = /<(header|nav|main|footer|section|article|figure)/i.test(html);
-                if (hasSemantic) {
-                    findings.push({
-                        type: 'success',
-                        title: 'Struktur HTML5 Semantik Bagus!',
-                        detail: 'Kode Anda menggunakan tag semantik modern yang mempermudah pembacaan mesin pencari (SEO).'
-                    });
-                } else if (html.length > 150) {
-                    findings.push({
-                        type: 'tip',
-                        title: 'Saran Semantik HTML5',
-                        detail: 'Pertimbangkan untuk mengganti pembungkus <div> dengan tag <main>, <section>, atau <article> untuk struktur yang lebih bersih.'
-                    });
-                }
-            }
-
-            // 2. Audit CSS
-            if (css && css.trim() !== '') {
-                const openBrace = (css.match(/\{/g) || []).length;
-                const closeBrace = (css.match(/\}/g) || []).length;
-                if (openBrace !== closeBrace) {
-                    findings.push({
-                        type: 'error',
-                        title: 'Kurung Kurawal CSS Tidak Seimbang',
-                        detail: `Ditemukan ${openBrace} kurung buka '{' dan ${closeBrace} kurung tutup '}'. Periksa kembali penutupan blok selektor CSS Anda.`
-                    });
-                } else {
-                    findings.push({
-                        type: 'success',
-                        title: 'Sintaks CSS Valid',
-                        detail: 'Semua kurung kurawal CSS berpasangan dengan sempurna.'
-                    });
-                }
-
-                if (css.includes('display: flex') || css.includes('display: grid')) {
-                    findings.push({
-                        type: 'success',
-                        title: 'Menggunakan Layout CSS Modern',
-                        detail: 'Bagus! Anda menerapkan Flexbox / Grid untuk perataan responsif.'
-                    });
-                }
-            }
-
-            // 3. Audit JavaScript
-            if (js && js.trim() !== '') {
-                try {
-                    new Function(js);
-                    findings.push({
-                        type: 'success',
-                        title: 'Sintaks JavaScript Lolos Validasi',
-                        detail: 'Tidak terdeteksi kesalahan sintaks dasar pada kode JavaScript Anda.'
-                    });
-                } catch (err) {
-                    findings.push({
-                        type: 'error',
-                        title: 'Kesalahan Sintaks JavaScript Terdeteksi',
-                        detail: `Pesan kesalahan: "${err.message}". Periksa kembali tanda kurung, titik koma, atau penulisan variabel.`
-                    });
-                }
-
-                if (/\bvar\s+[a-zA-Z_$]/.test(js)) {
-                    findings.push({
-                        type: 'tip',
-                        title: 'Saran ES6 Modern: Hindari "var"',
-                        detail: 'Gunakan kata kunci modern "const" untuk nilai tetap atau "let" untuk variabel yang nilainya dapat berubah.'
-                    });
-                }
-
-                if (js.includes('addEventListener')) {
-                    findings.push({
-                        type: 'success',
-                        title: 'Event Listener Standar Industri',
-                        detail: 'Bagus! Anda menggunakan addEventListener untuk memisahkan logika JavaScript dari atribut HTML inline.'
-                    });
-                }
-            }
-
-            // 4. Audit Tantangan Aktif
-            if (activeChallenge) {
-                let challengeMatch = false;
-                if (activeChallenge.id === 'html_struktur' && /<h1/i.test(html) && /<p/i.test(html)) {
-                    challengeMatch = true;
-                } else if (activeChallenge.id === 'html_list' && /<(ul|ol)/i.test(html) && /<li/i.test(html)) {
-                    challengeMatch = true;
-                } else if (activeChallenge.id === 'html_table' && /<table/i.test(html) && /<tr/i.test(html)) {
-                    challengeMatch = true;
-                } else if (activeChallenge.id === 'html_form' && /<form/i.test(html) && /<input/i.test(html)) {
-                    challengeMatch = true;
-                } else if (activeChallenge.id === 'css_flexbox' && /display\s*:\s*flex/i.test(css)) {
-                    challengeMatch = true;
-                } else if (activeChallenge.id === 'css_grid' && /display\s*:\s*grid/i.test(css)) {
-                    challengeMatch = true;
-                } else if (activeChallenge.id === 'css_card' && /border-radius/i.test(css)) {
-                    challengeMatch = true;
-                } else if (activeChallenge.id === 'js_dom' && /addEventListener/i.test(js)) {
-                    challengeMatch = true;
-                } else if (activeChallenge.id === 'js_kalkulator' && (js.includes('+') || js.includes('parseInt') || js.includes('Number'))) {
-                    challengeMatch = true;
-                } else if (activeChallenge.id === 'js_game' && /Math\.random/i.test(js)) {
-                    challengeMatch = true;
-                }
-
-                if (challengeMatch) {
-                    findings.unshift({
-                        type: 'congrats',
-                        title: `🎉 Kriteria "${activeChallenge.title}" Berhasil Dipenuhi!`,
-                        detail: 'Kode Anda memenuhi spesifikasi tantangan ini. Klik tombol "🚀 Kirim / Simpan" untuk mencatatkan poin XP ke akun Anda!'
-                    });
-                }
-            }
-
-            findings.forEach(f => {
-                const card = document.createElement('div');
-                let borderClass = 'border-slate-800 bg-slate-950';
-                let icon = 'ℹ️';
-                let titleColor = 'text-white';
-
-                if (f.type === 'congrats') {
-                    borderClass = 'border-emerald-600 bg-emerald-950/40';
-                    icon = '🏆';
-                    titleColor = 'text-emerald-300';
-                } else if (f.type === 'success') {
-                    borderClass = 'border-emerald-800/80 bg-slate-950';
-                    icon = '✅';
-                    titleColor = 'text-emerald-400';
-                } else if (f.type === 'error') {
-                    borderClass = 'border-rose-800/90 bg-rose-950/30';
-                    icon = '❌';
-                    titleColor = 'text-rose-400';
-                } else if (f.type === 'warning') {
-                    borderClass = 'border-amber-800/80 bg-slate-950';
-                    icon = '⚠️';
-                    titleColor = 'text-amber-400';
-                } else if (f.type === 'tip') {
-                    borderClass = 'border-sky-800/80 bg-slate-950';
-                    icon = '💡';
-                    titleColor = 'text-sky-300';
-                }
-
-                card.className = `p-4 rounded-2xl border ${borderClass} flex items-start gap-3 transition`;
-                card.innerHTML = `
-                    <span class="text-xl shrink-0 mt-0.5">${icon}</span>
-                    <div class="flex-1">
-                        <h4 class="font-bold text-xs ${titleColor} mb-1">${f.title}</h4>
-                        <p class="text-slate-300 text-[11px] leading-relaxed">${f.detail}</p>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
+        function openHintModal() {
+            renderCheatsheet();
+            document.getElementById('hint-modal').classList.remove('hidden');
         }
-
-        function openHintModal() { document.getElementById('hint-modal').classList.remove('hidden'); }
         function closeHintModal() { document.getElementById('hint-modal').classList.add('hidden'); }
 
+        function setCheatsheetLang(lang, btn) {
+            cheatsheetLang = lang;
+            document.querySelectorAll('.cs-lang-btn').forEach(b => {
+                b.className = 'cs-lang-btn px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300';
+            });
+            btn.className = 'cs-lang-btn px-2.5 py-1.5 rounded-lg bg-blue-600 text-white';
+            renderCheatsheet();
+        }
+
+        function renderCheatsheet() {
+            const q = (document.getElementById('cheatsheet-search')?.value || '').trim().toLowerCase();
+            const list = document.getElementById('cheatsheet-list');
+            if (!list) return;
+            const items = cheatsheetItems.filter(it => {
+                const langOk = cheatsheetLang === 'all' || it.lang === cheatsheetLang;
+                const qOk = !q || it.title.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || it.code.toLowerCase().includes(q);
+                return langOk && qOk;
+            });
+            if (items.length === 0) {
+                list.innerHTML = '<div class="col-span-full text-center text-slate-500 py-8">Tidak ditemukan snippet yang cocok.</div>';
+                return;
+            }
+            list.innerHTML = items.map((it, idx) => {
+                const origIdx = cheatsheetItems.indexOf(it);
+                const langColor = it.lang === 'html' ? 'text-orange-400 bg-orange-950/60 border-orange-800/70' : (it.lang === 'css' ? 'text-sky-400 bg-sky-950/60 border-sky-800/70' : 'text-yellow-300 bg-yellow-950/60 border-yellow-800/70');
+                return `<div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-white text-xs">${escapeHtml(it.title)}</span>
+                            <span class="px-1.5 py-0.5 rounded text-[9px] font-mono uppercase border ${langColor}">${it.lang}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400">${escapeHtml(it.desc)}</p>
+                        <pre class="bg-slate-900 border border-slate-800 rounded-lg p-2 text-[10.5px] text-slate-200 overflow-x-auto"><code>${escapeHtml(it.code)}</code></pre>
+                    </div>
+                    <button type="button" onclick="insertSnippet(${origIdx})" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-blue-600 text-slate-200 hover:text-white font-bold text-[11px] transition">
+                        Sisipkan ke Editor ${it.lang.toUpperCase()}
+                    </button>
+                </div>`;
+            }).join('');
+        }
+
+        function insertSnippet(idx) {
+            const it = cheatsheetItems[idx];
+            if (!it) return;
+            const cm = getEditorByLang(it.lang);
+            const current = cm.getValue();
+            cm.setValue(current ? (current.trimEnd() + '\n\n' + it.code) : it.code);
+            updatePreview(false);
+            closeHintModal();
+            showToast(`Snippet "${it.title}" disisipkan ke tab ${it.lang.toUpperCase()}!`, 'success');
+        }
+
+        // ========================================================
+        // KATALOG TANTANGAN, PROGRESS & MUAT LATIHAN
+        // ========================================================
+        function syncProgressIndicators() {
+            const total = codingChallenges.length || 10;
+            const done = Object.keys(completedChallengeMap || {}).filter(id => codingChallenges.some(c => c.id === id)).length;
+            const pill = document.getElementById('header-progress-pill');
+            const bar = document.getElementById('modal-progress-bar');
+            const lbl = document.getElementById('modal-progress-label');
+            if (pill) pill.textContent = `${done}/${total}`;
+            if (bar) bar.style.width = `${Math.round((done / total) * 100)}%`;
+            if (lbl) lbl.textContent = `${done} / ${total} selesai`;
+        }
+
         function openChallengeModal() {
+            syncProgressIndicators();
             renderChallengeCards('all');
             document.getElementById('modal-challenges').classList.remove('hidden');
         }
@@ -1031,183 +1542,147 @@
 
         function openChallengeInstructions() {
             if (!activeChallenge) return;
-            document.getElementById('instruction-modal-title').innerText = activeChallenge.title;
-            document.getElementById('instruction-modal-badge').innerText = activeChallenge.levelBadge;
-            document.getElementById('instruction-modal-desc').innerText = activeChallenge.desc;
+            document.getElementById('instruction-modal-title').textContent = activeChallenge.title;
+            document.getElementById('instruction-modal-badge').textContent = activeChallenge.levelBadge;
+            document.getElementById('instruction-modal-desc').textContent = activeChallenge.desc;
 
             const stepsContainer = document.getElementById('instruction-modal-steps');
             stepsContainer.innerHTML = '';
-            activeChallenge.instructions.forEach(step => {
+            (activeChallenge.instructions || []).forEach(step => {
                 const li = document.createElement('li');
-                li.innerHTML = step;
+                li.innerHTML = formatInlineTicks(step);
                 stepsContainer.appendChild(li);
             });
-
             document.getElementById('modal-instructions').classList.remove('hidden');
         }
-        function closeChallengeInstructions() {
-            document.getElementById('modal-instructions').classList.add('hidden');
-        }
-
-        function closeChallengeBanner() {
-            document.getElementById('challenge-banner').classList.add('hidden');
-        }
+        function closeChallengeInstructions() { document.getElementById('modal-instructions').classList.add('hidden'); }
+        function closeChallengeBanner() { document.getElementById('challenge-banner').classList.add('hidden'); }
 
         function filterChallengeTab(filter, btn) {
             document.querySelectorAll('.challenge-tab-btn').forEach(b => {
                 b.classList.remove('bg-blue-600', 'text-white');
-                b.classList.add('bg-slate-800', 'text-slate-400');
+                b.classList.add('bg-slate-800', 'text-slate-300');
             });
             btn.classList.add('bg-blue-600', 'text-white');
-            btn.classList.remove('bg-slate-800', 'text-slate-400');
+            btn.classList.remove('bg-slate-800', 'text-slate-300');
             renderChallengeCards(filter);
         }
 
         function renderChallengeCards(filter) {
             const container = document.getElementById('challenge-list-container');
             container.innerHTML = '';
-
-            const filtered = filter === 'all' 
-                ? codingChallenges 
-                : codingChallenges.filter(c => c.level === filter);
+            const filtered = filter === 'all' ? codingChallenges : codingChallenges.filter(c => c.level === filter);
 
             filtered.forEach(ch => {
-                const card = document.createElement('div');
                 const isCompleted = completedChallengeMap && completedChallengeMap[ch.id];
                 const isNextTarget = (ch.id === nextIncompleteChallengeId && !isCompleted);
-                
-                let borderClass = 'border-slate-800 hover:border-slate-700 bg-slate-950';
+                const hasDraft = !!readDraftLocally(ch.id);
+
+                let borderClass = 'border-slate-800 hover:border-slate-600 bg-slate-950';
+                if (isCompleted) borderClass = 'border-emerald-800/80 bg-slate-950';
+                else if (isNextTarget) borderClass = 'border-blue-500/80 bg-blue-950/20';
+
+                let badgeColor = 'bg-emerald-950 text-emerald-300 border-emerald-800';
+                if (ch.level === 'menengah') badgeColor = 'bg-blue-950 text-blue-300 border-blue-800';
+                if (ch.level === 'mahir') badgeColor = 'bg-purple-950 text-purple-300 border-purple-800';
+
+                let statusPill = '';
                 if (isCompleted) {
-                    borderClass = 'border-emerald-800/80 bg-slate-950/90 shadow-sm shadow-emerald-950/20';
+                    const scoreText = isCompleted.score > 0 ? `Nilai: ${isCompleted.score}/100` : 'Terkirim';
+                    statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-700">✓ ${escapeHtml(scoreText)}</span>`;
                 } else if (isNextTarget) {
-                    borderClass = 'border-blue-500/90 bg-blue-950/20 shadow-md shadow-blue-500/10 ring-1 ring-blue-500/40';
+                    statusPill = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-950 text-sky-300 border border-sky-700">Target Berikutnya</span>';
                 }
+                const draftPill = hasDraft ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-950/70 text-amber-300 border border-amber-800/70">Draft Lokal</span>' : '';
 
-                card.className = `${borderClass} p-5 rounded-2xl border transition flex flex-col md:flex-row justify-between items-start md:items-center gap-4`;
-                
-                let badgeColor = 'bg-emerald-950 text-emerald-400 border-emerald-800';
-                if (ch.level === 'menengah') badgeColor = 'bg-blue-950 text-blue-400 border-blue-800';
-                if (ch.level === 'mahir') badgeColor = 'bg-purple-950 text-purple-400 border-purple-800';
-
-                // Status Pill (Selesai vs Target Selanjutnya vs Belum)
-                let statusPillHtml = '';
-                let actionBtnHtml = '';
-
-                if (isCompleted) {
-                    const scoreText = isCompleted.score > 0 ? `Nilai: ${isCompleted.score}/100` : 'Menunggu Nilai';
-                    statusPillHtml = `
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-950 text-emerald-300 border border-emerald-700 inline-flex items-center gap-1">
-                            <span>✓</span> <span>Selesai (${scoreText})</span>
-                        </span>
-                    `;
-                    actionBtnHtml = `
-                        <button onclick="loadChallenge('${ch.id}')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-white font-bold text-xs px-4 py-2.5 rounded-xl border border-slate-700 transition shrink-0 inline-flex items-center gap-1.5 active:scale-95">
-                            <span>↺</span> <span>Buka Ulang</span>
-                        </button>
-                    `;
-                } else if (isNextTarget) {
-                    statusPillHtml = `
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-950 text-sky-300 border border-sky-600 inline-flex items-center gap-1 animate-pulse">
-                            <span>🎯</span> <span>Level Target Berikutnya</span>
-                        </span>
-                    `;
-                    actionBtnHtml = `
-                        <button onclick="loadChallenge('${ch.id}')" class="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-blue-600/30 transition shrink-0 inline-flex items-center gap-1.5 active:scale-95">
-                            <span>⚡</span> <span>Kerjakan Level Ini</span>
-                        </button>
-                    `;
-                } else {
-                    actionBtnHtml = `
-                        <button onclick="loadChallenge('${ch.id}')" class="bg-slate-800 hover:bg-blue-600 text-slate-200 hover:text-white font-bold text-xs px-4 py-2.5 rounded-xl border border-slate-700 hover:border-blue-500 shadow transition shrink-0 inline-flex items-center gap-1.5 active:scale-95">
-                            <span>⚡</span> <span>Muat Latihan Ini</span>
-                        </button>
-                    `;
-                }
-
+                const card = document.createElement('div');
+                card.className = `${borderClass} p-4 rounded-xl border transition flex flex-col md:flex-row justify-between items-start md:items-center gap-3`;
                 card.innerHTML = `
-                    <div class="flex-1">
-                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${badgeColor}">
-                                ${ch.levelBadge}
-                            </span>
-                            ${statusPillHtml}
-                            <h3 class="font-extrabold text-sm text-white">${ch.title}</h3>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${badgeColor}">${escapeHtml(ch.levelBadge)}</span>
+                            ${statusPill}
+                            ${draftPill}
                         </div>
-                        <p class="text-xs text-slate-400 leading-relaxed">${ch.desc}</p>
+                        <h3 class="font-bold text-sm text-white">${escapeHtml(ch.title)}</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed mt-0.5">${escapeHtml(ch.desc)}</p>
                     </div>
-                    ${actionBtnHtml}
+                    <button type="button" onclick="loadChallenge('${escapeHtml(ch.id)}')" class="px-4 py-2 rounded-lg text-xs font-bold shrink-0 transition ${isNextTarget ? 'bg-blue-600 hover:bg-blue-500 text-white' : 'bg-slate-800 hover:bg-blue-600 text-slate-200 hover:text-white border border-slate-700'}">
+                        ${isCompleted ? 'Buka Ulang' : 'Muat Latihan'}
+                    </button>
                 `;
                 container.appendChild(card);
             });
         }
 
-        function loadChallenge(id) {
+        function loadChallenge(id, ignoreDraft = false) {
             const ch = codingChallenges.find(c => c.id === id);
             if (!ch) return;
 
             activeChallenge = ch;
-            htmlEditor.setValue(ch.html);
-            cssEditor.setValue(ch.css);
-            jsEditor.setValue(ch.js);
-            updatePreview();
+            revealedHintLevel = 1;
+            const draft = !ignoreDraft ? readDraftLocally(id) : null;
 
-            // Setup banner aktif
+            isApplyingProgrammaticChange = true;
+            htmlEditor.setValue(draft && draft.html !== undefined ? draft.html : (ch.html || ''));
+            cssEditor.setValue(draft && draft.css !== undefined ? draft.css : (ch.css || ''));
+            jsEditor.setValue(draft && draft.js !== undefined ? draft.js : (ch.js || ''));
+            isApplyingProgrammaticChange = false;
+
+            const status = document.getElementById('autosave-status');
+            if (status) status.textContent = draft ? 'Draft lokal dipulihkan' : 'Siap menulis kode';
+
             const banner = document.getElementById('challenge-banner');
             const badge = document.getElementById('challenge-banner-badge');
-            const title = document.getElementById('challenge-banner-title');
-            const desc = document.getElementById('challenge-banner-desc');
+            badge.textContent = ch.levelBadge;
+            if (ch.level === 'pemula') badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800 shrink-0';
+            else if (ch.level === 'menengah') badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-950 text-blue-300 border border-blue-800 shrink-0';
+            else badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-950 text-purple-300 border border-purple-800 shrink-0';
 
-            badge.innerText = ch.levelBadge;
-            if (ch.level === 'pemula') badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-900/80 text-emerald-300 border border-emerald-700';
-            else if (ch.level === 'menengah') badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-900/80 text-blue-300 border border-blue-700';
-            else badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-900/80 text-purple-300 border border-purple-700';
-
-            title.innerText = ch.title;
-            desc.innerText = ch.desc;
+            document.getElementById('challenge-banner-title').textContent = ch.title;
+            document.getElementById('challenge-banner-desc').textContent = ch.desc;
             banner.classList.remove('hidden');
 
+            updatePreview(false);
+            syncProgressIndicators();
             closeChallengeModal();
+            if (draft) showToast(`Draft lokal "${ch.title}" dipulihkan.`, 'info');
         }
 
         function resetCurrentChallenge() {
-            if (activeChallenge) {
-                showCustomConfirm(
-                    "Reset Kode Tantangan?",
-                    `Kembalikan kode latihan "${activeChallenge.title}" ke kondisi awal? Seluruh perubahan Anda saat ini akan di-reset.`,
-                    (confirmed) => {
-                        if (confirmed) {
-                            loadChallenge(activeChallenge.id);
-                            showToast("Kode telah di-reset ke kondisi awal latihan.", "info");
-                        }
+            if (!activeChallenge) return;
+            showCustomConfirm(
+                'Reset Kode Tantangan?',
+                `Kembalikan "${activeChallenge.title}" ke kode awal dan hapus draft lokal tersimpan?`,
+                (confirmed) => {
+                    if (confirmed) {
+                        clearDraftLocally(activeChallenge.id);
+                        loadChallenge(activeChallenge.id, true);
+                        showToast('Kode dikembalikan ke kondisi awal.', 'info');
                     }
-                );
-            }
+                }
+            );
         }
 
         // ========================================================
-        // INISIALISASI EDITOR CODEMIRROR
+        // DEBOUNCE PREVIEW + AUTOSAVE
         // ========================================================
-        const editorConfig = { theme: 'dracula', lineNumbers: true, tabSize: 2 };
-        const htmlEditor = CodeMirror.fromTextArea(document.getElementById('html-code'), { ...editorConfig, mode: 'xml' });
-        const cssEditor = CodeMirror.fromTextArea(document.getElementById('css-code'), { ...editorConfig, mode: 'css' });
-        const jsEditor = CodeMirror.fromTextArea(document.getElementById('js-code'), { ...editorConfig, mode: 'javascript' });
-
-        function updatePreview() {
-            const html = htmlEditor.getValue();
-            const css = `<style>${cssEditor.getValue()}</style>`;
-            const js = `<script>${jsEditor.getValue()}<\/script>`;
-            document.getElementById('preview-frame').srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8">${css}</head><body>${html}${js}</body></html>`;
+        let previewTimer;
+        function handleEditorChange() {
+            if (isApplyingProgrammaticChange) return;
+            clearTimeout(previewTimer);
+            previewTimer = setTimeout(() => {
+                saveDraftLocally();
+                if (document.getElementById('toggle-autorun')?.checked) {
+                    updatePreview(false);
+                } else {
+                    refreshLiveChecksAndAudit();
+                }
+            }, 350);
         }
-
-        let timeout;
-        function debouncePreview() {
-            clearTimeout(timeout);
-            timeout = setTimeout(updatePreview, 300);
-        }
-
-        htmlEditor.on('change', debouncePreview);
-        cssEditor.on('change', debouncePreview);
-        jsEditor.on('change', debouncePreview);
+        htmlEditor.on('change', handleEditorChange);
+        cssEditor.on('change', handleEditorChange);
+        jsEditor.on('change', handleEditorChange);
 
         function switchTab(tabName, btn) {
             if (window.innerWidth >= 768) return;
@@ -1217,41 +1692,35 @@
             });
 
             if (tabName === 'html') {
-                document.getElementById('pane-html').classList.add('mobile-flex');
-                document.getElementById('pane-html').classList.remove('mobile-hidden');
+                document.getElementById('pane-html').classList.replace('mobile-hidden', 'mobile-flex');
             } else if (tabName === 'css' || tabName === 'js') {
-                document.getElementById('wrapper-css-js').classList.add('mobile-flex');
-                document.getElementById('wrapper-css-js').classList.remove('mobile-hidden');
-                document.getElementById('pane-' + tabName).classList.add('mobile-flex');
-                document.getElementById('pane-' + tabName).classList.remove('mobile-hidden');
+                document.getElementById('wrapper-css-js').classList.replace('mobile-hidden', 'mobile-flex');
+                document.getElementById('pane-' + tabName).classList.replace('mobile-hidden', 'mobile-flex');
             } else if (tabName === 'preview') {
-                document.getElementById('pane-preview').classList.add('mobile-flex');
-                document.getElementById('pane-preview').classList.remove('mobile-hidden');
+                document.getElementById('pane-preview').classList.replace('mobile-hidden', 'mobile-flex');
             }
 
             setTimeout(() => {
                 if (tabName === 'html') htmlEditor.refresh();
                 if (tabName === 'css') cssEditor.refresh();
                 if (tabName === 'js') jsEditor.refresh();
-            }, 50);
+            }, 40);
 
             document.querySelectorAll('.tab-btn').forEach(b => {
-                b.classList.remove('text-orange-400', 'border-orange-400', 'bg-slate-850');
+                b.classList.remove('text-orange-400', 'border-orange-400', 'bg-slate-800/50');
                 b.classList.add('text-slate-400', 'border-transparent');
             });
             btn.classList.remove('text-slate-400', 'border-transparent');
-            btn.classList.add('text-orange-400', 'border-orange-400', 'bg-slate-850');
+            btn.classList.add('text-orange-400', 'border-orange-400', 'bg-slate-800/50');
         }
 
         // ========================================================
-        // FITUR PROGRESI LEVEL 1-10 & PENGIRIMAN KODE
+        // PENGIRIMAN KODE, DUPLIKAT 409 & RIWAYAT NILAI
         // ========================================================
-        let pendingNextChallenge = null;
-        let studentSubmissions = @json($userSubmissions ?? []);
-
         function kirimKode(overwrite = false) {
             const btn = document.getElementById('btn-submit');
-            btn.innerHTML = '<span>⏳</span> <span>Menyimpan...</span>';
+            const origHtml = btn.innerHTML;
+            btn.textContent = 'Menyimpan...';
             btn.disabled = true;
 
             const challengeId = activeChallenge ? activeChallenge.id : '';
@@ -1275,260 +1744,119 @@
             })
             .then(async res => {
                 let data = null;
-                try {
-                    data = await res.json();
-                } catch (e) {}
-
-                // JIKA TERDETEKSI DUPLIKAT (HTTP 409 atau is_duplicate: true)
+                try { data = await res.json(); } catch (e) {}
                 if (res.status === 409 || (data && data.is_duplicate)) {
-                    btn.innerHTML = '<span>🚀</span> <span>Kirim / Simpan</span>';
-                    btn.disabled = false;
+                    btn.innerHTML = origHtml; btn.disabled = false;
                     openConfirmOverwriteModal(data);
                     return null;
                 }
-
-                if (!res.ok) {
-                    const errorMsg = (data && data.message) ? data.message : ('Server merespons status: ' + res.status);
-                    throw new Error(errorMsg);
-                }
+                if (!res.ok) throw new Error((data && data.message) ? data.message : ('Server merespons status: ' + res.status));
                 return data;
             })
             .then(data => {
-                if (!data) return; // Sudah ditangani oleh modal konfirmasi overwrite 409
+                if (!data) return;
+                btn.innerHTML = origHtml; btn.disabled = false;
 
-                btn.innerHTML = '<span>🚀</span> <span>Kirim / Simpan</span>';
-                btn.disabled = false;
-
-                // Tandai challenge ini selesai di completedChallengeMap
                 if (challengeId) {
-                    completedChallengeMap[challengeId] = {
-                        challenge_id: challengeId,
-                        challenge_title: challengeTitle,
-                        score: 0,
-                        feedback: null,
-                        created_at: 'Baru saja'
-                    };
+                    completedChallengeMap[challengeId] = { challenge_id: challengeId, challenge_title: challengeTitle, score: 0, feedback: null, created_at: 'Baru saja' };
+                    clearDraftLocally(challengeId);
                 }
-
-                // Perbarui level berikutnya yang belum dikerjakan
                 updateNextIncompleteChallenge();
+                syncProgressIndicators();
 
-                // Hitung level berikutnya dari array 10 tantangan
-                let currentIdx = -1;
-                if (activeChallenge) {
-                    currentIdx = codingChallenges.findIndex(c => c.id === activeChallenge.id);
-                } else {
-                    currentIdx = 0;
-                }
+                const currentIdx = activeChallenge ? codingChallenges.findIndex(c => c.id === activeChallenge.id) : 0;
+                const nextChallenge = (currentIdx >= 0 && currentIdx < codingChallenges.length - 1) ? codingChallenges[currentIdx + 1] : null;
 
-                const nextChallenge = (currentIdx >= 0 && currentIdx < codingChallenges.length - 1)
-                    ? codingChallenges[currentIdx + 1]
-                    : null;
-
-                // Tambahkan atau perbarui entri submisi di memori siswa
                 if (data.is_logged_in) {
                     if (overwrite) {
-                        const existingIdx = studentSubmissions.findIndex(s => 
-                            (s.challenge_id && s.challenge_id === challengeId) || 
-                            (s.challenge_title && s.challenge_title === challengeTitle)
-                        );
-                        if (existingIdx !== -1) {
-                            studentSubmissions[existingIdx].score = 0;
-                            studentSubmissions[existingIdx].feedback = null;
-                            studentSubmissions[existingIdx].html_code = htmlEditor.getValue();
-                            studentSubmissions[existingIdx].css_code = cssEditor.getValue();
-                            studentSubmissions[existingIdx].js_code = jsEditor.getValue();
-                            studentSubmissions[existingIdx].created_at = 'Diperbarui baru saja';
+                        const idx = studentSubmissions.findIndex(s => (s.challenge_id && s.challenge_id === challengeId) || (s.challenge_title && s.challenge_title === challengeTitle));
+                        if (idx !== -1) {
+                            Object.assign(studentSubmissions[idx], { score: 0, feedback: null, html_code: htmlEditor.getValue(), css_code: cssEditor.getValue(), js_code: jsEditor.getValue(), created_at: 'Diperbarui baru saja' });
                         }
                     } else {
-                        studentSubmissions.unshift({
-                            challenge_id: challengeId,
-                            challenge_title: challengeTitle,
-                            score: 0,
-                            feedback: '',
-                            created_at: 'Baru saja',
-                            html_code: htmlEditor.getValue(),
-                            css_code: cssEditor.getValue(),
-                            js_code: jsEditor.getValue()
-                        });
+                        studentSubmissions.unshift({ challenge_id: challengeId, challenge_title: challengeTitle, score: 0, feedback: '', created_at: 'Baru saja', html_code: htmlEditor.getValue(), css_code: cssEditor.getValue(), js_code: jsEditor.getValue() });
                     }
                 }
-
-                // Tampilkan Modal Berhasil Custom
                 openSubmissionSuccessModal(data, activeChallenge, nextChallenge, currentIdx, overwrite);
             })
             .catch(err => {
-                btn.innerHTML = '<span>🚀</span> <span>Kirim / Simpan</span>';
-                btn.disabled = false;
+                btn.innerHTML = origHtml; btn.disabled = false;
                 showCustomAlert('Pemberitahuan Sistem', err.message, 'error');
             });
         }
 
         function openSubmissionSuccessModal(data, currentCh, nextCh, currentIdx, isOverwrite = false) {
             pendingNextChallenge = nextCh;
+            document.getElementById('success-modal-message').textContent = data.message || 'Kode berhasil disimpan!';
+            document.getElementById('success-current-challenge-title').textContent = currentCh ? currentCh.title : 'Eksplorasi Bebas';
 
-            document.getElementById('success-modal-message').textContent = data.message || 'Kode berhasil disimpan ke database!';
-            document.getElementById('success-current-challenge-title').textContent = currentCh ? currentCh.title : 'Tantangan Koding';
-
-            // XP Badge
-            const xpContainer = document.getElementById('success-xp-badge-container');
+            const xpEl = document.getElementById('success-xp-badge-container');
             if (isOverwrite) {
-                xpContainer.className = 'mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-950/80 text-amber-300 text-xs font-black border border-amber-700 shadow-inner';
-                xpContainer.innerHTML = `<span>🔄 Hasil Lama Diperbarui (Nilai di-reset ke 0 untuk dinilai ulang oleh guru)</span>`;
+                xpEl.className = 'mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-950/80 text-amber-300 text-xs font-bold border border-amber-700';
+                xpEl.textContent = 'Hasil diperbarui (nilai di-reset ke 0 untuk dinilai ulang guru)';
             } else if (data.is_logged_in) {
-                xpContainer.className = 'mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/80 text-emerald-300 text-xs font-black border border-emerald-700 shadow-inner';
-                xpContainer.innerHTML = `<span>⭐ +${data.xp_earned || 25} XP Diperoleh! Total: ${data.total_xp || 0} XP (Level ${data.level || 1})</span>`;
+                xpEl.className = 'mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/80 text-emerald-300 text-xs font-bold border border-emerald-700';
+                xpEl.textContent = `+${data.xp_earned || 25} XP diperoleh · Total ${data.total_xp || 0} XP (Level ${data.level || 1})`;
             } else {
-                xpContainer.className = 'mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700 shadow-inner';
-                xpContainer.innerHTML = `<span>🌐 Tersimpan dalam Mode Publik (Tamu)</span>`;
+                xpEl.className = 'mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700';
+                xpEl.textContent = 'Tersimpan dalam mode publik (Tamu)';
             }
 
             const nextCard = document.getElementById('success-next-level-card');
-            const completedCard = document.getElementById('success-all-completed-card');
+            const doneCard = document.getElementById('success-all-completed-card');
             const btnNext = document.getElementById('btn-next-level-action');
-
             if (nextCh) {
-                // Masih ada level berikutnya (Level 1..9)
-                nextCard.classList.remove('hidden');
-                completedCard.classList.add('hidden');
-                btnNext.classList.remove('hidden');
-
-                document.getElementById('success-next-level-badge').textContent = `Level ${currentIdx + 2} (${nextCh.levelBadge})`;
+                nextCard.classList.remove('hidden'); doneCard.classList.add('hidden'); btnNext.classList.remove('hidden');
+                document.getElementById('success-next-level-badge').textContent = `Level ${currentIdx + 2} · ${nextCh.levelBadge}`;
                 document.getElementById('success-next-level-title').textContent = nextCh.title;
                 document.getElementById('success-next-level-desc').textContent = nextCh.desc;
-                document.getElementById('btn-next-level-text').textContent = `Lanjut ke Level ${currentIdx + 2} (${nextCh.title})`;
+                document.getElementById('btn-next-level-text').textContent = `Lanjut ke Level ${currentIdx + 2}`;
             } else {
-                // Sudah Level 10 (Selesai Seluruh Tantangan)
-                nextCard.classList.add('hidden');
-                btnNext.classList.add('hidden');
-                completedCard.classList.remove('hidden');
+                nextCard.classList.add('hidden'); btnNext.classList.add('hidden'); doneCard.classList.remove('hidden');
             }
-
             document.getElementById('modal-submission-success').classList.remove('hidden');
         }
 
-        function closeSubmissionSuccessModal() {
-            document.getElementById('modal-submission-success').classList.add('hidden');
-        }
-
-        // Saat tombol "Lanjut ke Level Berikutnya" diklik, munculkan konfirmasi "Lanjut" & "Baca Panduan"
-        function onLanjutNextLevelClicked() {
-            if (!pendingNextChallenge) return;
-            closeSubmissionSuccessModal();
-            openConfirmNextLevelModal(pendingNextChallenge);
-        }
-
+        function closeSubmissionSuccessModal() { document.getElementById('modal-submission-success').classList.add('hidden'); }
+        function onLanjutNextLevelClicked() { if (!pendingNextChallenge) return; closeSubmissionSuccessModal(); openConfirmNextLevelModal(pendingNextChallenge); }
         function openConfirmNextLevelModal(nextCh) {
             document.getElementById('confirm-next-badge').textContent = nextCh.levelBadge;
             document.getElementById('confirm-next-title').textContent = nextCh.title;
             document.getElementById('confirm-next-desc').textContent = nextCh.desc;
             document.getElementById('modal-confirm-next-level').classList.remove('hidden');
         }
+        function closeConfirmNextLevelModal() { document.getElementById('modal-confirm-next-level').classList.add('hidden'); }
+        function actionConfirmNextDirect() { if (!pendingNextChallenge) return; const t = pendingNextChallenge; closeConfirmNextLevelModal(); loadChallenge(t.id); }
+        function actionConfirmNextWithGuide() { if (!pendingNextChallenge) return; const t = pendingNextChallenge; closeConfirmNextLevelModal(); loadChallenge(t.id); openChallengeInstructions(); }
 
-        function closeConfirmNextLevelModal() {
-            document.getElementById('modal-confirm-next-level').classList.add('hidden');
-        }
-
-        // Pilihan 1: Lanjut Koding Langsung
-        function actionConfirmNextDirect() {
-            if (!pendingNextChallenge) return;
-            const targetCh = pendingNextChallenge;
-            closeConfirmNextLevelModal();
-            loadChallenge(targetCh.id);
-            showToast(`🚀 Memulai ${targetCh.title}! Selamat berkoding.`, 'success');
-        }
-
-        // Pilihan 2: Baca Panduan Dulu
-        function actionConfirmNextWithGuide() {
-            if (!pendingNextChallenge) return;
-            const targetCh = pendingNextChallenge;
-            closeConfirmNextLevelModal();
-            loadChallenge(targetCh.id);
-            openChallengeInstructions();
-        }
-
-        // ========================================================
-        // KONTROL MODAL CEGAH PENDOBELAN & ALTERNATIF OVERWRITE
-        // ========================================================
-        function openConfirmOverwriteModal(duplicateData) {
-            duplicateDetectedData = duplicateData;
-            document.getElementById('overwrite-modal-title').textContent = duplicateData.challenge_title || (activeChallenge ? activeChallenge.title : 'Tantangan Koding');
-            
+        function openConfirmOverwriteModal(d) {
+            duplicateDetectedData = d;
+            document.getElementById('overwrite-modal-title').textContent = d.challenge_title || (activeChallenge ? activeChallenge.title : 'Tantangan Koding');
             const scoreEl = document.getElementById('overwrite-modal-score');
             const statusEl = document.getElementById('overwrite-modal-status');
-            const feedbackBox = document.getElementById('overwrite-modal-feedback-box');
-            const feedbackText = document.getElementById('overwrite-modal-feedback-text');
-
-            if (duplicateData.existing_score > 0) {
-                scoreEl.textContent = `${duplicateData.existing_score} / 100`;
-                statusEl.textContent = 'Sudah Dinilai Guru';
-                statusEl.className = 'text-xs font-black text-emerald-400';
-            } else {
-                scoreEl.textContent = '0 / 100 (Belum Dinilai)';
-                statusEl.textContent = 'Menunggu Evaluasi Guru';
-                statusEl.className = 'text-xs font-black text-amber-400';
-            }
-
-            if (duplicateData.existing_feedback) {
-                feedbackBox.classList.remove('hidden');
-                feedbackText.textContent = `"${duplicateData.existing_feedback}"`;
-            } else {
-                feedbackBox.classList.add('hidden');
-            }
-
+            if (d.existing_score > 0) { scoreEl.textContent = `${d.existing_score} / 100`; statusEl.textContent = 'Sudah Dinilai Guru'; }
+            else { scoreEl.textContent = '0 / 100 (Belum Dinilai)'; statusEl.textContent = 'Menunggu Evaluasi'; }
+            const fbBox = document.getElementById('overwrite-modal-feedback-box');
+            if (d.existing_feedback) { fbBox.classList.remove('hidden'); document.getElementById('overwrite-modal-feedback-text').textContent = `"${d.existing_feedback}"`; }
+            else fbBox.classList.add('hidden');
             document.getElementById('modal-confirm-overwrite-level').classList.remove('hidden');
         }
-
-        function closeConfirmOverwriteModal() {
-            document.getElementById('modal-confirm-overwrite-level').classList.add('hidden');
-            duplicateDetectedData = null;
-        }
-
-        function actionConfirmOverwrite() {
-            closeConfirmOverwriteModal();
-            kirimKode(true); // Kirim ulang dengan parameter overwrite = true
-        }
-
+        function closeConfirmOverwriteModal() { document.getElementById('modal-confirm-overwrite-level').classList.add('hidden'); duplicateDetectedData = null; }
+        function actionConfirmOverwrite() { closeConfirmOverwriteModal(); kirimKode(true); }
         function actionSwitchToNextIncomplete() {
             closeConfirmOverwriteModal();
             updateNextIncompleteChallenge();
             if (nextIncompleteChallengeId && codingChallenges.some(c => c.id === nextIncompleteChallengeId)) {
                 loadChallenge(nextIncompleteChallengeId);
-                const targetCh = codingChallenges.find(c => c.id === nextIncompleteChallengeId);
-                showToast(`🎯 Beralih ke ${targetCh ? targetCh.title : 'level berikutnya yang belum dikerjakan'}.`, 'success');
-            } else {
-                showToast('Seluruh level sudah dikerjakan!', 'info');
             }
         }
-
         function updateNextIncompleteChallenge() {
-            let found = null;
-            for (let i = 0; i < codingChallenges.length; i++) {
-                const c = codingChallenges[i];
-                if (!completedChallengeMap[c.id]) {
-                    found = c.id;
-                    break;
-                }
-            }
-            if (found) {
-                nextIncompleteChallengeId = found;
-            } else if (codingChallenges.length > 0) {
-                nextIncompleteChallengeId = codingChallenges[codingChallenges.length - 1].id;
-            }
+            const next = codingChallenges.find(c => !completedChallengeMap[c.id]);
+            nextIncompleteChallengeId = next ? next.id : (codingChallenges.length ? codingChallenges[codingChallenges.length - 1].id : 'html_struktur');
         }
 
-        // ========================================================
-        // FITUR LIHAT NILAI & CATATAN GURU SISWA DI PLAYGROUND
-        // ========================================================
-        function openMyGradesModal() {
-            renderMyGrades();
-            document.getElementById('modal-my-grades').classList.remove('hidden');
-        }
-
-        function closeMyGradesModal() {
-            document.getElementById('modal-my-grades').classList.add('hidden');
-        }
-
+        function openMyGradesModal() { renderMyGrades(); document.getElementById('modal-my-grades').classList.remove('hidden'); }
+        function closeMyGradesModal() { document.getElementById('modal-my-grades').classList.add('hidden'); }
         function refreshMyGrades() {
             fetch('{{ route("public.playground.grades") }}')
                 .then(r => r.json())
@@ -1536,192 +1864,146 @@
                     if (data && data.submissions) {
                         studentSubmissions = data.submissions;
                         renderMyGrades();
-                        showToast('Riwayat nilai berhasil diperbarui!', 'success');
+                        showToast('Riwayat nilai diperbarui!', 'success');
                     }
                 })
-                .catch(() => {
-                    showToast('Gagal menyinkronkan nilai.', 'error');
-                });
+                .catch(() => showToast('Gagal menyinkronkan nilai.', 'error'));
         }
-
         function renderMyGrades() {
             const container = document.getElementById('my-grades-list-container');
-            container.innerHTML = '';
-
             if (!studentSubmissions || studentSubmissions.length === 0) {
-                container.innerHTML = `
-                    <div class="py-12 text-center text-slate-400 space-y-2">
-                        <div class="text-3xl">📭</div>
-                        <h4 class="font-bold text-white text-xs">Belum Ada Tugas Terkirim</h4>
-                        <p class="text-[11px] text-slate-400">Kirim kode latihan menggunakan tombol "Kirim / Simpan" untuk mendapatkan evaluasi nilai dari guru.</p>
-                    </div>
-                `;
+                container.innerHTML = '<div class="py-10 text-center text-slate-400 text-xs">Belum ada tugas terkirim. Gunakan tombol <strong>Kirim</strong> untuk menyimpan latihan.</div>';
                 return;
             }
-
-            studentSubmissions.forEach((sub, idx) => {
-                const card = document.createElement('div');
-                card.className = 'bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2.5';
-
-                let scoreBadge = '';
-                if (sub.score > 0) {
-                    let color = 'bg-emerald-950/80 text-emerald-300 border-emerald-700';
-                    if (sub.score < 75) color = 'bg-amber-950/80 text-amber-300 border-amber-700';
-                    else if (sub.score < 85) color = 'bg-blue-950/80 text-blue-300 border-blue-700';
-
-                    scoreBadge = `<span class="px-2.5 py-1 rounded-xl text-xs font-black border ${color}">Skor: ${sub.score} / 100</span>`;
-                } else {
-                    scoreBadge = `<span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-amber-950/60 text-amber-300 border border-amber-800">⏳ Belum Dinilai Guru</span>`;
-                }
-
-                const feedbackHtml = sub.feedback 
-                    ? `<div class="p-3 bg-blue-950/40 border border-blue-900/60 rounded-xl text-xs text-blue-200">
-                        <span class="font-extrabold text-[10px] text-blue-300 uppercase block mb-0.5">💬 Catatan & Umpan Balik Guru:</span>
-                        <p class="text-slate-200 leading-relaxed font-normal">"${sub.feedback}"</p>
-                      </div>`
-                    : `<div class="text-[11px] text-slate-500 italic">Belum ada catatan khusus dari guru.</div>`;
-
-                const timeStr = sub.created_at ? sub.created_at : '';
-
-                card.innerHTML = `
+            container.innerHTML = studentSubmissions.map((sub, idx) => {
+                const badge = sub.score > 0
+                    ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${sub.score >= 85 ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700' : (sub.score >= 75 ? 'bg-blue-950/80 text-blue-300 border-blue-700' : 'bg-amber-950/80 text-amber-300 border-amber-700')}">Skor: ${sub.score}/100</span>`
+                    : '<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-950/60 text-amber-300 border border-amber-800">Menunggu Nilai</span>';
+                const fb = sub.feedback
+                    ? `<div class="p-2.5 bg-blue-950/40 border border-blue-900/60 rounded-lg text-xs text-blue-100"><span class="text-[10px] font-bold text-blue-300 uppercase block">Catatan Guru</span>"${escapeHtml(sub.feedback)}"</div>`
+                    : '<div class="text-[11px] text-slate-500 italic">Belum ada catatan guru.</div>';
+                return `<div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <div class="truncate">
-                            <span class="font-black text-white text-xs block truncate">${sub.challenge_title || ('Tugas Koding #' + (idx + 1))}</span>
-                            <span class="text-[10px] text-slate-500 font-mono">${timeStr}</span>
+                        <div class="min-w-0">
+                            <span class="font-bold text-white text-xs block truncate">${escapeHtml(sub.challenge_title || ('Tugas #' + (idx + 1)))}</span>
+                            <span class="text-[10px] text-slate-500 font-mono">${escapeHtml(sub.created_at || '')}</span>
                         </div>
-                        ${scoreBadge}
+                        ${badge}
                     </div>
-                    ${feedbackHtml}
-                    <div class="pt-2 flex items-center justify-end">
-                        <button onclick="loadHistorySubmissionToPlayground(${idx})" class="px-3 py-1.5 rounded-xl bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white text-[11px] font-bold border border-blue-500/50 transition flex items-center gap-1.5">
-                            <span>⚡</span> <span>Muat Kode Ini ke Editor</span>
-                        </button>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
+                    ${fb}
+                    <div class="flex justify-end"><button type="button" onclick="loadHistorySubmissionToPlayground(${idx})" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-600 text-slate-200 hover:text-white text-[11px] font-bold border border-slate-700 transition">Muat Kode ke Editor</button></div>
+                </div>`;
+            }).join('');
         }
-
         function loadHistorySubmissionToPlayground(idx) {
             const sub = studentSubmissions[idx];
             if (!sub) return;
-            if (sub.html_code !== undefined) htmlEditor.setValue(sub.html_code || '');
-            if (sub.css_code !== undefined) cssEditor.setValue(sub.css_code || '');
-            if (sub.js_code !== undefined) jsEditor.setValue(sub.js_code || '');
-            updatePreview();
+            isApplyingProgrammaticChange = true;
+            htmlEditor.setValue(sub.html_code || '');
+            cssEditor.setValue(sub.css_code || '');
+            jsEditor.setValue(sub.js_code || '');
+            isApplyingProgrammaticChange = false;
+            updatePreview(false);
             closeMyGradesModal();
-            showToast(`Kode "${sub.challenge_title || 'Tugas'}" berhasil dimuat ke editor!`, 'success');
+            showToast(`Kode "${sub.challenge_title || 'Tugas'}" dimuat ke editor!`, 'success');
         }
 
         // ========================================================
-        // SISTEM CUSTOM MODAL POPUP & TOAST (BEBAS DEFAULT BROWSER)
+        // CUSTOM ALERT, CONFIRM, TOAST & EKSPOR HTML
         // ========================================================
-        let customConfirmCallback = null;
-
         function showCustomAlert(title, message, type = 'info') {
             const iconEl = document.getElementById('custom-alert-icon');
-            if (type === 'error') {
-                iconEl.className = 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-3 bg-rose-950/60 text-rose-400 border border-rose-800';
-                iconEl.innerHTML = '❌';
-            } else if (type === 'success') {
-                iconEl.className = 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-3 bg-emerald-950/60 text-emerald-400 border border-emerald-800';
-                iconEl.innerHTML = '✅';
-            } else {
-                iconEl.className = 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-3 bg-blue-950/60 text-blue-400 border border-blue-800';
-                iconEl.innerHTML = 'ℹ️';
-            }
+            if (type === 'error') { iconEl.className = 'w-12 h-12 rounded-xl mx-auto flex items-center justify-center text-xl mb-3 bg-rose-950/60 text-rose-400 border border-rose-800'; iconEl.textContent = '!'; }
+            else if (type === 'success') { iconEl.className = 'w-12 h-12 rounded-xl mx-auto flex items-center justify-center text-xl mb-3 bg-emerald-950/60 text-emerald-400 border border-emerald-800'; iconEl.textContent = '✓'; }
+            else { iconEl.className = 'w-12 h-12 rounded-xl mx-auto flex items-center justify-center text-xl mb-3 bg-blue-950/60 text-blue-400 border border-blue-800'; iconEl.textContent = 'i'; }
             document.getElementById('custom-alert-title').textContent = title;
             document.getElementById('custom-alert-message').textContent = message;
             document.getElementById('modal-custom-alert').classList.remove('hidden');
         }
-
-        function closeCustomAlert() {
-            document.getElementById('modal-custom-alert').classList.add('hidden');
-        }
-
-        function showCustomConfirm(title, message, callback) {
+        function closeCustomAlert() { document.getElementById('modal-custom-alert').classList.add('hidden'); }
+        function showCustomConfirm(title, message, cb) {
             document.getElementById('custom-confirm-title').textContent = title;
             document.getElementById('custom-confirm-message').textContent = message;
-            customConfirmCallback = callback;
+            customConfirmCallback = cb;
             document.getElementById('modal-custom-confirm').classList.remove('hidden');
         }
-
-        function resolveCustomConfirm(result) {
+        function resolveCustomConfirm(res) {
             document.getElementById('modal-custom-confirm').classList.add('hidden');
-            if (typeof customConfirmCallback === 'function') {
-                customConfirmCallback(result);
-                customConfirmCallback = null;
-            }
+            if (typeof customConfirmCallback === 'function') { customConfirmCallback(res); customConfirmCallback = null; }
         }
-
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             if (!container) return;
             const toast = document.createElement('div');
-            toast.className = 'pointer-events-auto bg-slate-900 border border-slate-700 text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0';
-            let icon = 'ℹ️';
-            if (type === 'success') icon = '✅';
-            if (type === 'error') icon = '❌';
-            toast.innerHTML = `<span>${icon}</span><span class="font-semibold">${message}</span>`;
+            const color = type === 'success' ? 'border-emerald-700/80 text-emerald-200' : (type === 'error' ? 'border-rose-700/80 text-rose-200' : 'border-slate-700 text-slate-100');
+            toast.className = `pointer-events-auto bg-slate-900/95 border ${color} px-3.5 py-2 rounded-xl shadow-2xl text-xs font-semibold transition-all duration-200 translate-y-2 opacity-0`;
+            toast.textContent = message;
             container.appendChild(toast);
-            setTimeout(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            }, 10);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
+                setTimeout(() => toast.remove(), 220);
+            }, 3000);
         }
 
-        // ========================================================
-        // EKSPOR PROYEK MENJADI FILE HTML TUNGGAL
-        // ========================================================
         function downloadProjectHtml() {
             const title = activeChallenge ? activeChallenge.title : 'Proyek VxAI Coding Lab';
-            const htmlVal = htmlEditor.getValue();
-            const cssVal = cssEditor.getValue();
-            const jsVal = jsEditor.getValue();
-            const bundle = '<!DOCTYPE html>\n<html lang="id">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>' + title.replace(/</g, '&lt;') + '</title>\n  <style>\n' + cssVal + '\n  </style>\n</head>\n<body>\n' + htmlVal + '\n  <script>\n' + jsVal + '\n  <\/script>\n</body>\n</html>\n';
-            const blob = new Blob([bundle], { type: 'text/html;charset=utf-8' });
+            const bundle = buildPreviewDocument(htmlEditor.getValue(), cssEditor.getValue(), jsEditor.getValue(), 'download');
+            const cleanBundle = bundle.replace(/<script>\s*\(function\(\)\{\s*const CH = "download"[\s\S]*?\}\)\(\);\s*<\/script>\s*/i, '');
+            const blob = new Blob([cleanBundle], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            const slugName = (activeChallenge ? activeChallenge.id : 'proyek-vxai').replace(/[^a-z0-9_-]/gi, '-').toLowerCase();
             a.href = url;
-            a.download = slugName + '.html';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
+            a.download = (activeChallenge ? activeChallenge.id : 'proyek-vxai').replace(/[^a-z0-9_-]/gi, '-').toLowerCase() + '.html';
+            document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast('File HTML berhasil diunduh ke perangkat Anda!', 'success');
+            showToast('File HTML berhasil diunduh!', 'success');
         }
 
-        const starterResourceData = @json($starterResource ?? null);
+        // Keyboard shortcut global (Esc menutup modal, Ctrl+S kirim)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                ['modal-challenges', 'modal-ai-tutor', 'modal-instructions', 'hint-modal', 'modal-submission-success', 'modal-confirm-next-level', 'modal-confirm-overwrite-level', 'modal-my-grades', 'modal-custom-alert', 'modal-custom-confirm']
+                    .forEach(id => document.getElementById(id)?.classList.add('hidden'));
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                kirimKode();
+            } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                updatePreview(true);
+            }
+        });
 
         // ========================================================
-        // LOAD DARI URL PARAMETER (INTEGRASI DENGAN PANDUAN & UNDUHAN)
+        // BOOTSTRAP SAAT HALAMAN DIBUKA
         // ========================================================
         window.addEventListener('DOMContentLoaded', () => {
+            syncProgressIndicators();
             if (starterResourceData) {
+                isApplyingProgrammaticChange = true;
                 htmlEditor.setValue(starterResourceData.html || '');
                 cssEditor.setValue(starterResourceData.css || '');
                 jsEditor.setValue(starterResourceData.js || '');
-                updatePreview();
-                showToast('Starter source code "' + starterResourceData.title + '" dimuat!', 'success');
+                isApplyingProgrammaticChange = false;
+                updatePreview(false);
+                showToast(`Starter "${starterResourceData.title}" dimuat!`, 'success');
                 return;
             }
             const params = new URLSearchParams(window.location.search);
             if (params.get('load') === 'custom') {
-                const customHtml = sessionStorage.getItem('vxai_load_html');
-                const customCss = sessionStorage.getItem('vxai_load_css');
-                const customJs = sessionStorage.getItem('vxai_load_js');
-                if (customHtml !== null || customCss !== null || customJs !== null) {
-                    if (customHtml) htmlEditor.setValue(customHtml);
-                    if (customCss) cssEditor.setValue(customCss);
-                    if (customJs) jsEditor.setValue(customJs);
-                    updatePreview();
+                const h = sessionStorage.getItem('vxai_load_html');
+                const c = sessionStorage.getItem('vxai_load_css');
+                const j = sessionStorage.getItem('vxai_load_js');
+                if (h !== null || c !== null || j !== null) {
+                    isApplyingProgrammaticChange = true;
+                    htmlEditor.setValue(h || '');
+                    cssEditor.setValue(c || '');
+                    jsEditor.setValue(j || '');
+                    isApplyingProgrammaticChange = false;
                     sessionStorage.removeItem('vxai_load_html');
                     sessionStorage.removeItem('vxai_load_css');
                     sessionStorage.removeItem('vxai_load_js');
+                    updatePreview(false);
                     showToast('Kode tugas berhasil dimuat ke editor!', 'success');
                     return;
                 }
@@ -1731,18 +2013,15 @@
             if (challengeParam && codingChallenges.some(c => c.id === challengeParam)) {
                 loadChallenge(challengeParam);
             } else if (isLoggedIn && nextIncompleteChallengeId && codingChallenges.some(c => c.id === nextIncompleteChallengeId)) {
-                // OTOMATIS ARAHKAN SISWA KE LEVEL SELANJUTNYA YANG BELUM DIKERJAKAN
                 loadChallenge(nextIncompleteChallengeId);
-                const targetCh = codingChallenges.find(c => c.id === nextIncompleteChallengeId);
-                const completedCount = Object.keys(completedChallengeMap || {}).length;
-                if (completedCount >= codingChallenges.length) {
-                    showToast(`🎉 Hebat! Anda telah menuntaskan seluruh 10 level tantangan koding.`, 'success');
-                } else if (completedCount > 0 && targetCh) {
-                    showToast(`👋 Selamat datang kembali! Diarahkan ke ${targetCh.title} (level berikutnya yang belum dikerjakan).`, 'info');
+                const doneCount = Object.keys(completedChallengeMap || {}).length;
+                if (doneCount >= codingChallenges.length && codingChallenges.length > 0) {
+                    showToast('Selamat! Seluruh 10 level tantangan sudah diselesaikan.', 'success');
                 }
+            } else if (codingChallenges.length > 0) {
+                loadChallenge(codingChallenges[0].id);
             } else {
-                // Default ke Latihan 1 jika pengunjung umum (tamu)
-                loadChallenge('html_struktur');
+                updatePreview(false);
             }
         });
     </script>
