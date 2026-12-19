@@ -38,7 +38,7 @@ class ComputerArticles
 </ul>
 
 <h3>C. Memori RAM (Ruang Kerja Virtual)</h3>
-<p>Kekurangan RAM adalah penyebab utama sistem menjadi lemot (*thrashing*) ketika menjalankan emulator Android bersamaan dengan browser Chromium dan backend server.</p>
+<p>Kekurangan RAM adalah penyebab utama sistem menjadi lambat (<em>thrashing</em>) ketika menjalankan emulator Android bersamaan dengan browser Chromium dan backend server.</p>
 <ul>
     <li><strong>Standar Wajib 2026:</strong> 32 GB DDR5 Dual Channel (2x 16 GB). Jangan gunakan konfigurasi single stick karena membatasi lebar pita transfer data (memory bandwidth).</li>
     <li><strong>Pengembang AI & Big Data:</strong> Pertimbangkan 64 GB DDR5 jika Anda sering mengolah dataset besar dalam memori menggunakan Pandas atau PySpark.</li>
@@ -48,7 +48,7 @@ class ComputerArticles
 <p>Tinggalkan hard disk mekanis (HDD) konvensional untuk partisi sistem operasi dan proyek kerja. Gunakan SSD NVMe M.2 dengan protokol PCIe 4.0 atau 5.0 berkecepatan baca/tulis di atas 5.000 MB/s. Waktu muat direktori <code>node_modules</code> yang berisi puluhan ribu file kecil akan terpangkas dari hitungan menit menjadi hanya beberapa detik.</p>
 
 <h3>E. Power Supply Unit (PSU) & Pendingin (Cooling)</h3>
-<p>Jangan pernah berkompromi pada kualitas Power Supply. Pilihlah PSU bersertifikasi minimal <strong>80 Plus Gold</strong> dari merek terpercaya dengan daya 650W hingga 850W bertipe modular. Untuk pendingin CPU, gunakan Air Cooler bertower ganda (dual tower) atau Liquid AIO Cooler 240mm/360mm guna mencegah pelambatan performa akibat panas berlebih (*thermal throttling*).</p>
+<p>Prioritaskan kualitas Power Supply. Pilih PSU bersertifikasi minimal <strong>80 Plus Gold</strong> dari merek terpercaya dengan daya 650W hingga 850W bertipe modular. Untuk pendingin CPU, gunakan Air Cooler bertower ganda (dual tower) atau Liquid AIO Cooler 240mm/360mm guna mencegah pelambatan performa akibat panas berlebih (<em>thermal throttling</em>).</p>
 
 <h2>2. Panduan Langkah demi Langkah Merakit Komputer</h2>
 <ol>
@@ -90,7 +90,7 @@ class ComputerArticles
 
 <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80" alt="Sirkuit mikroprosesor terintegrasi berkecepatan tinggi" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
 
-<h2>1. CPU (Central Processing Unit): Sang Dirigen Logika Sekuensial</h2>
+<h2>1. CPU (Central Processing Unit): Pemroses Logika Sekuensial</h2>
 <p>CPU sering diibaratkan sebagai beberapa profesor jenius dengan kemampuan matematika tingkat tinggi. CPU dirancang untuk menangani <strong>komputasi sekuensial (berurutan)</strong> yang rumit dengan latensi serendah mungkin.</p>
 <ul>
     <li><strong>Karakteristik Arsitektur:</strong> Memiliki jumlah inti (core) yang relatif sedikit (umumnya 4 hingga 32 core), namun masing-masing inti beroperasi pada clock speed sangat tinggi (hingga 5,5+ GHz) dan didukung memori cache (L1, L2, L3) yang sangat besar.</li>
@@ -184,7 +184,7 @@ class ComputerArticles
                 'slug' => 'optimasi-kinerja-laptop-komputer-programmer-ram-ssd-linux',
                 'category' => 'komputer',
                 'summary' => 'Trik teknis memaksimalkan performa komputer kerja dan laptop coding: cara memonitor kesehatan SSD NVMe, mengelola alokasi memori Docker & IDE, hingga panduan aman konfigurasi dual-boot Windows dan Linux Ubuntu.',
-                'content' => '<p>Sebagai seorang pengembang perangkat lunak, waktu adalah aset paling berharga. Menunggu sepuluh detik setiap kali menekan tombol save atau mendapati laptop membeku (*freeze*) saat menjalankan kontainer database di latar belakang dapat merusak alur konsentrasi (*state of flow*) secara signifikan.</p>
+                'content' => '<p>Sebagai seorang pengembang perangkat lunak, waktu adalah aset paling berharga. Menunggu sepuluh detik setiap kali menekan tombol save atau mendapati laptop membeku (<em>freeze</em>) saat menjalankan kontainer database di latar belakang dapat merusak fokus kerja (<em>state of flow</em>) secara signifikan.</p>
 <p>Banyak programmer beranggapan bahwa satu-satunya cara mengatasi komputer lambat adalah membeli perangkat baru berharga puluhan juta. Padahal, melalui serangkaian optimasi sistem operasi, alokasi memori yang tepat, serta pemeliharaan berkala komponen penyimpanan, performa laptop kerja Anda dapat ditingkatkan hingga dua kali lipat.</p>
 
 <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1200&q=80" alt="Ruang kerja bersih dengan laptop performa tinggi untuk pemrograman" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
@@ -198,29 +198,29 @@ memory=8GB
 processors=4
 swap=4GB</pre>
     </li>
-    <li><strong>Gunakan Ekstensi VS Code Secara Bijak:</strong> Matikan ekstensi yang tidak relevan dengan bahasa yang sedang Anda kerjakan. VS Code menyediakan profil ruang kerja (*Workspaces Profiles*) agar ekstensi Python tidak berjalan saat Anda hanya sedang menyunting file HTML sederhana.</li>
+    <li><strong>Gunakan Ekstensi VS Code Secara Bijak:</strong> Matikan ekstensi yang tidak relevan dengan bahasa yang sedang Anda kerjakan. VS Code menyediakan profil ruang kerja (<em>Workspace Profiles</em>) agar ekstensi Python tidak berjalan saat Anda hanya sedang menyunting file HTML sederhana.</li>
 </ul>
 
 <h2>2. Menjaga Umur Panjang dan Performa Puncak SSD NVMe</h2>
 <p>Berbeda dari hard disk piringan magnetis, SSD menggunakan sel memori flash NAND yang memiliki batas siklus penulisan (TBW - Terabytes Written). Beban kerja programmer yang sering menghapus dan membuat ribuan file sementara (cache build, temporary log, dan node_modules) dapat mempercepat degradasi SSD jika tidak dikelola:</p>
 <ul>
-    <li><strong>Pastikan Fitur TRIM Selalu Aktif:</strong> TRIM memberi tahu pengontrol SSD sel mana yang tidak lagi digunakan sehingga proses pengumpulan sampah (*garbage collection*) berjalan di latar belakang tanpa menghambat kecepatan tulis. Pada Windows, periksa via PowerShell:
+    <li><strong>Pastikan Fitur TRIM Selalu Aktif:</strong> TRIM memberi tahu pengontrol SSD sel mana yang tidak lagi digunakan sehingga proses pengumpulan sampah (<em>garbage collection</em>) berjalan di latar belakang tanpa menghambat kecepatan tulis. Pada Windows, periksa via PowerShell:
 <pre class="ql-syntax">fsutil behavior query DisableDeleteNotify</pre>
     Jika hasilnya <code>0</code>, berarti TRIM aktif normal.</li>
-    <li><strong>Sisakan Ruang Bebas (Over-Provisioning):</strong> Jangan pernah mengisi kapasitas SSD hingga di atas 85%. Menyisakan 15–20% ruang kosong memungkinkan pengontrol SSD melakukan perataan keausan (*wear leveling*) secara optimal dan menjaga kecepatan tulis tetap pada kecepatan puncaknya.</li>
+    <li><strong>Sisakan Ruang Bebas (Over-Provisioning):</strong> Jangan pernah mengisi kapasitas SSD hingga di atas 85%. Menyisakan 15–20% ruang kosong memungkinkan pengontrol SSD melakukan perataan keausan (<em>wear leveling</em>) secara optimal dan menjaga kecepatan tulis tetap pada kecepatan puncaknya.</li>
 </ul>
 
 <h2>3. Panduan Aman Dual-Boot Windows 11 dan Linux Ubuntu</h2>
 <p>Banyak developer lebih memilih lingkungan kernel Unix native untuk menjalankan ekosistem DevOps dan server production. Melakukan konfigurasi dual-boot adalah opsi terbaik untuk mendapatkan performa 100% perangkat keras tanpa overhead virtualisasi:</p>
 <ol>
     <li><strong>Cadangkan Seluruh Data Penting:</strong> Gunakan media penyimpanan eksternal atau cloud sebelum menyentuh partisi hard disk.</li>
-    <li><strong>Matikan Fast Startup & BitLocker:</strong> Di Windows, nonaktifkan Fast Startup pada menu Power Options agar partisi NTFS tidak terkunci saat sistem beralih ke Linux. Jika drive Anda terenkripsi BitLocker, pastikan Anda menyimpan kunci pemulihan (*Recovery Key*).</li>
-    <li><strong>Kecilkan Partisi di Disk Management:</strong> Sisakan ruang kosong (*Unallocated Space*) minimal 60 GB hingga 100 GB dari drive utama Anda.</li>
+    <li><strong>Matikan Fast Startup & BitLocker:</strong> Di Windows, nonaktifkan Fast Startup pada menu Power Options agar partisi NTFS tidak terkunci saat sistem beralih ke Linux. Jika drive Anda terenkripsi BitLocker, pastikan Anda menyimpan kunci pemulihan (<em>Recovery Key</em>).</li>
+    <li><strong>Kecilkan Partisi di Disk Management:</strong> Sisakan ruang kosong (<em>Unallocated Space</em>) minimal 60 GB hingga 100 GB dari drive utama Anda.</li>
     <li><strong>Instalasi Ubuntu:</strong> Booting melalui flashdisk USB Ubuntu, pilih opsi <em>"Install Ubuntu alongside Windows Boot Manager"</em>, lalu biarkan penginstal mengatur bootloader GRUB secara otomatis.</li>
 </ol>
 
 <h2>4. Manajemen Panas (Thermal Throttling)</h2>
-<p>Saat laptop mencapai suhu 95°C ke atas, prosesor secara otomatis memangkas clock speed untuk melindungi komponen dari kerusakan fisik. Lakukan pembersihan debu pada kipas ventilasi setiap 6 bulan sekali dan ganti pasta termal jika perangkat Anda telah berusia lebih dari 2 tahun. Gunakan dudukan laptop (*laptop stand*) berventilasi agar udara dingin dapat terserap leluasa dari bagian bawah casing.</p>
+<p>Saat laptop mencapai suhu 95°C ke atas, prosesor secara otomatis memangkas clock speed untuk melindungi komponen dari kerusakan fisik. Lakukan pembersihan debu pada kipas ventilasi setiap 6 bulan sekali dan ganti pasta termal jika perangkat Anda telah berusia lebih dari 2 tahun. Gunakan dudukan laptop (<em>laptop stand</em>) berventilasi agar udara dingin dapat terserap leluasa dari bagian bawah casing.</p>
 
 <h2>5. Checklist Pemeliharaan Rutin Bulanan untuk Programmer</h2>
 <p>Agar laptop koding tetap gesit sepanjang semester tanpa harus sering instal ulang sistem operasi, jadwalkan pemeriksaan ringan 10 menit setiap akhir bulan:</p>

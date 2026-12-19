@@ -12,6 +12,7 @@ use App\Services\Articles\RemotionTutorialArticle;
 use App\Services\Articles\ResponsivePortfolioArticle;
 use App\Services\Articles\StudentTutorialArticle;
 use App\Services\Articles\TechnologyArticles;
+use App\Services\Articles\ViralTechArticles;
 use App\Services\Articles\WebArticles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\Schema;
 class ArticleContentService
 {
     // Naikkan versi ini setiap kali konten artikel bawaan diperbarui
-    public const VERSION = '2026_12_19_adsense_quality_v4';
+    public const VERSION = '2026_12_19_viral_articles_polish_v5';
 
     /**
      * Daftar artikel tipis (<500 kata / terbit serentak) & berisiko kebijakan AdSense
@@ -64,6 +65,7 @@ class ArticleContentService
     public static function getDefaultArticles(): array
     {
         return array_merge(
+            ViralTechArticles::getArticles(),
             RemotionTutorialArticle::getArticles(),
             CbtOfflineShareArticle::getArticles(),
             CodingMasteryArticles::getArticles(),
@@ -96,8 +98,8 @@ class ArticleContentService
                 'slug' => 'sistem-perangkat-ajar-smk-2026-deep-learning-panduan-lengkap',
                 'category' => 'ai',
                 'summary' => 'Ulasan komprehensif dan panduan lengkap Sistem Perangkat Ajar SMK 2026 (guru.vxai.online) karya Vicky Koroh. Menghadirkan pendekatan Pembelajaran Mendalam (Deep Learning 3M), arsitektur Pure Expert System tanpa biaya API token, kepatuhan penuh regulasi BSKAP 046/2025 & Permendikdasmen 13/2025, fitur Smart Soal & Kisi-kisi resmi, serta panduan langkah demi langkah cara akses gratis dan penggunaannya.',
-                'content' => '<p>Dunia pendidikan kejuruan di Indonesia memasuki babak sejarah baru. Di tengah bergulirnya Kurikulum Merdeka yang menuntut pembelajaran yang berpusat pada murid, para guru Sekolah Menengah Kejuruan (SMK) dihadapkan pada tantangan nyata: bagaimana menyelaraskan materi pembelajaran dengan standar industri terkini, sekaligus merumuskan dokumen perencanaan ajar yang sesuai dengan regulasi kementerian terbaru tanpa harus terkuras energinya oleh beban administrasi.</p>
-<p>Kini, sebuah inovasi teknologi karya anak bangsa hadir menjawab keresahan tersebut: <strong>Sistem Perangkat Ajar SMK 2026</strong> yang beralamat di <a href="https://guru.vxai.online/" target="_blank" rel="noopener noreferrer"><strong>https://guru.vxai.online/</strong></a>. Dirancang dan dibangun secara mandiri oleh <strong>Vicky Koroh</strong>, platform ini mengusung perpaduan revolusioner antara <em>Pendekatan Pembelajaran Mendalam (Deep Learning)</em> dan arsitektur <em>Knowledge-Based Expert System (Sistem Pakar Berbasis Pengetahuan)</em> murni yang dapat diakses secara gratis oleh seluruh guru vokasi di Nusantara.</p>
+                'content' => '<p>Dunia pendidikan kejuruan di Indonesia sedang memasuki fase pembaruan kurikulum yang menuntut pembelajaran lebih dekat dengan praktik industri. Di tengah penerapan Kurikulum Merdeka, para guru Sekolah Menengah Kejuruan (SMK) dihadapkan pada tantangan nyata: bagaimana menyusun perangkat pembelajaran yang selaras dengan regulasi terbaru tanpa menghabiskan seluruh waktu hanya untuk pekerjaan administratif.</p>
+<p>Untuk membantu mengatasi kendala tersebut, dikembangkan <strong>Sistem Perangkat Ajar SMK 2026</strong> di <a href="https://guru.vxai.online/" target="_blank" rel="noopener noreferrer"><strong>https://guru.vxai.online/</strong></a>. Dibangun secara mandiri oleh <strong>Vicky Koroh</strong>, platform ini memadukan <em>Pendekatan Pembelajaran Mendalam (Deep Learning)</em> dengan arsitektur <em>Knowledge-Based Expert System (Sistem Pakar Berbasis Pengetahuan)</em> yang dapat dicoba langsung oleh guru vokasi.</p>
 
 <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1100&q=80" alt="Suasana ruang kelas digital dan guru pendidik profesional di Indonesia" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
 
@@ -137,7 +139,7 @@ class ArticleContentService
 <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1100&q=80" alt="Platform teknologi edukasi di layar komputer modern" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
 
 <h2>3. Keunggulan Radikal Dibandingkan Solusi Lain</h2>
-<p>Mengapa ribuan pendidik vokasi beralih ke guru.vxai.online? Berikut adalah keunggulan teknis dan pedagogis yang membuatnya jauh melampaui generator dokumen lainnya:</p>
+<p>Berikut beberapa keunggulan teknis dan pedagogis yang membedakan guru.vxai.online dari generator dokumen berbasis prompt bebas:</p>
 
 <h3>1. Murni Knowledge-Based Expert System (100% Bebas Biaya Token API)</h3>
 <p>Sebagian besar aplikasi "AI Generator" di pasaran hanyalah pembungkus (wrapper) API pihak ketiga seperti OpenAI atau Anthropic yang membutuhkan biaya kredit token bulanan mahal, sering mengalami pembatasan kuota mendadak (rate limit), dan rentan server down. Sebaliknya, <strong>guru.vxai.online dibangun menggunakan mesin inferensi Sistem Pakar lokal</strong>. Seluruh proses komputasi berlangsung deterministik di server sendiri, tanpa biaya langganan API eksternal, dan menjamin <strong>Kedaulatan Data Pendidikan Nasional</strong>.</p>
@@ -358,7 +360,7 @@ class ArticleContentService
 <img src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1100&q=80" alt="Workspace modern untuk web development" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
 
 <h2>Kesimpulan &amp; Langkah Berikutnya</h2>
-<p>Selamat! Kamu sudah memahami konsep dasar HTML dan berhasil membuat halaman pertamamu. HTML adalah langkah pertama yang kokoh. Pada artikel berikutnya, kita akan mempelajari <strong>Dasar-Dasar Koding</strong> dan cara mempercantik tampilan halaman web ini menggunakan <strong>CSS</strong> agar warnanya memukau dan tampilannya rapi di ponsel.</p>
+<p>Selamat! Kamu sudah memahami konsep dasar HTML dan berhasil membuat halaman pertamamu. HTML adalah langkah pertama yang kokoh. Pada artikel berikutnya, kita akan mempelajari <strong>Dasar-Dasar Koding</strong> dan cara mempercantik tampilan halaman web ini menggunakan <strong>CSS</strong> agar tampilannya lebih rapi, menarik, dan nyaman dibaca di ponsel.</p>
 <p>Jangan berhenti di teori — buka Playground sekarang juga dan cobalah mengubah kode-kode di atas!</p>',
                 'thumbnail_url' => 'https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&q=80',
                 'author_id' => 1,
@@ -377,7 +379,7 @@ class ArticleContentService
                 'slug' => 'dasar-dasar-koding-memahami-logika-pemrograman-pemula',
                 'category' => 'coding',
                 'summary' => 'Banyak orang mengira koding itu rumit dan harus jago matematika. Padahal koding adalah seni memecahkan masalah dengan langkah logis. Pelajari konsep variabel, percabangan IF-ELSE, looping, dan fungsi dengan bahasa yang paling mudah dimengerti.',
-                'content' => '<p>Di era digital saat ini, kata "koding" terdengar di mana-mana — dari obrolan tongkrongan, iklan lowongan kerja bergaji tinggi, hingga berita inovasi aplikasi pintar. Namun bagi kebanyakan orang yang belum pernah mencoba, koding seringkali dibayangkan seperti adegan film: layar hitam pekat penuh angka hijau yang membingungkan dan hanya bisa dikerjakan oleh jenius matematika.</p>
+                'content' => '<p>Saat ini, istilah "koding" muncul di mana-mana — mulai dari komunitas belajar, lowongan kerja teknologi, hingga aplikasi sehari-hari di ponsel. Namun bagi kebanyakan orang yang belum pernah mencoba, koding sering dibayangkan seperti adegan film: layar hitam penuh angka hijau yang membingungkan dan hanya bisa dikerjakan oleh ahli matematika.</p>
 <p>Kenyataannya sangat berbeda. <strong>Koding pada intinya hanyalah seni berkomunikasi dengan komputer</strong>. Karena komputer tidak mengerti bahasa manusia sehari-hari, kita memberikan instruksi langkah demi langkah menggunakan aturan logika yang jelas. Jika kamu bisa mengikuti instruksi resep membuat mie instan, kamu sudah punya modal yang cukup untuk belajar koding!</p>
 
 <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1100&q=80" alt="Meja kerja programmer rapi dengan laptop dan kopi" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
@@ -457,9 +459,9 @@ SELAIN ITU:
                 'title' => 'Dasar-Dasar Kecerdasan Buatan (AI): Panduan Lengkap & Mudah Dipahami Siapa Saja',
                 'slug' => 'dasar-dasar-ai-kecerdasan-buatan-panduan-pemula',
                 'category' => 'ai',
-                'summary' => 'Dari asisten pintar di ponsel hingga mobil otonom, AI sedang mengubah peradaban manusia. Pahami apa itu AI, bagaimana mesin bisa belajar melalui Machine Learning, jenis-jenis AI modern, dan bagaimana kamu bisa memanfaatkannya.',
-                'content' => '<p>Beberapa tahun terakhir, dunia dikejutkan oleh kemunculan teknologi kecerdasan buatan (<em>Artificial Intelligence</em> atau AI) yang mampu menulis esai ilmiah dalam hitungan detik, menciptakan ilustrasi digital yang memukau, menganalisis penyakit medis, hingga membantu programmer menulis baris-baris kode secara otomatis.</p>
-<p>Namun, di balik keajaiban itu, sering muncul kebingungan dan kekhawatiran: <em>Bagaimana sebenarnya AI bekerja? Apakah komputer benar-benar bisa berpikir seperti manusia? Dan apakah AI akan merebut pekerjaan kita?</em> Mari kita kupas tuntas dengan bahasa yang sederhana dan masuk akal.</p>
+                'summary' => 'Pahami cara kerja kecerdasan buatan (AI) dan Machine Learning secara sederhana, perbedaan jenis AI modern, serta cara memanfaatkannya secara aman dalam belajar sehari-hari.',
+                'content' => '<p>Beberapa tahun terakhir, perkembangan kecerdasan buatan (<em>Artificial Intelligence</em> atau AI) membuat komputer mampu membantu merangkum bacaan, mengolah gambar digital, menganalisis data medis, hingga menjelaskan potongan kode bagi programmer pemula.</p>
+<p>Namun, di balik kemampuan tersebut, sering muncul pertanyaan mendasar: <em>Bagaimana sebenarnya AI bekerja? Apakah komputer benar-benar bisa berpikir seperti manusia? Dan bagaimana menyikapi dampaknya terhadap pekerjaan?</em> Mari kita bahas dengan bahasa yang sederhana dan realistis agar kamu memahami batas kemampuan AI sekaligus peluang memanfaatkannya dengan bijak di sekolah maupun dunia kerja.</p>
 
 <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1100&q=80" alt="Visualisasi konsep kecerdasan buatan dan jaringan saraf tiruan" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
 
@@ -641,9 +643,9 @@ SELAIN ITU:
                 'slug' => 'trik-praktis-prompt-engineering-belajar-koding-ai',
                 'category' => 'ai',
                 'summary' => 'Ingin punya mentor koding pribadi 24 jam gratis? Pelajari teknik merancang instruksi (prompt) yang tepat agar asisten AI bisa menjelaskan pesan error, mengajari logika rumit, dan mereview kodemu secara akurat.',
-                'content' => '<p>Kehadiran model kecerdasan buatan seperti ChatGPT, Claude, dan Gemini adalah anugerah terbesar bagi siapa saja yang ingin belajar pemrograman secara otodidak. Dahulu, ketika seorang pemula mengalami pesan error di layarnya, ia bisa menghabiskan waktu berjam-jam bahkan berhari-hari mencari solusi di forum internet.</p>
-<p>Sekarang, kamu bisa menanyakan kendala tersebut kepada AI dan mendapatkan solusi dalam 5 detik. Namun ada satu tantangan besar: <strong>Kualitas jawaban AI sangat bergantung pada bagaimana caramu menyusun pertanyaan (prompt)</strong>.</p>
-<p>Keahlian menyusun instruksi yang efektif kepada AI inilah yang disebut <strong>Prompt Engineering</strong>. Berikut adalah teknik praktis yang terbukti melipatgandakan produktivitas belajar kodingmu!</p>
+                'content' => '<p>Kehadiran asisten AI seperti ChatGPT, Claude, dan Gemini sangat membantu siapa saja yang belajar pemrograman secara mandiri. Dulu, saat pemula menemui pesan error, ia bisa menghabiskan berjam-jam mencari jawaban yang cocok di forum.</p>
+<p>Sekarang, kendala tersebut bisa dijelaskan dalam hitungan detik. Namun kualitas jawaban AI sangat bergantung pada bagaimana kamu menyusun pertanyaan (<em>prompt</em>).</p>
+<p>Keterampilan menyusun instruksi yang jelas kepada AI inilah yang disebut <strong>Prompt Engineering</strong>. Dengan kebiasaan memberi konteks yang tepat, kamu dapat mengubah asisten AI menjadi teman diskusi belajar yang sabar dan akurat. Berikut teknik praktis yang bisa langsung kamu terapkan saat belajar koding:</p>
 
 <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1100&q=80" alt="Matriks kode digital dan interaksi AI" style="width:100%;border-radius:16px;margin:24px 0;box-shadow:0 10px 25px rgba(0,0,0,0.1);">
 
