@@ -89,7 +89,7 @@
                             <td class="py-4 px-6 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('admin.downloads.edit', $res->id) }}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-600 text-slate-700 hover:text-white font-semibold transition">Edit</a>
-                                    <form action="{{ route('admin.downloads.delete', $res->id) }}" method="POST" onsubmit="return confirm('Hapus item unduhan ini?')">
+                                    <form action="{{ route('admin.downloads.delete', $res->id) }}" method="POST" data-confirm="Hapus item unduhan ini?" data-confirm-title="Hapus Unduhan" data-confirm-ok="Hapus">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white font-semibold transition">Hapus</button>

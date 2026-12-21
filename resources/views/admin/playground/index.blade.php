@@ -18,10 +18,10 @@
         </div>
 
         <div class="flex items-center gap-2.5 flex-wrap">
-            <form action="{{ route('admin.playground.reset') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin mereset seluruh latihan kembali ke 10 modul bawaan? Modul kustom yang ditambahkan manual akan diatur ulang.')">
+            <form action="{{ route('admin.playground.reset') }}" method="POST" data-confirm="Apakah Anda yakin ingin mereset seluruh latihan kembali ke 10 modul bawaan?" data-confirm-title="Reset Modul" data-confirm-ok="Ya, Reset">
                 @csrf
-                <button type="submit" class="bg-slate-150 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-3 rounded-2xl transition border border-slate-300/80 flex items-center gap-2 shadow-sm">
-                    <span>↺</span> <span>Reset ke 10 Modul Bawaan</span>
+                <button type="submit" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-3 rounded-2xl transition border border-slate-300/80 flex items-center gap-2 shadow-sm">
+                    <span>Reset ke 10 Modul Bawaan</span>
                 </button>
             </form>
 
@@ -178,7 +178,7 @@
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </a>
 
-                                    <form action="{{ route('admin.playground.delete', $ch->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus latihan ini?')" class="inline">
+                                    <form action="{{ route('admin.playground.delete', $ch->id) }}" method="POST" data-confirm="Apakah Anda yakin ingin menghapus latihan ini?" class="inline">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition" title="Hapus Modul">

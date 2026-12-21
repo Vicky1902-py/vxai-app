@@ -177,6 +177,158 @@
         background: rgba(59, 130, 246, 0.28);
         color: #FFFFFF;
     }
+
+    /* Modern VxAI Article Shortcode Components */
+    .vx-icon { width: 1.05rem; height: 1.05rem; flex-shrink: 0; }
+    .vx-btn-row { margin: 1.25rem 0; }
+    .vx-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 0.8rem;
+        font-weight: 700;
+        text-decoration: none !important;
+        transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+        line-height: 1.2;
+        cursor: pointer;
+    }
+    .vx-btn:hover { transform: translateY(-1px); }
+    .vx-btn-sm { font-size: 0.78rem; padding: 0.5rem 0.9rem; }
+    .vx-btn-md { font-size: 0.875rem; padding: 0.68rem 1.2rem; }
+    .vx-btn-lg { font-size: 0.95rem; padding: 0.85rem 1.45rem; }
+    .vx-btn-primary { background: #2563EB; color: #FFFFFF !important; box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.7); }
+    .vx-btn-primary:hover { background: #1D4ED8; }
+    .vx-btn-success { background: #059669; color: #FFFFFF !important; box-shadow: 0 8px 20px -10px rgba(5, 150, 105, 0.7); }
+    .vx-btn-success:hover { background: #047857; }
+    .vx-btn-dark { background: #0F172A; color: #FFFFFF !important; box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.6); }
+    .vx-btn-dark:hover { background: #1E293B; }
+    .vx-btn-amber { background: #D97706; color: #FFFFFF !important; box-shadow: 0 8px 20px -10px rgba(217, 119, 6, 0.6); }
+    .vx-btn-amber:hover { background: #B45309; }
+    .vx-btn-danger { background: #E11D48; color: #FFFFFF !important; }
+    .vx-btn-danger:hover { background: #BE123C; }
+    .vx-btn-outline { background: #FFFFFF; color: #0F172A !important; border: 1.5px solid #CBD5E1; }
+    .vx-btn-outline:hover { background: #F8FAFC; border-color: #2563EB; color: #1D4ED8 !important; }
+
+    .vx-dl-card {
+        margin: 1.75rem 0;
+        padding: 1.25rem 1.35rem;
+        border-radius: 1.15rem;
+        background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%);
+        border: 1px solid #BFDBFE;
+        box-shadow: 0 10px 26px -20px rgba(15, 23, 42, 0.35);
+    }
+    .vx-dl-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+    }
+    .vx-dl-icon {
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 0.85rem;
+        background: #0F172A;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .vx-dl-icon .vx-icon { width: 1.35rem; height: 1.35rem; }
+    .vx-dl-info { flex: 1; min-width: 180px; }
+    .vx-dl-title { font-weight: 800; color: #0F172A; font-size: 1rem; line-height: 1.35; }
+    .vx-dl-meta { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: #475569; margin-top: 0.2rem; }
+    .vx-dl-pass {
+        margin-top: 0.9rem;
+        padding: 0.55rem 0.85rem;
+        border-radius: 0.7rem;
+        background: #FFFBEB;
+        border: 1px solid #FDE68A;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        color: #92400E;
+    }
+    .vx-dl-pass code { background: #FEF3C7 !important; color: #78350F !important; font-weight: 700; padding: 0.1rem 0.4rem; }
+    .vx-dl-copy {
+        background: #78350F;
+        color: #FFFFFF;
+        border: 0;
+        border-radius: 0.45rem;
+        padding: 0.25rem 0.65rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .vx-dl-copy:hover { background: #92400E; }
+    .vx-dl-note { margin: 0.75rem 0 0 !important; font-size: 0.78rem; color: #475569; }
+
+    .vx-callout {
+        margin: 1.6rem 0;
+        padding: 1rem 1.15rem;
+        border-radius: 0.95rem;
+        display: flex;
+        gap: 0.8rem;
+        border: 1px solid;
+    }
+    .vx-callout-icon { margin-top: 0.12rem; flex-shrink: 0; }
+    .vx-callout-icon .vx-icon { width: 1.25rem; height: 1.25rem; }
+    .vx-callout-title { font-weight: 800; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .vx-callout-body { font-size: 0.9rem; line-height: 1.65; }
+    .vx-callout-body p:last-child { margin-bottom: 0; }
+    .vx-callout-info { background: #EFF6FF; border-color: #BFDBFE; color: #1E3A8A; }
+    .vx-callout-tip { background: #F5F3FF; border-color: #DDD6FE; color: #4C1D95; }
+    .vx-callout-warning { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+    .vx-callout-success { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+
+    .vx-faq {
+        margin: 0.85rem 0;
+        border: 1px solid #E2E8F0;
+        border-radius: 0.85rem;
+        background: #F8FAFC;
+        overflow: hidden;
+    }
+    .vx-faq summary {
+        padding: 0.85rem 1.1rem;
+        font-weight: 700;
+        font-size: 0.92rem;
+        color: #0F172A;
+        cursor: pointer;
+    }
+    .vx-faq-body {
+        padding: 0 1.1rem 0.95rem;
+        font-size: 0.88rem;
+        color: #334155;
+        line-height: 1.65;
+    }
+    .vx-divider { border: 0; border-top: 1px solid #E2E8F0; margin: 2rem 0; }
+    .vx-video-wrap { margin: 1.75rem 0; }
+    .vx-video-frame {
+        position: relative;
+        width: 100%;
+        padding-bottom: 56.25%;
+        border-radius: 0.95rem;
+        overflow: hidden;
+        background: #0F172A;
+        border: 1px solid #E2E8F0;
+    }
+    .vx-video-frame iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+    .vx-video-caption {
+        text-align: center;
+        font-size: 0.8rem;
+        color: #64748B;
+        margin-top: 0.5rem;
+    }
 </style>
 @endpush
 
@@ -413,6 +565,19 @@
             pre.appendChild(btn);
         });
     })();
+    // Tombol salin password ekstrak pada kartu unduhan shortcode
+    document.querySelectorAll('.vx-dl-copy').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const val = btn.getAttribute('data-copy') || '';
+            if (navigator.clipboard && val) {
+                navigator.clipboard.writeText(val).then(function () {
+                    const old = btn.textContent;
+                    btn.textContent = 'Tersalin';
+                    setTimeout(function () { btn.textContent = old; }, 1800);
+                }).catch(function () {});
+            }
+        });
+    });
 </script>
 @endpush
 @endsection

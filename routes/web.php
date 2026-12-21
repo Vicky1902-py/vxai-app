@@ -126,14 +126,18 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::post('/messages/{id}/status', [AdminController::class, 'updateMessageStatus'])->name('admin.messages.status');
     Route::delete('/messages/{id}', [AdminController::class, 'deleteMessage'])->name('admin.messages.delete');
 
-    // Manajemen Berita & Artikel Teknologi (CRUD)
+    // Manajemen Berita & Artikel Teknologi (CRUD + Upload Gambar + Aksi Cepat)
     Route::get('/articles', [AdminController::class, 'articles'])->name('admin.articles');
     Route::get('/articles/create', [AdminController::class, 'createArticle'])->name('admin.articles.create');
     Route::post('/articles', [AdminController::class, 'storeArticle'])->name('admin.articles.store');
+    Route::post('/articles/upload-image', [AdminController::class, 'uploadArticleImage'])->name('admin.articles.upload_image');
+    Route::post('/articles/bulk-action', [AdminController::class, 'bulkArticleAction'])->name('admin.articles.bulk');
+    Route::post('/articles/reset-views', [AdminController::class, 'resetArticleViews'])->name('admin.articles.reset_views');
     Route::get('/articles/{id}/edit', [AdminController::class, 'editArticle'])->name('admin.articles.edit');
     Route::put('/articles/{id}', [AdminController::class, 'updateArticle'])->name('admin.articles.update');
+    Route::post('/articles/{id}/toggle-status', [AdminController::class, 'toggleArticleStatus'])->name('admin.articles.toggle_status');
+    Route::post('/articles/{id}/toggle-featured', [AdminController::class, 'toggleArticleFeatured'])->name('admin.articles.toggle_featured');
     Route::delete('/articles/{id}', [AdminController::class, 'deleteArticle'])->name('admin.articles.delete');
-    Route::post('/articles/reset-views', [AdminController::class, 'resetArticleViews'])->name('admin.articles.reset_views');
 
     // Real-Time Live Traffic & Stats API (aaPanel Style Dashboard Live Stream)
     Route::get('/api/live-stats', [AdminController::class, 'liveStatsApi'])->name('admin.api.live_stats');

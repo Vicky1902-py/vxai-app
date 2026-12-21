@@ -916,6 +916,39 @@ class AdminController extends Controller
     // MANAJEMEN ARTIKEL & BERITA (CRUD LENGKAP ADMIN)
     // ========================================================
 
+    private function getArticleAuthorChoices(): array
+    {
+        return [
+            'Vicky Koroh',
+            'Izak Robinson Koroh',
+            'Tim Pengajar VxAI',
+            'Tim Riset AI VxAI',
+            'Tim Riset Rekayasa Web',
+        ];
+    }
+
+    private function getLocalArticleGallery(): array
+    {
+        $dir = public_path('images/articles');
+        if (!is_dir($dir)) {
+            return [];
+        }
+        $files = @scandir($dir) ?: [];
+        $items = [];
+        foreach ($files as $file) {
+            if (!preg_match('/\.(jpe?g|png|webp|gif)$/i', $file)) {
+                continue;
+            }
+            $label = ucwords(str_replace(['-', '_', '.jpg', '.jpeg', '.png', '.webp', '.gif'], [' ', ' ', '', '', '', '', ''], $file));
+            $items[] = [
+                'url' => '/images/articles/' . $file,
+                'label' => Str::limit($label, 28),
+            ];
+        }
+        sort($items);
+        return $items;
+    }
+
     // Daftar Artikel
     public function articles(Request $request)
     {
@@ -925,20 +958,33 @@ class AdminController extends Controller
         if ($request->filled('kategori')) {
             $query->where('category', $request->kategori);
         }
-        if ($request->filled('status')) {
+        if ($request->filled('status') && in_array($request->status, ['published', 'draft'], true)) {
             $query->where('status', $request->status);
         }
+        if ($request->query('featured') === '1') {
+            $query->where('is_featured', true);
+        }
         if ($request->filled('q')) {
-            $query->where(function($q) use ($request) {
-                $q->where('title', 'like', '%' . $request->q . '%')
-                  ->orWhere('summary', 'like', '%' . $request->q . '%');
+            $term = trim((string) $request->q);
+            $query->where(function ($q) use ($term) {
+                $q->where('title', 'like', '%' . $term . '%')
+                  ->orWhere('summary', 'like', '%' . $term . '%')
+                  ->orWhere('author_name', 'like', '%' . $term . '%');
             });
         }
 
-        $articles = $query->orderBy('created_at', 'desc')->paginate(15);
+        $stats = [
+            'all' => Article::count(),
+            'published' => Article::where('status', 'published')->count(),
+            'draft' => Article::where('status', 'draft')->count(),
+            'featured' => Article::where('is_featured', true)->count(),
+            'views' => (int) Article::sum('views_count'),
+        ];
+
+        $articles = $query->orderByDesc('updated_at')->paginate(15)->withQueryString();
         $settings = $this->getSettings();
 
-        return view('admin.articles.index', compact('articles', 'settings'));
+        return view('admin.articles.index', compact('articles', 'stats', 'settings'));
     }
 
     // Form Buat Artikel Baru
@@ -947,8 +993,13 @@ class AdminController extends Controller
         $this->ensureTablesExist();
         $settings = $this->getSettings();
         $article = new Article();
+        $authorChoices = $this->getArticleAuthorChoices();
+        $localGallery = $this->getLocalArticleGallery();
+        $downloadResources = Schema::hasTable('download_resources')
+            ? DownloadResource::orderByDesc('is_featured')->orderBy('title')->get(['id', 'title', 'slug', 'version', 'file_size', 'extract_password', 'category', 'external_url'])
+            : collect();
 
-        return view('admin.articles.form', compact('article', 'settings'));
+        return view('admin.articles.form', compact('article', 'settings', 'authorChoices', 'localGallery', 'downloadResources'));
     }
 
     // Simpan Artikel Baru
@@ -958,7 +1009,10 @@ class AdminController extends Controller
 
         $request->validate([
             'title' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255',
             'category' => 'required|string|in:coding,ai,teknologi,komputer,android',
+            'author_name' => 'nullable|string|max:120',
+            'published_at' => 'nullable|date',
             'summary' => 'nullable|string|max:1000',
             'content' => 'required|string',
             'thumbnail_url' => 'nullable|string|max:1000',
@@ -968,60 +1022,66 @@ class AdminController extends Controller
         ]);
 
         $thumbnailUrl = $request->thumbnail_url;
-
-        // Proses unggah file gambar sampul lokal jika ada
         if ($request->hasFile('thumbnail_file')) {
             $thumbnailUrl = $this->processUploadedThumbnail($request->file('thumbnail_file'));
         }
 
-        // Fallback gambar sampul otomatis jika kosong agar kartu selalu tampil memikat
         if (empty($thumbnailUrl)) {
             $thumbnailUrl = match ($request->category) {
-                'coding' => 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
-                'ai' => 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1200&q=80',
-                'teknologi' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80',
-                'komputer' => 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1200&q=80',
-                'android' => 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=1200&q=80',
-                default => 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80',
+                'coding' => '/images/articles/portfolio-responsif-dark-mode-cover.jpg',
+                'ai' => '/images/articles/vibe-coding-vs-engineering-cover.jpg',
+                'teknologi' => '/images/articles/git-github-deploy-cover.jpg',
+                'komputer' => '/images/articles/optimasi-performa-web-hp-cover.jpg',
+                'android' => '/images/articles/js-dom-validasi-form-cover.jpg',
+                default => '/images/articles/portfolio-responsif-dark-mode-cover.jpg',
             };
         }
 
-        $slug = Str::slug($request->title);
-        if (empty($slug)) {
-            $slug = 'artikel-' . time();
-        }
+        $baseSlug = $request->filled('slug') ? Str::slug($request->slug) : Str::slug($request->title);
+        $slug = $baseSlug !== '' ? $baseSlug : ('artikel-' . time());
         $originalSlug = $slug;
         $counter = 1;
         while (Article::where('slug', $slug)->exists()) {
             $slug = $originalSlug . '-' . $counter++;
         }
 
-        $summary = $request->summary;
-        if (empty($summary) && !empty($request->content)) {
-            $summary = Str::limit(strip_tags($request->content), 160);
+        $summary = trim((string) $request->summary);
+        if ($summary === '' && !empty($request->content)) {
+            $plain = trim(preg_replace('/\[vx-[^\]]+\]|\[\/vx-[^\]]+\]/i', '', strip_tags($request->content)));
+            $summary = Str::limit(preg_replace('/\s+/', ' ', $plain), 160);
         }
 
         $user = Auth::user();
+        $authorName = trim((string) $request->input('author_name', ''));
+        if ($authorName === '') {
+            $authorName = 'Vicky Koroh';
+        }
+        $publishedAt = $request->filled('published_at')
+            ? \Carbon\Carbon::parse($request->published_at)
+            : ($request->status === 'published' ? now() : null);
 
         try {
-            Article::create([
-                'title' => $request->title,
+            $created = Article::create([
+                'title' => trim($request->title),
                 'slug' => $slug,
                 'category' => $request->category,
                 'summary' => $summary,
                 'content' => $request->content,
                 'thumbnail_url' => $thumbnailUrl,
                 'author_id' => $user?->id,
-                'author_name' => $user?->name ?? 'Admin Editorial',
-                'views_count' => 0, // Mulai dari 0 murni real-time
+                'author_name' => $authorName,
+                'views_count' => 0,
                 'status' => $request->status,
                 'is_featured' => $request->boolean('is_featured'),
-                'published_at' => $request->status === 'published' ? now() : null,
+                'published_at' => $publishedAt,
             ]);
 
-            return redirect()->route('admin.articles')->with('success', 'Artikel berita berhasil diterbitkan!');
+            if ($request->input('after_save') === 'edit') {
+                return redirect()->route('admin.articles.edit', $created->id)->with('success', 'Artikel berhasil disimpan! Anda dapat melanjutkan penyuntingan.');
+            }
+            return redirect()->route('admin.articles')->with('success', $request->status === 'published' ? 'Artikel berhasil diterbitkan!' : 'Artikel berhasil disimpan sebagai draft.');
         } catch (\Throwable $e) {
-            return redirect()->back()->withInput()->with('error', 'Gagal menerbitkan artikel: ' . $e->getMessage());
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan artikel: ' . $e->getMessage());
         }
     }
 
@@ -1031,11 +1091,16 @@ class AdminController extends Controller
         $this->ensureTablesExist();
         $article = Article::findOrFail($id);
         $settings = $this->getSettings();
+        $authorChoices = $this->getArticleAuthorChoices();
+        $localGallery = $this->getLocalArticleGallery();
+        $downloadResources = Schema::hasTable('download_resources')
+            ? DownloadResource::orderByDesc('is_featured')->orderBy('title')->get(['id', 'title', 'slug', 'version', 'file_size', 'extract_password', 'category', 'external_url'])
+            : collect();
 
-        return view('admin.articles.form', compact('article', 'settings'));
+        return view('admin.articles.form', compact('article', 'settings', 'authorChoices', 'localGallery', 'downloadResources'));
     }
 
-    // Perbarui Artikel
+    // Perbarui Artikel (Slug lama dipertahankan demi SEO kecuali diubah manual)
     public function updateArticle(Request $request, $id)
     {
         $this->ensureTablesExist();
@@ -1043,7 +1108,10 @@ class AdminController extends Controller
 
         $request->validate([
             'title' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255',
             'category' => 'required|string|in:coding,ai,teknologi,komputer,android',
+            'author_name' => 'nullable|string|max:120',
+            'published_at' => 'nullable|date',
             'summary' => 'nullable|string|max:1000',
             'content' => 'required|string',
             'thumbnail_url' => 'nullable|string|max:1000',
@@ -1052,47 +1120,133 @@ class AdminController extends Controller
             'is_featured' => 'nullable|boolean',
         ]);
 
-        if ($article->title !== $request->title) {
-            $slug = Str::slug($request->title);
-            if (empty($slug)) {
-                $slug = 'artikel-' . time();
+        // Hanya ubah slug jika admin mengaktifkan perubahan slug manual
+        if ($request->boolean('unlock_slug') && $request->filled('slug')) {
+            $newSlug = Str::slug($request->slug);
+            if ($newSlug !== '' && $newSlug !== $article->slug) {
+                $originalSlug = $newSlug;
+                $counter = 1;
+                while (Article::where('slug', $newSlug)->where('id', '!=', $article->id)->exists()) {
+                    $newSlug = $originalSlug . '-' . $counter++;
+                }
+                $article->slug = $newSlug;
             }
-            $originalSlug = $slug;
-            $counter = 1;
-            while (Article::where('slug', $slug)->where('id', '!=', $article->id)->exists()) {
-                $slug = $originalSlug . '-' . $counter++;
-            }
-            $article->slug = $slug;
         }
 
-        // Proses unggah file baru jika ada
         if ($request->hasFile('thumbnail_file')) {
             $article->thumbnail_url = $this->processUploadedThumbnail($request->file('thumbnail_file'));
         } elseif ($request->filled('thumbnail_url')) {
             $article->thumbnail_url = $request->thumbnail_url;
         }
 
-        $summary = $request->summary;
-        if (empty($summary) && !empty($request->content)) {
-            $summary = Str::limit(strip_tags($request->content), 160);
+        $summary = trim((string) $request->summary);
+        if ($summary === '' && !empty($request->content)) {
+            $plain = trim(preg_replace('/\[vx-[^\]]+\]|\[\/vx-[^\]]+\]/i', '', strip_tags($request->content)));
+            $summary = Str::limit(preg_replace('/\s+/', ' ', $plain), 160);
         }
 
         try {
-            $article->title = $request->title;
+            $article->title = trim($request->title);
             $article->category = $request->category;
             $article->summary = $summary;
             $article->content = $request->content;
+            if ($request->filled('author_name')) {
+                $article->author_name = trim($request->author_name);
+            }
             $article->status = $request->status;
             $article->is_featured = $request->boolean('is_featured');
-            if ($request->status === 'published' && !$article->published_at) {
+            if ($request->filled('published_at')) {
+                $article->published_at = \Carbon\Carbon::parse($request->published_at);
+            } elseif ($request->status === 'published' && !$article->published_at) {
                 $article->published_at = now();
             }
             $article->save();
 
-            return redirect()->route('admin.articles')->with('success', 'Artikel berita berhasil diperbarui!');
+            if ($request->input('after_save') === 'edit') {
+                return redirect()->route('admin.articles.edit', $article->id)->with('success', 'Perubahan artikel berhasil disimpan!');
+            }
+            return redirect()->route('admin.articles')->with('success', 'Artikel berhasil diperbarui!');
         } catch (\Throwable $e) {
             return redirect()->back()->withInput()->with('error', 'Gagal memperbarui artikel: ' . $e->getMessage());
         }
+    }
+
+    // Upload Gambar Inline untuk Isi Artikel (Anti Base64)
+    public function uploadArticleImage(Request $request)
+    {
+        $request->validate([
+            'image' => 'required|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+        ]);
+
+        try {
+            $url = $this->processUploadedThumbnail($request->file('image'));
+            return response()->json([
+                'success' => true,
+                'url' => $url,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengunggah gambar: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    // Toggle Cepat Status Tayang <-> Draft
+    public function toggleArticleStatus($id)
+    {
+        $this->ensureTablesExist();
+        $article = Article::findOrFail($id);
+        $article->status = $article->status === 'published' ? 'draft' : 'published';
+        if ($article->status === 'published' && !$article->published_at) {
+            $article->published_at = now();
+        }
+        if ($article->status === 'draft') {
+            $article->is_featured = false;
+        }
+        $article->save();
+
+        return redirect()->back()->with('success', $article->status === 'published'
+            ? "Artikel \"{$article->title}\" sekarang tayang publik."
+            : "Artikel \"{$article->title}\" dipindahkan ke draft.");
+    }
+
+    // Toggle Cepat Artikel Sorotan (Featured)
+    public function toggleArticleFeatured($id)
+    {
+        $this->ensureTablesExist();
+        $article = Article::findOrFail($id);
+        $article->is_featured = !$article->is_featured;
+        $article->save();
+
+        return redirect()->back()->with('success', $article->is_featured
+            ? "Artikel \"{$article->title}\" ditandai sebagai sorotan."
+            : "Status sorotan dihapus dari \"{$article->title}\".");
+    }
+
+    // Aksi Massal pada Daftar Artikel
+    public function bulkArticleAction(Request $request)
+    {
+        $this->ensureTablesExist();
+        $ids = array_filter(array_map('intval', (array) $request->input('ids', [])));
+        $action = (string) $request->input('action', '');
+
+        if (empty($ids)) {
+            return redirect()->back()->withErrors(['error' => 'Pilih minimal satu artikel terlebih dahulu.']);
+        }
+
+        if ($action === 'publish') {
+            Article::whereIn('id', $ids)->update(['status' => 'published', 'updated_at' => now()]);
+            return redirect()->back()->with('success', count($ids) . ' artikel berhasil ditayangkan.');
+        } elseif ($action === 'draft') {
+            Article::whereIn('id', $ids)->update(['status' => 'draft', 'is_featured' => false, 'updated_at' => now()]);
+            return redirect()->back()->with('success', count($ids) . ' artikel berhasil dipindahkan ke draft.');
+        } elseif ($action === 'delete') {
+            Article::whereIn('id', $ids)->delete();
+            return redirect()->back()->with('success', count($ids) . ' artikel berhasil dihapus.');
+        }
+
+        return redirect()->back()->withErrors(['error' => 'Aksi massal tidak valid.']);
     }
 
     // Hapus Artikel
