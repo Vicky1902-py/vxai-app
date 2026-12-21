@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
 class ArticleContentService
 {
     // Naikkan versi ini setiap kali konten artikel bawaan diperbarui
-    public const VERSION = '2026_12_21_vx_errapor_article_v6';
+    public const VERSION = '2026_12_21_vx_errapor_article_v7';
 
     /**
      * Daftar artikel tipis (<500 kata / terbit serentak) & berisiko kebijakan AdSense

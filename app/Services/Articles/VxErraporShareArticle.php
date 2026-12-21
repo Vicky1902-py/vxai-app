@@ -238,13 +238,20 @@ class VxErraporShareArticle
         Ingin mencoba <strong>Vx Errapor v1.0 Edisi Share</strong> (bersih tanpa data sekolah lain, siap jalan lokal tanpa XAMPP) atau mengaktifkan lisensi <strong>PRO Tahunan / Lifetime</strong> untuk NPSN sekolah Anda? Hubungi pengembang resmi melalui WhatsApp di bawah ini untuk mendapatkan tautan paket ZIP terbaru, panduan instalasi, dan penerbitan kode lisensi Ed25519 resmi.
     </p>
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
-        <a href="https://wa.me/6282146731290?text=Halo%20Pak%20Vicky%20Koroh%2C%20saya%20tertarik%20mencoba%20%2F%20memesan%20Vx%20Errapor%20v1.0%20Multi-Jenjang." target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:#10b981;color:#ffffff;font-weight:800;font-size:0.94rem;padding:12px 20px;border-radius:10px;text-decoration:none;box-shadow:0 6px 16px rgba(16,185,129,0.35);">
-            Minta File &amp; Aktivasi via WhatsApp (082146731290)
+        <!-- GANTI href di bawah dengan link Google Drive / download langsung VxErrapor_SHARE_v1.0.zip Anda -->
+        <a href="https://LINK_DOWNLOAD_VX_ERRAPOR_DI_SINI" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e3c992 0%,#b8934a 100%);color:#15070a;font-weight:900;font-size:0.96rem;padding:13px 22px;border-radius:10px;text-decoration:none;letter-spacing:0.2px;box-shadow:0 8px 20px rgba(184,147,74,0.42);border:1px solid #f5e2b5;">
+            &#11015;&#65039; Download VxErrapor_SHARE_v1.0.zip (15 MB)
         </a>
-        <a href="https://guru.vxai.online/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);color:#ffffff;border:1px solid rgba(227,201,146,0.55);font-weight:700;font-size:0.9rem;padding:11px 18px;border-radius:10px;text-decoration:none;">
-            Kunjungi Ekosistem guru.vxai.online &rarr;
+        <a href="https://wa.me/6282146731290?text=Halo%20Pak%20Vicky%20Koroh%2C%20saya%20tertarik%20mencoba%20%2F%20memesan%20lisensi%20PRO%20Vx%20Errapor%20v1.0%20Multi-Jenjang." target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:#10b981;color:#ffffff;font-weight:800;font-size:0.94rem;padding:13px 20px;border-radius:10px;text-decoration:none;box-shadow:0 6px 16px rgba(16,185,129,0.35);">
+            Aktivasi Lisensi PRO via WhatsApp (082146731290)
+        </a>
+        <a href="https://guru.vxai.online/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);color:#ffffff;border:1px solid rgba(227,201,146,0.55);font-weight:700;font-size:0.9rem;padding:12px 18px;border-radius:10px;text-decoration:none;">
+            Kunjungi guru.vxai.online &rarr;
         </a>
     </div>
+    <p style="margin:12px 0 0 0;font-size:0.8rem;color:#ead9dc;">
+        Catatan: Jika link download sedang diperbarui, Anda dapat langsung meminta tautan arsip ZIP terbaru melalui tombol WhatsApp resmi di samping.
+    </p>
 </div>
 
 <h2>5. Tanya Jawab (FAQ)</h2>
