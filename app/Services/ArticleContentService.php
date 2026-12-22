@@ -14,6 +14,7 @@ use App\Services\Articles\StudentTutorialArticle;
 use App\Services\Articles\TechnologyArticles;
 use App\Services\Articles\ViralTechArticles;
 use App\Services\Articles\VxErraporShareArticle;
+use App\Services\Articles\VxaiLabOfflineArticle;
 use App\Services\Articles\WebArticles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Schema;
 class ArticleContentService
 {
     // Naikkan versi ini setiap kali konten artikel bawaan diperbarui
-    public const VERSION = '2026_12_21_vx_errapor_article_v7';
+    public const VERSION = '2026_12_22_vxai_lab_offline_article_v8';
 
     /**
      * Daftar artikel tipis (<500 kata / terbit serentak) & berisiko kebijakan AdSense
@@ -66,6 +67,7 @@ class ArticleContentService
     public static function getDefaultArticles(): array
     {
         return array_merge(
+            VxaiLabOfflineArticle::getArticles(),
             VxErraporShareArticle::getArticles(),
             ViralTechArticles::getArticles(),
             RemotionTutorialArticle::getArticles(),
